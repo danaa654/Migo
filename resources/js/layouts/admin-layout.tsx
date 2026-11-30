@@ -1,4 +1,5 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
+import SosAlarm from '@/components/admin/sos-alarm';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { adminRoleTheme } from '@/lib/admin-role-theme';
 import {
@@ -442,6 +443,7 @@ export default function AdminLayout({
                             </div>
                         </div>
                     </header>
+                    {admin?.areas?.includes('support') && <SosAlarm />}
                     <main className="relative z-10 mx-auto max-w-[1400px] p-3 pb-20 sm:p-5 sm:pb-24">
                         {children}
                     </main>

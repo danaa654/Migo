@@ -12,7 +12,14 @@ class Passenger extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['user_id', 'full_name', 'email', 'phone', 'account_status', 'suspension_reason', 'avatar_path'];
+    protected $fillable = ['user_id', 'full_name', 'email', 'phone', 'account_status', 'suspension_reason', 'avatar_path',
+        'emergency_contact_name', 'emergency_contact_phone', 'emergency_contact_consent_at'];
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return ['emergency_contact_consent_at' => 'datetime'];
+    }
 
     public function user(): BelongsTo
     {

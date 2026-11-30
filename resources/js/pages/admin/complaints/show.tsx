@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ArrowLeft, ExternalLink, History, MessageSquare } from 'lucide-react';
+import { ArrowLeft, ExternalLink, History, MessageSquare, ShieldAlert } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
     ActionButtons,
@@ -53,6 +53,21 @@ type Props = {
         status: string;
         rider: string | null;
         created_at: string | null;
+    } | null;
+    sos: {
+        initiator: 'passenger' | 'rider';
+        history: { previous: number; false_alarms: number; last_at: string | null };
+        status: 'active' | 'cancelled' | 'handled';
+        pressed_at: string;
+        cancelled_at: string | null;
+        latitude: number | null;
+        longitude: number | null;
+        accuracy_m: number | null;
+        location_source: 'passenger' | 'rider_phone' | 'rider' | 'pickup' | 'none';
+        map_url: string | null;
+        tracking_url: string | null;
+        contact_name: string | null;
+        contact_phone: string | null;
     } | null;
     chat: {
         count: number;
@@ -133,6 +148,7 @@ export default function ComplaintShow({
     against,
     booking,
     chat,
+    sos,
     history,
     penalty,
     applied_penalty,
@@ -177,6 +193,120 @@ export default function ComplaintShow({
                     <ActionButtons complaint={{ id: complaint.id, status: complaint.status }} onAction={setAction} />
                 </div>
             </div>
+
+            {sos && (
+                <section
+                    className="mb-6 rounded-lg border-2 border-m-red bg-m-red/5 p-4 shadow-sm sm:p-5"
+                    aria-label="SOS alert"
+                >
+                    <div className="flex flex-wrap items-center gap-3">
+                        <ShieldAlert className="size-6 text-m-redtext" aria-hidden />
+                        <h3 className="text-lg font-bold text-m-redtext">SOS alert from the {sos.initiator}</h3>
+                        <span
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                                sos.status === 'active'
+                                    ? 'bg-m-red text-white'
+                                    : sos.status === 'cancelled'
+                                      ? 'bg-m-amber/15 text-m-amber'
+                                      : 'bg-m-green/15 text-m-greentext'
+                            }`}
+                        >
+                            {sos.status === 'active'
+                                ? 'ACTIVE: respond now'
+                                : sos.status === 'cancelled'
+                                  ? 'Passenger says false alarm'
+                                  : 'Handled'}
+                        </span>
+                    </div>
+                    <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+                        <dt className="text-m-muted">Pressed</dt>
+                        <dd>{formatDate(sos.pressed_at, true)}</dd>
+                        <dt className="text-m-muted">History</dt>
+                        <dd className={sos.history.false_alarms >= 2 ? 'font-semibold text-m-amber' : ''}>
+                            {sos.history.previous === 0
+                                ? `First SOS from this ${sos.initiator}`
+                                : `${sos.history.previous} earlier SOS from this ${sos.initiator} (${sos.history.false_alarms} cancelled as false alarm${sos.history.false_alarms === 1 ? '' : 's'})${sos.history.last_at ? `, last ${formatDate(sos.history.last_at, true)}` : ''}`}
+                        </dd>
+                        {sos.cancelled_at && (
+                            <>
+                                <dt className="text-m-muted">Cancelled</dt>
+                                <dd>{formatDate(sos.cancelled_at, true)}. Please confirm the passenger is safe before closing.</dd>
+                            </>
+                        )}
+                        <dt className="text-m-muted">Location</dt>
+                        <dd>
+                            {sos.latitude !== null && sos.longitude !== null ? (
+                                <>
+                                    {sos.latitude.toFixed(5)}, {sos.longitude.toFixed(5)}
+                                    <span className="text-m-muted">
+                                        {' '}
+                                        (
+                                        {sos.location_source === 'passenger'
+                                            ? "passenger's phone GPS"
+                                            : sos.location_source === 'rider_phone'
+                                              ? "rider's phone GPS"
+                                              : sos.location_source === 'rider'
+                                                ? "rider's last GPS, the phone location was not available"
+                                                : 'pickup point only, no live GPS was available'}
+                                        {sos.accuracy_m ? `, about ${sos.accuracy_m} m accuracy` : ''})
+                                    </span>
+                                    {sos.map_url && (
+                                        <a
+                                            href={sos.map_url}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className={`ml-2 inline-flex items-center gap-1 text-m-accent underline ${ring}`}
+                                        >
+                                            Open map <ExternalLink className="size-3" aria-hidden />
+                                        </a>
+                                    )}
+                                </>
+                            ) : (
+                                'No location was available'
+                            )}
+                        </dd>
+                        <dt className="text-m-muted">Live tracking</dt>
+                        <dd>
+                            {sos.tracking_url ? (
+                                <a
+                                    href={sos.tracking_url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className={`inline-flex items-center gap-1 text-m-accent underline ${ring}`}
+                                >
+                                    Follow the trip live <ExternalLink className="size-3" aria-hidden />
+                                </a>
+                            ) : (
+                                <span className="text-m-muted">{sos.initiator === 'rider' ? 'No tracking link (the passenger has not shared this trip)' : 'Not available (the trip has ended or sharing was stopped)'}</span>
+                            )}
+                        </dd>
+                        {sos.initiator === 'passenger' && (
+                            <>
+                        <dt className="text-m-muted">Emergency contact</dt>
+                        <dd>
+                            {sos.contact_phone ? (
+                                <>
+                                    {sos.contact_name}{' '}
+                                    <a
+                                        href={`tel:${sos.contact_phone.replace(/\s/g, '')}`}
+                                        className={`text-m-accent underline ${ring}`}
+                                    >
+                                        {sos.contact_phone}
+                                    </a>
+                                </>
+                            ) : (
+                                <span className="text-m-muted">The passenger had not saved one</span>
+                            )}
+                        </dd>
+                            </>
+                        )}
+                    </dl>
+                    <p className="mt-3 text-xs text-m-muted">
+                        Call both the passenger and the rider, starting with whoever pressed SOS. If nobody can be reached or someone is hurt, escalate to the
+                        proper emergency services. The trip chat is shown below.
+                    </p>
+                </section>
+            )}
 
             <div className="grid gap-6 lg:grid-cols-3">
                 <div className="space-y-6 lg:col-span-2">

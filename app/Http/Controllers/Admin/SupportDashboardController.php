@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Complaint;
+use App\Models\SosAlert;
+use App\Services\Dispatch\SosService;
 use App\Support\SupportCategories;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,11 +19,13 @@ use Throwable;
  */
 class SupportDashboardController extends Controller
 {
-    public function __invoke(Request $request): Response
+    public function __invoke(Request $request, SosService $sos): Response
     {
         return Inertia::render('admin/support-dashboard', [
             'stats' => $this->attempt(fn () => $this->stats()),
             'reports' => $this->attempt(fn () => $this->needsAttention()),
+            // SOS alerts have their own panel at the top of the dashboard (and ring the alarm), so they are not repeated below.
+            'sos' => $this->attempt(fn () => $sos->activeForStaff()),
         ]);
     }
 
@@ -66,6 +70,7 @@ class SupportDashboardController extends Controller
             ->leftJoin('riders as rd', fn ($j) => $j->on('rd.id', '=', 'complaints.reporter_id')->where('complaints.reporter_type', 'rider'))
             ->select('complaints.*', DB::raw('coalesce(ps.full_name, rd.full_name) as reporter_name'))
             ->whereIn('complaints.complaint_status', ['pending', 'under_investigation'])
+            ->whereNotIn('complaints.id', SosAlert::query()->whereNotNull('complaint_id')->select('complaint_id'))
             ->orderByRaw("case when complaints.report_type = 'incident' then 0 else 1 end")
             ->orderByRaw("case complaints.complaint_status when 'pending' then 0 else 1 end")
             ->orderBy('complaints.created_at')

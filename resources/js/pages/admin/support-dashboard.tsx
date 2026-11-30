@@ -21,8 +21,10 @@ import {
     SafetyBadge,
     TypeBadge,
 } from '@/components/admin/complaint-shared';
+import SosPanel from '@/components/admin/sos-panel';
 import AdminLayout, { formatDate } from '@/layouts/admin-layout';
 import { adminRoleTheme } from '@/lib/admin-role-theme';
+import type { SosFeed } from '@/lib/sos-feed';
 
 type Report = {
     id: string;
@@ -42,6 +44,7 @@ type Props = {
         resolved_this_week: number;
     } | null;
     reports: Report[] | null;
+    sos: SosFeed | null;
 };
 
 const shortId = (id: string) => id.slice(0, 8).toUpperCase();
@@ -84,7 +87,7 @@ function Stat({
     );
 }
 
-export default function SupportDashboard({ stats, reports }: Props) {
+export default function SupportDashboard({ stats, reports, sos }: Props) {
     const { admin } = usePage().props as unknown as {
         admin: { role: string; areas?: string[] } | null;
     };
@@ -154,6 +157,8 @@ export default function SupportDashboard({ stats, reports }: Props) {
                     </div>
                 </div>
             </section>
+
+            <SosPanel initial={sos} />
 
             <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <Stat

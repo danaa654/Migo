@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import CustomerShell from '@/components/customer-shell';
+import EmergencyContactCard from '@/components/emergency-contact-card';
 import { Notice } from '@/components/migo-auth-shell';
 import { PasswordField, TextField } from '@/components/migo-form-fields';
 import PhoneOtpFlow from '@/components/phone-otp-flow';
@@ -411,6 +412,9 @@ export default function CustomerProfile({ status, profile }: Props) {
                         </div>
                     </div>
                 </section>
+
+                {/* Emergency contact for the SOS button */}
+                <EmergencyContactCard />
 
                 {/* Sign-in & security */}
                 <section className={card} aria-labelledby="security-heading">

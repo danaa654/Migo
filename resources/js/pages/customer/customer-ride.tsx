@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from 'react';
 import CustomerShell from '@/components/customer-shell';
 import LiveRideMap from '@/components/live-ride-map';
 import ShareTripPanel from '@/components/share-trip-panel';
+import SosButton from '@/components/sos-button';
 import TripChatPanel from '@/components/trip-chat-panel';
 
 type Pt = { lat: number; lng: number };
@@ -422,6 +423,7 @@ export default function CustomerRide({
                     <ShareTripPanel bookingId={bookingId} />
 
                     <div className="flex flex-wrap gap-2">
+                        <SosButton bookingId={bookingId} />
                         {live.rider.phone && (
                             <a
                                 href={`tel:${live.rider.phone}`}

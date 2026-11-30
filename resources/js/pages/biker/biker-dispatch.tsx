@@ -18,6 +18,7 @@ import BikerShell from '@/components/biker-shell';
 import type { Notifications } from '@/components/biker-notifications';
 import ConfirmDialog from '@/components/confirm-dialog';
 import LiveRideMap from '@/components/live-ride-map';
+import SosButton from '@/components/sos-button';
 import TripChatPanel from '@/components/trip-chat-panel';
 
 type Offer = {
@@ -634,6 +635,7 @@ export default function BikerDispatch({ account, notifications }: Props) {
                             </div>
                         </dl>
                         <div className="mt-4 flex flex-wrap gap-2">
+                            <SosButton bookingId={a.id} role="rider" />
                             {a.passenger_phone && (
                                 <a
                                     href={`tel:${a.passenger_phone}`}
