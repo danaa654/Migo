@@ -1,6 +1,9 @@
 <?php
 
 use App\Models\TeamInvitation;
+use App\Models\Complaint;
+use App\Models\TripMessage;
+use App\Models\TripShare;
 use App\Services\Complaints\ComplaintPenaltyService;
 use Illuminate\Support\Facades\Schedule;
 
@@ -32,3 +35,20 @@ Schedule::command('subscriptions:tick')
     ->everyFiveMinutes()
     ->withoutOverlapping()
     ->description('Subscription expiry and reminders');
+
+// Trip sharing: a tracking link is only useful during a trip, so links older than 30 days are deleted.
+// (Whether a link still works is checked live from the trip itself; this only keeps the table small and tidy.)
+Schedule::call(fn () => TripShare::query()->where('created_at', '<', now()->subDays(30))->delete())
+    ->daily()
+    ->name('trip-shares:prune')
+    ->description('Delete old trip-sharing links');
+
+// Trip chat: messages older than 90 days are deleted to keep the table small, EXCEPT chats of trips that a complaint or
+// incident report is linked to (Support Staff may still need them as evidence).
+Schedule::call(fn () => TripMessage::query()
+    ->where('created_at', '<', now()->subDays(90))
+    ->whereNotIn('booking_id', Complaint::query()->whereNotNull('booking_id')->select('booking_id'))
+    ->delete())
+    ->daily()
+    ->name('trip-chat:prune')
+    ->description('Delete old trip chat messages');

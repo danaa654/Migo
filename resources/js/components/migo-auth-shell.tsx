@@ -1,10 +1,12 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
-import { MigoBrand, TopBar } from '@/components/migo-bar';
+import { MigoBrand } from '@/components/migo-bar';
+import { ThemeToggle } from '@/components/theme-toggle';
 import type { ReactNode } from 'react';
 
-// File in /public: login-bg.png (page background).
-const LOGIN_BG = '/login-bg.png';
+// Page background: public/img/login.png in light mode, public/img/login-D.png in dark mode.
+const LOGIN_BG_LIGHT = '/img/login.png';
+const LOGIN_BG_DARK = '/img/login-D.png';
 
 export const field =
     'w-full rounded-md border border-m-line bg-m-card px-3.5 py-2.5 text-sm text-m-body placeholder:text-m-muted transition focus:border-m-accent focus:outline-none focus:ring-2 focus:ring-m-accent/20 disabled:bg-m-page';
@@ -83,11 +85,22 @@ export default function MigoAuthShell({
                 {/* full-screen background: fixed, so every login tab shows the exact same picture whatever the card height */}
                 <div
                     aria-hidden
-                    className="fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat dark:brightness-[.35]"
-                    style={{ backgroundImage: `url(${LOGIN_BG})` }}
+                    className="fixed inset-0 -z-10 bg-cover bg-center bg-no-repeat dark:hidden"
+                    style={{ backgroundImage: `url(${LOGIN_BG_LIGHT})` }}
+                />
+                <div
+                    aria-hidden
+                    className="fixed inset-0 -z-10 hidden bg-cover bg-center bg-no-repeat dark:block"
+                    style={{ backgroundImage: `url(${LOGIN_BG_DARK})` }}
                 />
 
-                <TopBar width="max-w-7xl" left={<MigoBrand subtitle="Your Ride. Your Buddy." />} />
+                {/* no nav bar: just the logo and the light/dark switch floating over the background */}
+                <header className="relative z-20">
+                    <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:px-5">
+                        <MigoBrand subtitle="Your Ride. Your Buddy." />
+                        <ThemeToggle />
+                    </div>
+                </header>
 
                 <main className="relative flex flex-1 flex-col items-center justify-center px-5 py-6">
 

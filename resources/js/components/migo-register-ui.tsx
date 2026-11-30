@@ -2,12 +2,18 @@ import { Head, Link } from '@inertiajs/react';
 import {
     AlertCircle,
     ArrowLeft,
+    Bike,
+    Car,
     Check,
+    CreditCard,
     Eye,
     EyeOff,
+    FileText,
     ImagePlus,
     ListChecks,
     Phone,
+    ShieldCheck,
+    Stethoscope,
     X,
     type LucideIcon,
 } from 'lucide-react';
@@ -81,7 +87,7 @@ function Backdrop() {
 function SidePanel({ side }: { side: Side }) {
     const Icon = side.icon;
     return (
-        <aside className="relative hidden overflow-hidden bg-gradient-to-br from-m-forest via-m-forest-hover to-m-solid p-9 text-white lg:flex lg:flex-col">
+        <aside className="relative hidden overflow-clip bg-gradient-to-br from-m-forest via-m-forest-hover to-m-solid p-9 text-white lg:flex lg:flex-col">
             <div
                 aria-hidden
                 className="absolute -top-16 -right-16 size-56 rounded-full bg-white/10"
@@ -115,7 +121,7 @@ function SidePanel({ side }: { side: Side }) {
                 />
             </svg>
 
-            <div className="relative z-10">
+            <div className="relative z-10 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] reg-scroll lg:overflow-y-auto lg:pr-2">
                 <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide uppercase backdrop-blur">
                     <Icon className="size-3.5" aria-hidden /> {side.badge}
                 </span>
@@ -174,6 +180,11 @@ export function RegisterShell({
                     rel="stylesheet"
                 />
                 <style>{`
+                    .reg-scroll { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.35) transparent; }
+                    .reg-scroll::-webkit-scrollbar { width: 6px; }
+                    .reg-scroll::-webkit-scrollbar-track { background: transparent; margin: 6px 0; }
+                    .reg-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.3); border-radius: 999px; transition: background .2s; }
+                    .reg-scroll::-webkit-scrollbar-thumb:hover { background: rgba(242,140,40,.9); }
                     @media (prefers-reduced-motion: no-preference) {
                         @keyframes reg-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
                         @keyframes reg-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
@@ -238,7 +249,7 @@ export function RegisterShell({
                                 <div className="mt-8 text-left">{children}</div>
                             </div>
                         ) : (
-                            <div className="overflow-hidden rounded-3xl border border-m-card bg-m-card shadow-xl shadow-m-accent/10 lg:grid lg:grid-cols-[340px_1fr]">
+                            <div className="overflow-clip rounded-3xl border border-m-card bg-m-card shadow-xl shadow-m-accent/10 lg:grid lg:grid-cols-[340px_1fr]">
                                 {side && <SidePanel side={side} />}
                                 <section className="p-6 sm:p-9">
                                     <h1 className="text-2xl font-extrabold text-m-ink sm:text-3xl">
@@ -724,6 +735,7 @@ export function Stepper({ step, labels }: { step: number; labels: string[] }) {
 
 type Group = {
     title: string;
+    icon: LucideIcon;
     items: string[];
     note?: string;
     alt?: { label: string; items: string[] };
@@ -734,6 +746,7 @@ function requirementGroups(vehicle: 'two_wheel' | 'four_wheel' | ''): Group[] {
     return [
         {
             title: "Driver's License",
+            icon: CreditCard,
             items: car
                 ? ["Professional Driver's License"]
                 : ["Professional Driver's License", 'With Restriction A or 1'],
@@ -741,11 +754,13 @@ function requirementGroups(vehicle: 'two_wheel' | 'four_wheel' | ''): Group[] {
         car
             ? {
                   title: 'Vehicle',
+                  icon: Car,
                   items: [],
                   note: 'Vehicle requirements for Migo Car are set by Migo. Please confirm the current list with the Migo office.',
               }
             : {
                   title: 'Motorcycle',
+                  icon: Bike,
                   items: [
                       'Model year 2017 or newer',
                       'Engine of at least 100cc',
@@ -755,17 +770,19 @@ function requirementGroups(vehicle: 'two_wheel' | 'four_wheel' | ''): Group[] {
               },
         {
             title: 'Government Clearance',
+            icon: ShieldCheck,
             items: ['NBI Clearance, valid and not expired (hard copy)'],
             alt: {
-                label: 'No NBI Clearance yet?',
+                label: 'No NBI Clearance yet? Bring both:',
                 items: [
-                    'NBI receipt, plus',
+                    'NBI receipt',
                     'A valid Barangay or Police Clearance',
                 ],
             },
         },
         {
             title: 'OR/CR',
+            icon: FileText,
             items: ['Valid and not expired'],
             alt: {
                 label: 'No OR/CR in your name? Bring any one of:',
@@ -777,11 +794,15 @@ function requirementGroups(vehicle: 'two_wheel' | 'four_wheel' | ''): Group[] {
                 ],
             },
         },
-        { title: 'Medical Certificate', items: ['Required for ages 51 to 65'] },
+        {
+            title: 'Medical Certificate',
+            icon: Stethoscope,
+            items: ['Required only for ages 51 to 65'],
+        },
     ];
 }
 
-/** Checklist of what an applicant needs. `dark` is for the blue side panel, `light` for the mobile accordion. */
+/** Checklist of what an applicant needs, one numbered card per document. `dark` is for the green side panel, `light` for the mobile accordion. */
 export function Requirements({
     vehicle,
     tone = 'dark',
@@ -793,64 +814,101 @@ export function Requirements({
     const groups = requirementGroups(vehicle);
     return (
         <div>
-            <h3
-                className={`flex items-center gap-2 text-sm font-bold ${dark ? 'text-white' : 'text-m-ink'}`}
-            >
-                <ListChecks className="size-4" aria-hidden /> What you will need
-            </h3>
-            <div className="mt-3 space-y-4">
-                {groups.map((g) => (
-                    <div key={g.title}>
-                        <p
-                            className={`text-[11px] font-bold tracking-wide uppercase ${dark ? 'text-white/70' : 'text-m-accent'}`}
-                        >
-                            {g.title}
-                        </p>
-                        {g.items.length > 0 && (
-                            <ul className="mt-1.5 space-y-1.5">
-                                {g.items.map((it) => (
-                                    <li
-                                        key={it}
-                                        className={`flex items-start gap-2 text-[13px] leading-snug ${dark ? 'text-white/95' : 'text-m-body'}`}
-                                    >
-                                        <span
-                                            className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full ${dark ? 'bg-m-card text-m-accent' : 'bg-m-forest text-white'}`}
-                                        >
-                                            <Check
-                                                className="size-2.5"
-                                                strokeWidth={3.5}
-                                                aria-hidden
-                                            />
-                                        </span>
-                                        {it}
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                        {g.note && (
-                            <p
-                                className={`mt-1.5 text-[13px] leading-snug ${dark ? 'text-white/85' : 'text-m-muted'}`}
-                            >
-                                {g.note}
-                            </p>
-                        )}
-                        {g.alt && (
-                            <div
-                                className={`mt-2 rounded-lg px-3 py-2 text-xs leading-snug ${dark ? 'bg-white/10 text-white/90' : 'bg-m-page text-m-muted'}`}
-                            >
-                                <p className="font-semibold">{g.alt.label}</p>
-                                <ul className="mt-1 list-disc space-y-0.5 pl-4">
-                                    {g.alt.items.map((a) => (
-                                        <li key={a}>{a}</li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
-                    </div>
-                ))}
+            <div className="flex items-center justify-between gap-2">
+                <h3
+                    className={`flex items-center gap-2 text-base font-bold ${dark ? 'text-white' : 'text-m-ink'}`}
+                >
+                    <ListChecks className="size-5" aria-hidden /> What you will
+                    need
+                </h3>
+                <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${dark ? 'bg-white/15 text-white' : 'bg-m-mint text-m-accent'}`}
+                >
+                    {groups.length} items
+                </span>
             </div>
             <p
-                className={`mt-4 text-[11px] leading-snug ${dark ? 'text-white/65' : 'text-m-muted'}`}
+                className={`mt-1 text-xs leading-snug ${dark ? 'text-white/75' : 'text-m-muted'}`}
+            >
+                Prepare these before you apply. Tick them off one by one.
+            </p>
+
+            <ol className="mt-4 space-y-3">
+                {groups.map((g, idx) => {
+                    const GroupIcon = g.icon;
+                    return (
+                        <li
+                            key={g.title}
+                            className={`rounded-xl border p-3.5 ${dark ? 'border-white/15 bg-white/10' : 'border-m-line2 bg-m-card'}`}
+                        >
+                            <div className="flex items-center gap-2.5">
+                                <span
+                                    className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${dark ? 'bg-m-card text-m-accent' : 'bg-m-forest text-white'}`}
+                                >
+                                    {idx + 1}
+                                </span>
+                                <p
+                                    className={`flex-1 text-sm font-bold ${dark ? 'text-white' : 'text-m-ink'}`}
+                                >
+                                    {g.title}
+                                </p>
+                                <GroupIcon
+                                    className={`size-4 shrink-0 ${dark ? 'text-white/60' : 'text-m-accent'}`}
+                                    aria-hidden
+                                />
+                            </div>
+
+                            {g.items.length > 0 && (
+                                <ul className="mt-2.5 space-y-2 pl-0.5">
+                                    {g.items.map((it) => (
+                                        <li
+                                            key={it}
+                                            className={`flex items-start gap-2.5 text-sm leading-snug ${dark ? 'text-white' : 'text-m-body'}`}
+                                        >
+                                            <span
+                                                className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full ${dark ? 'bg-m-card text-m-accent' : 'bg-m-forest text-white'}`}
+                                            >
+                                                <Check
+                                                    className="size-2.5"
+                                                    strokeWidth={3.5}
+                                                    aria-hidden
+                                                />
+                                            </span>
+                                            {it}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+
+                            {g.note && (
+                                <p
+                                    className={`mt-2.5 text-sm leading-snug ${dark ? 'text-white/85' : 'text-m-muted'}`}
+                                >
+                                    {g.note}
+                                </p>
+                            )}
+
+                            {g.alt && (
+                                <div
+                                    className={`mt-3 rounded-lg border-l-4 border-[#F28C28] px-3 py-2.5 text-[13px] leading-snug ${dark ? 'bg-black/20 text-white' : 'bg-m-page text-m-body'}`}
+                                >
+                                    <p className="font-semibold">
+                                        {g.alt.label}
+                                    </p>
+                                    <ul className="mt-1.5 list-disc space-y-1 pl-4">
+                                        {g.alt.items.map((a) => (
+                                            <li key={a}>{a}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+                        </li>
+                    );
+                })}
+            </ol>
+
+            <p
+                className={`mt-4 text-xs leading-snug ${dark ? 'text-white/70' : 'text-m-muted'}`}
             >
                 Requirements are set by Migo and may change. Please confirm the
                 current list with the Migo office.

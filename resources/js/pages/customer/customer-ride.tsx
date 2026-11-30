@@ -2,7 +2,6 @@ import { router } from '@inertiajs/react';
 import {
     CircleCheck,
     Loader2,
-    MessageSquare,
     Phone,
     Star,
     TriangleAlert,
@@ -10,6 +9,8 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import CustomerShell from '@/components/customer-shell';
 import LiveRideMap from '@/components/live-ride-map';
+import ShareTripPanel from '@/components/share-trip-panel';
+import TripChatPanel from '@/components/trip-chat-panel';
 
 type Pt = { lat: number; lng: number };
 type Live = {
@@ -413,27 +414,22 @@ export default function CustomerRide({
                         rider={live.rider_location}
                     />
 
+                    <TripChatPanel
+                        baseUrl={`/customer/ride/${bookingId}/chat`}
+                        otherLabel={live.rider.name}
+                    />
+
+                    <ShareTripPanel bookingId={bookingId} />
+
                     <div className="flex flex-wrap gap-2">
                         {live.rider.phone && (
-                            <>
-                                <a
-                                    href={`tel:${live.rider.phone}`}
-                                    className={`${btn} inline-flex items-center gap-2 bg-m-forest text-white hover:bg-m-forest-hover`}
-                                >
-                                    <Phone className="size-4" aria-hidden />{' '}
-                                    Call Rider
-                                </a>
-                                <a
-                                    href={`sms:${live.rider.phone}`}
-                                    className={`${btn} inline-flex items-center gap-2 border border-m-accent text-m-accent hover:bg-m-forest/5`}
-                                >
-                                    <MessageSquare
-                                        className="size-4"
-                                        aria-hidden
-                                    />{' '}
-                                    Message Rider
-                                </a>
-                            </>
+                            <a
+                                href={`tel:${live.rider.phone}`}
+                                className={`${btn} inline-flex items-center gap-2 bg-m-forest text-white hover:bg-m-forest-hover`}
+                            >
+                                <Phone className="size-4" aria-hidden /> Call
+                                Rider
+                            </a>
                         )}
                         {s !== 'in_progress' && (
                             <button

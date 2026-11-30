@@ -24,14 +24,18 @@ use App\Http\Controllers\CustomerBookingController;
 use App\Http\Controllers\CustomerComplaintController;
 use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\CustomerProfileController;
+use App\Http\Controllers\CustomerTripShareController;
 use App\Http\Controllers\NearbyRidersController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Registration\BikerRegistrationController;
 use App\Http\Controllers\Registration\RiderEmailOtpController;
 use App\Http\Controllers\RiderDispatchController;
 use App\Http\Controllers\Teams\TeamInvitationController;
+use App\Http\Controllers\TripChatController;
+use App\Http\Controllers\TripTrackingController;
 use App\Http\Middleware\EnsureActiveAdmin;
 use App\Http\Middleware\EnsureTeamMembership;
+use App\Http\Middleware\NoIndexTracking;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -96,6 +100,14 @@ Route::get('book/quote', [CustomerBookingController::class, 'quote'])->middlewar
 // Anonymous nearby-rider markers for the booking map (public, read-only, throttled, no rider identity).
 Route::get('book/nearby-riders', NearbyRidersController::class)->middleware('throttle:30,1')->name('book.nearby');
 
+// Live trip tracking link for family and friends (public, read-only, no account). The long random token in the URL is the
+// only credential: it shows ONE trip, only while that trip is active, and stops working when the trip ends or the passenger
+// stops sharing. NoIndexTracking keeps the page out of search engines and the token out of the Referer header.
+Route::middleware(NoIndexTracking::class)->prefix('track')->group(function () {
+    Route::get('{token}', [TripTrackingController::class, 'show'])->where('token', '[A-Za-z0-9]{20,64}')->middleware('throttle:60,1')->name('track.show');
+    Route::get('{token}/live', [TripTrackingController::class, 'live'])->where('token', '[A-Za-z0-9]{20,64}')->middleware('throttle:120,1')->name('track.live');
+});
+
 // Generic entry point (also Fortify's "home"): sends any signed-in user to the dashboard for their role.
 Route::middleware('auth')->get('dashboard', fn (Request $request) => redirect($request->user()->dashboardPath()));
 
@@ -117,6 +129,16 @@ Route::middleware(['auth', 'role:customer'])->prefix('customer')->group(function
         Route::get('ride/{booking}/live', [CustomerBookingController::class, 'live'])->middleware('throttle:90,1')->name('customer.ride.live');
         Route::post('bookings/{booking}/retry', [CustomerBookingController::class, 'retry'])->middleware('throttle:10,1')->name('customer.bookings.retry');
         Route::post('bookings/{booking}/rate', [CustomerBookingController::class, 'rate'])->middleware('throttle:10,1')->name('customer.bookings.rate');
+
+        // Live trip sharing: the passenger turns a read-only tracking link on / off for their OWN booking (see App\Services\Dispatch\TripShareService).
+        Route::get('bookings/{booking}/share', [CustomerTripShareController::class, 'current'])->name('customer.bookings.share');
+        Route::post('bookings/{booking}/share', [CustomerTripShareController::class, 'store'])->name('customer.bookings.share.store');
+        Route::post('bookings/{booking}/share/stop', [CustomerTripShareController::class, 'stop'])->name('customer.bookings.share.stop');
+
+        // In-app trip chat with the assigned rider (see App\Services\Dispatch\TripChatService). Only works while the trip is
+        // assigned / arrived / in progress; scoped to my own booking. The rider's side is under biker/dispatch below.
+        Route::get('ride/{booking}/chat', [TripChatController::class, 'index'])->name('customer.ride.chat');
+        Route::post('ride/{booking}/chat', [TripChatController::class, 'store'])->name('customer.ride.chat.store');
 
         // Support Center: send a complaint, support request or incident report (optionally about one of my trips) and follow the answer. Scoped to my profile.
         Route::get('complaints', [CustomerComplaintController::class, 'index'])->name('customer.complaints');
@@ -178,6 +200,10 @@ Route::middleware(['auth', 'role:biker'])->prefix('biker')->group(function () {
         Route::post('bookings/{booking}/start', [RiderDispatchController::class, 'start'])->middleware('throttle:20,1')->name('bookings.start');
         Route::post('bookings/{booking}/complete', [RiderDispatchController::class, 'complete'])->middleware('throttle:20,1')->name('bookings.complete');
         Route::post('bookings/{booking}/rate', [RiderDispatchController::class, 'rate'])->middleware('throttle:10,1')->name('bookings.rate');
+
+        // Trip chat with the passenger (same controller as the passenger side; only the assigned rider can open it). Rate limiting is done inside the controller.
+        Route::get('bookings/{booking}/chat', [TripChatController::class, 'index'])->name('bookings.chat');
+        Route::post('bookings/{booking}/chat', [TripChatController::class, 'store'])->name('bookings.chat.store');
     });
 });
 

@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ArrowLeft, ExternalLink, History } from 'lucide-react';
+import { ArrowLeft, ExternalLink, History, MessageSquare } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
     ActionButtons,
@@ -53,6 +53,12 @@ type Props = {
         status: string;
         rider: string | null;
         created_at: string | null;
+    } | null;
+    chat: {
+        count: number;
+        passenger_name: string | null;
+        rider_name: string | null;
+        messages: { id: number; sender: 'passenger' | 'rider'; body: string; quick: boolean; created_at: string | null }[];
     } | null;
     history: { id: string; action: string; reason: string | null; created_at: string; admin_name: string | null }[];
     penalty: PenaltyInfo;
@@ -126,6 +132,7 @@ export default function ComplaintShow({
     reporter,
     against,
     booking,
+    chat,
     history,
     penalty,
     applied_penalty,
@@ -240,6 +247,34 @@ export default function ComplaintShow({
                             </dl>
                         )}
                     </Card>
+
+                    {booking && (
+                        <Card title="Trip chat (read-only)">
+                            {!chat || chat.count === 0 ? (
+                                <p className="text-sm text-m-muted">
+                                    The passenger and rider did not send any in-app messages on this trip.
+                                </p>
+                            ) : (
+                                <ul className="space-y-2">
+                                    {chat.messages.map((m) => (
+                                        <li key={m.id} className="rounded-md bg-m-page2 px-3 py-2 text-sm">
+                                            <div className="flex flex-wrap items-center gap-x-2 text-xs text-m-muted">
+                                                <MessageSquare className="size-3" aria-hidden />
+                                                <span className="font-semibold text-m-ink">
+                                                    {m.sender === 'rider'
+                                                        ? `Rider${chat.rider_name ? ` (${chat.rider_name})` : ''}`
+                                                        : `Passenger${chat.passenger_name ? ` (${chat.passenger_name})` : ''}`}
+                                                </span>
+                                                <span>{formatDate(m.created_at, true)}</span>
+                                                {m.quick && <span>· quick reply</span>}
+                                            </div>
+                                            <p className="mt-1 break-words whitespace-pre-line">{m.body}</p>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </Card>
+                    )}
                 </div>
 
                 <div className="space-y-6">

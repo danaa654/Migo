@@ -22,6 +22,8 @@ void createInertiaApp({
             case name.startsWith('admin/'):
             case name.startsWith('customer/'):
             case name.startsWith('biker/'):
+            // Public live-trip link opened by family: no sidebar, no login. The page draws its own simple top bar.
+            case name.startsWith('track/'):
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;

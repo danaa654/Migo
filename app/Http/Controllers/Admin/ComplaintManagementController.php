@@ -12,6 +12,7 @@ use App\Models\Booking;
 use App\Models\Complaint;
 use App\Models\ComplaintPenalty;
 use App\Services\Complaints\ComplaintPenaltyService;
+use App\Services\Dispatch\TripChatService;
 use App\Support\SupportCategories;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -95,7 +96,7 @@ class ComplaintManagementController extends Controller
         ]);
     }
 
-    public function show(Complaint $complaint, ComplaintPenaltyService $penalties): Response
+    public function show(Complaint $complaint, ComplaintPenaltyService $penalties, TripChatService $chat): Response
     {
         $complaint->load('assignee');
 
@@ -138,6 +139,8 @@ class ComplaintManagementController extends Controller
                 'rider' => $booking->rider?->full_name,
                 'created_at' => $booking->created_at?->toIso8601String(),
             ] : null,
+            // Read-only copy of the trip chat, so Support Staff can see what the passenger and rider said to each other.
+            'chat' => $booking ? $chat->transcript($booking) : null,
             'history' => $history,
             // Penalty points: what the admin sees before upholding, and what was applied once it was.
             'penalty' => $complaint->canCarryPenalty() ? $penalties->preview($complaint) : ['can_uphold' => false, 'is_support' => $complaint->report_type === Complaint::TYPE_SUPPORT],
@@ -251,4 +254,4 @@ class ComplaintManagementController extends Controller
 
         return array_map('intval', (array) $r);
     }
-}
+}

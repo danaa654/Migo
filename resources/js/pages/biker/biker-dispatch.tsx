@@ -18,6 +18,7 @@ import BikerShell from '@/components/biker-shell';
 import type { Notifications } from '@/components/biker-notifications';
 import ConfirmDialog from '@/components/confirm-dialog';
 import LiveRideMap from '@/components/live-ride-map';
+import TripChatPanel from '@/components/trip-chat-panel';
 
 type Offer = {
     id: number;
@@ -692,6 +693,14 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                 </button>
                             )}
                         </div>
+                        <TripChatPanel
+                            baseUrl={`/biker/dispatch/bookings/${a.id}/chat`}
+                            otherLabel={
+                                a.service_type === 'MIGODALA'
+                                    ? 'sender'
+                                    : 'passenger'
+                            }
+                        />
                     </section>
                 )}
 

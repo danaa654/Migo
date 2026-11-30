@@ -17,12 +17,15 @@ export default function LiveRideMap({
     destination,
     rider,
     wheelZoom = false,
+    className = 'h-72 w-full',
 }: {
     pickup: Point | null;
     destination: Point | null;
     rider: Point | null;
     /** true: the mouse wheel always zooms the map (rider screens). false: wheel zoom turns on after a click (default). */
     wheelZoom?: boolean;
+    /** Size classes of the map box (default: 18rem tall). Pass e.g. "h-full w-full" to fill a parent. */
+    className?: string;
 }) {
     const el = useRef<HTMLDivElement>(null);
     const map = useRef<L.Map | null>(null);
@@ -49,9 +52,13 @@ export default function LiveRideMap({
         pins.current = L.layerGroup().addTo(m);
         map.current = m;
         const fix = setTimeout(() => m.invalidateSize(), 150);
+        // Keep tiles correct when the box changes size (rotating a phone, resizing the window).
+        const watch = new ResizeObserver(() => m.invalidateSize());
+        watch.observe(el.current);
 
         return () => {
             clearTimeout(fix);
+            watch.disconnect();
             m.remove();
             map.current = null;
             riderMarker.current = null;
@@ -104,7 +111,7 @@ export default function LiveRideMap({
     return (
         <div
             ref={el}
-            className="isolate z-0 h-72 w-full overflow-hidden rounded-md border border-m-line bg-m-mint"
+            className={`isolate z-0 overflow-hidden rounded-md border border-m-line bg-m-mint ${className}`}
             aria-label="Live map of your ride"
         />
     );
