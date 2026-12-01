@@ -71,14 +71,14 @@ export default function RidersTab({ data }: { data: RidersData }) {
 
     return (
         <div className="space-y-5">
-            <section aria-label="Rider key numbers" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <section aria-label="Rider key numbers" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <Kpi icon={Radio} label="Online now" value={now.online} note={`${now.active} accredited and active`} tone="good" />
                 <Kpi icon={BadgeCheck} label="Newly approved" value={data.newly_approved} note={<Delta now={data.newly_approved} before={data.previous_newly_approved} />} />
                 <Kpi icon={Hourglass} label="Pending approval" value={now.pending_approval} note="Right now, not date-filtered" tone={now.pending_approval > 0 ? 'warn' : 'default'} />
                 <Kpi icon={Ban} label="Suspended" value={now.suspended} note="Right now, not date-filtered" tone={now.suspended > 0 ? 'alert' : 'default'} />
             </section>
 
-            <div className="grid gap-5 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
                 <Panel title="Top riders by completed trips" className="xl:col-span-2" aside="Completed / finished trips in range">
                     <RiderTable rows={data.top} empty="No finished trips with a rider in this range." />
                 </Panel>
@@ -97,7 +97,7 @@ export default function RidersTab({ data }: { data: RidersData }) {
                 <RiderTable rows={data.watch} empty="No rider has cancelled a trip in this range." />
             </Panel>
 
-            <div className="grid gap-5 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
                 <Panel title="Offers that expire without a response" icon={BellOff} className="xl:col-span-2" aside="Per day">
                     <Legend items={[{ name: 'Answered or other', color: '#3B6FA8' }, { name: 'Expired, no response', color: '#B45309' }]} />
                     <DailyBars

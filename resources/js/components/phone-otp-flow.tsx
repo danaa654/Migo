@@ -259,6 +259,9 @@ export default function PhoneOtpFlow({
                         'Send OTP'
                     )}
                 </button>
+                <p className="text-center text-xs text-m-muted">
+                    We'll text you a 6-digit code. No password needed.
+                </p>
             </form>
         );
     }

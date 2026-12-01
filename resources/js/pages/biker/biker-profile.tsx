@@ -159,7 +159,7 @@ export default function BikerProfile({ account, notifications, status, canBook, 
                         }}
                         noValidate
                     >
-                        <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <TextField
                                 id="phone"
                                 label="Contact number"
@@ -193,7 +193,7 @@ export default function BikerProfile({ account, notifications, status, canBook, 
                     title="Accreditation details"
                     hint="These are part of your accreditation record. To correct something, send a Support request or visit the Migo office."
                 >
-                    <dl className="grid gap-4 sm:grid-cols-2">
+                    <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <ReadOnly label="Full name" value={profile.full_name} />
                         <ReadOnly label="Email" value={profile.email} />
                         <ReadOnly label="Vehicle" value={profile.vehicle_type} />
@@ -216,7 +216,7 @@ export default function BikerProfile({ account, notifications, status, canBook, 
                             }}
                             noValidate
                         >
-                            <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div className="sm:col-span-2">
                                     <PasswordField
                                         id="current_password"

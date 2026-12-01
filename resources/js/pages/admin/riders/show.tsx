@@ -202,9 +202,9 @@ export default function RiderShow({
                 onApplicationAction={setAction}
             />
 
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <Card title="Personal Information">
-                    <dl className="grid gap-4 sm:grid-cols-2">
+                    <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <Field label="Full Name" value={rider.full_name} />
                         <Field label="Email Address" value={rider.email} />
                         <Field label="Contact Number" value={rider.phone} />
@@ -232,7 +232,7 @@ export default function RiderShow({
                 </Card>
 
                 <Card title="Rider Information">
-                    <dl className="grid gap-4 sm:grid-cols-2">
+                    <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <Field
                             label="Vehicle Type"
                             value={rider.vehicle_type}

@@ -10,6 +10,8 @@ use App\Http\Controllers\Admin\RiderManagementController;
 use App\Http\Controllers\Admin\SosFeedController;
 use App\Http\Controllers\Admin\StaffAccountController;
 use App\Http\Controllers\Admin\SupportDashboardController;
+use App\Http\Controllers\Admin\WeatherAlertController;
+use App\Http\Controllers\CustomerWeatherController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\BikerAccreditationController;
 use App\Http\Controllers\BikerComplaintController;
@@ -32,10 +34,12 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Registration\BikerRegistrationController;
 use App\Http\Controllers\Registration\RiderEmailOtpController;
 use App\Http\Controllers\RiderDispatchController;
+use App\Http\Controllers\RiderRoadReportController;
 use App\Http\Controllers\RiderSosController;
 use App\Http\Controllers\Teams\TeamInvitationController;
 use App\Http\Controllers\TripChatController;
 use App\Http\Controllers\TripTrackingController;
+use App\Http\Controllers\UlanAlertController;
 use App\Http\Middleware\EnsureActiveAdmin;
 use App\Http\Middleware\EnsureTeamMembership;
 use App\Http\Middleware\NoIndexTracking;
@@ -103,6 +107,10 @@ Route::get('book/quote', [CustomerBookingController::class, 'quote'])->middlewar
 // Anonymous nearby-rider markers for the booking map (public, read-only, throttled, no rider identity).
 Route::get('book/nearby-riders', NearbyRidersController::class)->middleware('throttle:route-30')->name('book.nearby');
 
+// UlanAlert (weather-aware ride planning): public, read-only weather picture for a trip (forecast, verified advisories, labelled
+// road reports, safer pickup points, ETA impact). Nothing is saved and no rider identity is included.
+Route::get('ulanalert/assess', [UlanAlertController::class, 'assess'])->middleware('throttle:route-60')->name('ulanalert.assess');
+
 // Live trip tracking link for family and friends (public, read-only, no account). The long random token in the URL is the
 // only credential: it shows ONE trip, only while that trip is active, and stops working when the trip ends or the passenger
 // stops sharing. NoIndexTracking keeps the page out of search engines and the token out of the Referer header.
@@ -113,6 +121,9 @@ Route::middleware(NoIndexTracking::class)->prefix('track')->group(function () {
 
 // Generic entry point (also Fortify's "home"): sends any signed-in user to the dashboard for their role.
 Route::middleware('auth')->get('dashboard', fn (Request $request) => redirect($request->user()->dashboardPath()));
+
+// Weather card shown on every portal dashboard (customer, rider, admin, support). Read-only, fixed to MIGO's service area.
+Route::middleware(['auth', 'throttle:route-60'])->get('weather', CustomerWeatherController::class)->name('weather');
 
 // Customer and Biker dashboards. Role is enforced on the server by the "role" middleware.
 // These are declared before the legacy {current_team}/dashboard route so they are matched first.
@@ -219,6 +230,12 @@ Route::middleware(['auth', 'role:biker'])->prefix('biker')->group(function () {
         Route::get('bookings/{booking}/chat', [TripChatController::class, 'index'])->name('bookings.chat');
         Route::post('bookings/{booking}/chat', [TripChatController::class, 'store'])->name('bookings.chat.store');
 
+        // UlanAlert (rider side): mark a road as flooded / impassable and answer other riders' reports. New reports are always
+        // "unconfirmed" until staff or enough different riders confirm them (App\Services\Weather\UlanAlertService).
+        Route::get('road-reports', [RiderRoadReportController::class, 'index'])->middleware('throttle:route-60')->name('road-reports.index');
+        Route::post('road-reports', [RiderRoadReportController::class, 'store'])->name('road-reports.store');
+        Route::post('road-reports/{report}/answer', [RiderRoadReportController::class, 'answer'])->whereNumber('report')->name('road-reports.answer');
+
         // Rider SOS: alerts Support Staff with the trip and location (App\Services\Dispatch\SosService). Only while I have the
         // trip; scoped to my own booking. The passenger is never told. Rate limiting is done inside the controller.
         Route::get('bookings/{booking}/sos', [RiderSosController::class, 'current'])->name('bookings.sos');
@@ -297,6 +314,19 @@ Route::middleware(['auth', EnsureActiveAdmin::class])->prefix('admin')->group(fu
         Route::get('{booking}/history', [DispatchMonitorController::class, 'history'])->middleware('throttle:route-60')->name('history');
         Route::post('{booking}/cancel', [DispatchMonitorController::class, 'cancel'])->middleware('throttle:route-20')->name('cancel');
         Route::post('{booking}/retry', [DispatchMonitorController::class, 'retry'])->middleware('throttle:route-20')->name('retry');
+    });
+
+    // UlanAlert for staff: post verified advisories, verify / close rider road reports, manage safer pickup points.
+    Route::prefix('weather')->middleware('admin.area:weather')->name('admin.weather.')->group(function () {
+        Route::get('/', [WeatherAlertController::class, 'index'])->name('index');
+        Route::middleware('throttle:route-30')->group(function () {
+            Route::post('advisories', [WeatherAlertController::class, 'storeAdvisory'])->name('advisories.store');
+            Route::post('advisories/{advisory}/cancel', [WeatherAlertController::class, 'cancelAdvisory'])->whereNumber('advisory')->name('advisories.cancel');
+            Route::post('reports/{report}/verify', [WeatherAlertController::class, 'verifyReport'])->whereNumber('report')->name('reports.verify');
+            Route::post('reports/{report}/close', [WeatherAlertController::class, 'closeReport'])->whereNumber('report')->name('reports.close');
+            Route::post('pickups', [WeatherAlertController::class, 'storePickup'])->name('pickups.store');
+            Route::post('pickups/{pickup}/toggle', [WeatherAlertController::class, 'togglePickup'])->whereNumber('pickup')->name('pickups.toggle');
+        });
     });
 
     // Staff Accounts: only the Administrator, and only for Operations Admin and Support Staff accounts.

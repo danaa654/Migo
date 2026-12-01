@@ -15,19 +15,28 @@ use Throwable;
 
 class GoogleController extends Controller
 {
-    public function redirect(): SymfonyRedirect
+    public function redirect(Request $request): SymfonyRedirect
     {
+        // The Rider tab sends ?portal=rider. It is kept in the session, because Google returns to the one registered callback URL.
+        if ($request->query('portal') === 'rider') {
+            $request->session()->put('google_portal', 'rider');
+        } else {
+            $request->session()->forget('google_portal');
+        }
+
         return Socialite::driver('google')->redirect();
     }
 
     public function callback(Request $request, CustomerAccountService $accounts): RedirectResponse
     {
+        $riderPortal = $request->session()->pull('google_portal') === 'rider';
+
         try {
             $google = Socialite::driver('google')->user();
         } catch (Throwable $e) {
             report($e);
 
-            return $this->back('Hindi nakumpleto ang Google sign-in. Subukan ulit.');
+            return $this->back('Hindi nakumpleto ang Google sign-in. Subukan ulit.', rider: $riderPortal);
         }
 
         $email = (string) $google->getEmail();
@@ -36,7 +45,21 @@ class GoogleController extends Controller
 
         // Never link or create an account from an email Google itself has not verified.
         if ($email === '' || ! $verified || (string) $google->getId() === '') {
-            return $this->back('Hindi ma-verify ng Google ang email na ito. Gumamit ng ibang account o phone number.');
+            return $this->back('Hindi ma-verify ng Google ang email na ito. Gumamit ng ibang account o phone number.', rider: $riderPortal);
+        }
+
+        if ($riderPortal) {
+            try {
+                $user = $accounts->signInRiderWithGoogle((string) $google->getId(), $email);
+            } catch (CustomerSignInException $e) {
+                return $this->back($e->getMessage(), rider: true);
+            }
+
+            Auth::login($user);
+            $request->session()->regenerate();
+            $request->session()->forget('url.intended');
+
+            return redirect($user->dashboardPath());
         }
 
         try {

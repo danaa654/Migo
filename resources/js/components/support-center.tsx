@@ -191,7 +191,7 @@ export default function SupportCenter({
                     <legend className={label}>
                         What do you want to send? <span className="text-m-red">*</span>
                     </legend>
-                    <div className="grid gap-2 sm:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                         {types.map((o) => {
                             const Icon = typeIcon[o.key as keyof typeof typeIcon];
                             const on = type === o.key;
@@ -231,7 +231,7 @@ export default function SupportCenter({
                             </p>
                         )}
 
-                        <div className="mt-4 grid gap-4 md:grid-cols-2">
+                        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                             <div>
                                 <label htmlFor="report-category" className={label}>
                                     {type === 'support' ? 'What do you need help with?' : 'What happened?'}{' '}
@@ -298,7 +298,7 @@ export default function SupportCenter({
                         </div>
 
                         {isIncident && (
-                            <div className="mt-4 grid gap-4 md:grid-cols-2">
+                            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                                 <div>
                                     <label htmlFor="report-when" className={label}>
                                         When did it happen? <span className="text-m-red">*</span>

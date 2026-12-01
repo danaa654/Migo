@@ -98,7 +98,7 @@ export default function StaffAccounts({
                     <UserPlus className="size-4" aria-hidden /> New staff account
                 </h3>
                 <form onSubmit={submit} className="space-y-4" noValidate>
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
                             <label
                                 htmlFor="full_name"
@@ -150,7 +150,7 @@ export default function StaffAccounts({
 
                     <fieldset>
                         <legend className="mb-1 text-sm font-medium">Role</legend>
-                        <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             {roles.map((r) => (
                                 <label
                                     key={r.value}

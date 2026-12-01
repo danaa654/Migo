@@ -39,7 +39,7 @@ export default function SupportTab({ data }: { data: SupportData }) {
 
     return (
         <div className="space-y-5">
-            <section aria-label="Support key numbers" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <section aria-label="Support key numbers" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <Kpi icon={Inbox} label="Reports filed" value={data.total} note={`${data.by_type.incident ?? 0} incident report${(data.by_type.incident ?? 0) === 1 ? '' : 's'}`} />
                 <Kpi
                     icon={MessageSquareWarning}
@@ -52,7 +52,7 @@ export default function SupportTab({ data }: { data: SupportData }) {
                 <Kpi icon={ShieldAlert} label="Suspensions from upheld complaints" value={p.suspensions} note={`${p.active_suspensions} in force now`} tone={p.suspensions > 0 ? 'alert' : 'default'} />
             </section>
 
-            <div className="grid gap-5 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
                 <Panel title="Reports filed per day" className="xl:col-span-2">
                     <Legend items={TYPES.map((t) => ({ name: TYPE_LABELS[t]!, color: TYPE_COLORS[t]! }))} />
                     <DailyBars
@@ -82,7 +82,7 @@ export default function SupportTab({ data }: { data: SupportData }) {
                 </Panel>
             </div>
 
-            <div className="grid gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
                 <Panel title="Most common categories" className="lg:col-span-1">
                     {data.categories.length === 0 ? (
                         <p className="py-4 text-center text-sm text-m-muted">No reports in this range.</p>

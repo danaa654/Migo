@@ -1,14 +1,12 @@
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { Bike, UserRound, type LucideIcon } from 'lucide-react';
-import {
-    useEffect,
-    useLayoutEffect,
-    useRef,
-    useState,
-    type KeyboardEvent,
-} from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
 import MigoAuthShell, { Notice } from '@/components/migo-auth-shell';
-import MigoCustomerLogin from '@/components/migo-customer-login';
+import MigoCustomerLogin, {
+    GoogleButton,
+    LoginLegal,
+    OrDivider,
+} from '@/components/migo-customer-login';
 import MigoLoginForm from '@/components/migo-login-form';
 
 type Tab = 'customer' | 'rider';
@@ -18,12 +16,12 @@ const tabs: { key: Tab; label: string; icon: LucideIcon }[] = [
     { key: 'rider', label: 'Rider / Driver', icon: Bike },
 ];
 
-// One easing and duration for the whole switch, so the pill, the height and the two forms move as one.
+// One easing and duration for the whole switch, so the pill and the two forms move as one.
+// The card never changes height: both panes sit in the same grid cell, so the cell is as tall as the taller pane.
 const css = `
 .lg-wrap { --lg-ease: cubic-bezier(.65, 0, .35, 1); }
 .lg-ind { transition: transform 450ms var(--lg-ease); }
 .lg-wrap[data-tab=rider] .lg-ind { transform: translateX(100%); }
-.lg-body[data-ready=true] { transition: height 450ms var(--lg-ease); }
 .lg-pane { transition: opacity 300ms ease, transform 450ms var(--lg-ease), visibility 0s linear 300ms; }
 .lg-pane[data-on=true] { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
 .lg-pane[data-on=false] { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -36,7 +34,7 @@ const css = `
 .lg-pane[data-on=true] > * { animation: lg-rise 420ms var(--lg-ease) both; animation-delay: calc(120ms + var(--i, 0) * 45ms); }
 @keyframes lg-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-    .lg-ind, .lg-body, .lg-pane { transition-duration: 1ms !important; transition-delay: 0s !important; }
+    .lg-ind, .lg-pane { transition-duration: 1ms !important; transition-delay: 0s !important; }
     .lg-pane > * { animation: none !important; }
 }
 `;
@@ -60,34 +58,6 @@ export default function Login({
     const [tab, setTab] = useState<Tab>(
         initialTab === 'rider' || status ? 'rider' : 'customer',
     );
-
-    // The card grows or shrinks smoothly to the height of whichever form is showing.
-    const panes = useRef<Record<Tab, HTMLDivElement | null>>({
-        customer: null,
-        rider: null,
-    });
-    const [height, setHeight] = useState<number | undefined>(undefined);
-    const [ready, setReady] = useState(false);
-
-    useLayoutEffect(() => {
-        const el = panes.current[tab];
-
-        if (!el) return;
-
-        const measure = () => setHeight(el.offsetHeight);
-        measure();
-        const ro = new ResizeObserver(measure);
-        ro.observe(el);
-
-        return () => ro.disconnect();
-    }, [tab]);
-
-    // Switch the height transition on only after the first measurement, so the page does not animate on load.
-    useEffect(() => {
-        const id = requestAnimationFrame(() => setReady(true));
-
-        return () => cancelAnimationFrame(id);
-    }, []);
 
     // Move the cursor to the email box once the form has slid in.
     useEffect(() => {
@@ -153,45 +123,64 @@ export default function Login({
                     })}
                 </div>
 
-                {/* The two forms sit on top of each other: the old one fades and slides out while the new one slides in. */}
-                <div
-                    data-ready={ready}
-                    className="lg-body relative"
-                    style={{ height }}
-                >
+                {/* Both forms share one grid cell: the card is always as tall as the taller form, so it never jumps. */}
+                <div className="lg-body grid">
                     <div
-                        ref={(el) => {
-                            panes.current.customer = el;
-                        }}
                         id="panel-customer"
                         role="tabpanel"
                         aria-labelledby="tab-customer"
                         inert={tab !== 'customer'}
                         data-on={tab === 'customer'}
                         data-side="customer"
-                        className="lg-pane absolute inset-x-0 top-0"
+                        className="lg-pane col-start-1 row-start-1"
                     >
-                        <MigoCustomerLogin />
+                        <MigoCustomerLogin showFooter={false} />
                     </div>
                     <div
-                        ref={(el) => {
-                            panes.current.rider = el;
-                        }}
                         id="panel-rider"
                         role="tabpanel"
                         aria-labelledby="tab-rider"
                         inert={tab !== 'rider'}
                         data-on={tab === 'rider'}
                         data-side="rider"
-                        className="lg-pane absolute inset-x-0 top-0"
+                        className="lg-pane col-start-1 row-start-1"
                     >
-                        <MigoLoginForm
-                            portal="public"
-                            status={status}
-                            canResetPassword={canResetPassword}
-                        />
+                        <div className="space-y-4">
+                            {/* Rider Google sign-in only signs in an existing rider; it never creates an account. */}
+                            <GoogleButton href="/auth/google/redirect?portal=rider" />
+                            <OrDivider />
+                            <MigoLoginForm
+                                portal="public"
+                                status={status}
+                                canResetPassword={canResetPassword}
+                                showApply={false}
+                            />
+                        </div>
                     </div>
                 </div>
+
+                {/* Shared footer: the same Terms note and one link line for both tabs, so the card ends at the same place. */}
+                <LoginLegal rider={tab === 'rider'} />
+                <p className="text-center text-sm">
+                    {tab === 'customer' ? (
+                        <Link
+                            href="/book"
+                            className="font-semibold text-m-accent underline-offset-2 hover:underline"
+                        >
+                            Continue as guest
+                        </Link>
+                    ) : (
+                        <span className="text-m-muted">
+                            Bagong rider o driver?{' '}
+                            <Link
+                                href="/register/biker"
+                                className="font-semibold text-m-accent transition hover:text-m-accent-hover"
+                            >
+                                Mag-apply dito.
+                            </Link>
+                        </span>
+                    )}
+                </p>
             </div>
         </MigoAuthShell>
     );

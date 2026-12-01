@@ -270,7 +270,7 @@ export default function PassengerIndex({ stats, passengers, filters, canManage }
                 </p>
             </div>
 
-            <section className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <section className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <SummaryChip icon={Users} label="Total Passengers" value={stats.total} tone="bg-m-mint text-m-accent" active={!filters.status} onClick={() => visit({ status: null })} />
                 <SummaryChip icon={UserCheck} label="Active" value={stats.active} tone="bg-m-green/10 text-m-green" active={filters.status === 'active'} onClick={() => toggleStatus('active')} />
                 <SummaryChip icon={PauseCircle} label="Suspended" value={stats.suspended} tone="bg-m-solid/10 text-m-ink" active={filters.status === 'suspended'} onClick={() => toggleStatus('suspended')} />
@@ -278,7 +278,7 @@ export default function PassengerIndex({ stats, passengers, filters, canManage }
             </section>
 
             <section className="rounded-2xl border border-m-line bg-m-card shadow-sm">
-                <div className="grid gap-3 border-b border-m-line p-4 md:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_auto_auto]">
+                <div className="grid grid-cols-1 gap-3 border-b border-m-line p-4 md:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_auto_auto]">
                     <div className="relative md:col-span-3 xl:col-span-1">
                         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-m-muted" aria-hidden />
                         <input

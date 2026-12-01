@@ -34,7 +34,9 @@ import LocationPicker, {
 import ServiceFields from '@/components/service-fields';
 import type { ServiceData } from '@/components/service-fields';
 import ServicePicker from '@/components/service-picker';
+import UlanAlertBanner from '@/components/ulan-alert-banner';
 import { useNearbyRiders } from '@/hooks/use-nearby-riders';
+import { useUlanAlert } from '@/hooks/use-ulan-alert';
 import { PACKAGE_SIZE_LABEL, serviceMeta } from '@/lib/services';
 import type { ServiceInfo, ServiceKey } from '@/lib/services';
 
@@ -293,7 +295,7 @@ function MobileStepper({
     );
 }
 
-/** Left panel: the three booking steps over the side illustration (public/img/side.webp). */
+/** Left panel: the three booking steps over the side illustration (public/img/sidebar-P.png in light mode, sidebar-PD.png in dark mode). */
 function StepsPanel({
     current,
     service,
@@ -307,14 +309,19 @@ function StepsPanel({
         <aside className="relative hidden overflow-hidden rounded-3xl border border-m-line bg-m-mint lg:block">
             <div
                 aria-hidden
-                className="absolute inset-0 bg-cover bg-[position:left_bottom] bg-no-repeat dark:opacity-40 dark:brightness-75"
-                style={{ backgroundImage: 'url(/img/side.webp)' }}
+                className="absolute inset-0 bg-cover bg-[position:left_bottom] bg-no-repeat dark:hidden"
+                style={{ backgroundImage: 'url(/img/sidebar-P.png)' }}
+            />
+            <div
+                aria-hidden
+                className="absolute inset-0 hidden bg-cover bg-[position:left_bottom] bg-no-repeat dark:block"
+                style={{ backgroundImage: 'url(/img/sidebar-PD.png)' }}
             />
             <div className="relative flex h-full min-h-[30rem] flex-col p-5">
-                <ol className="relative space-y-6">
+                <ol className="relative space-y-6 rounded-2xl bg-m-card/80 p-4 shadow-sm backdrop-blur">
                     <span
                         aria-hidden
-                        className="absolute top-6 bottom-6 left-[17px] w-px bg-m-line2"
+                        className="absolute top-10 bottom-10 left-[33px] w-px bg-m-line2"
                     />
                     {STEPS.map((st, i) => {
                         const n = i + 1;
@@ -613,7 +620,7 @@ function InfoPanel({
                 canConfirm={canConfirm}
                 busy={busy}
             />
-            <ul className="grid gap-3 px-2 sm:grid-cols-3 xl:grid-cols-1">
+            <ul className="grid grid-cols-1 gap-3 px-2 sm:grid-cols-3 xl:grid-cols-1">
                 {features.map(({ icon: Icon, title, text }) => (
                     <li key={title} className="flex items-center gap-3">
                         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-m-mint text-m-accent">
@@ -793,6 +800,8 @@ export default function CustomerBook({
     const nearby = useNearbyRiders(service, pickup, deliveryVehicle);
     const fareState = useFareQuote(pickup, destination, service);
     const quote = fareState.quote;
+    // UlanAlert: weather, verified advisories and labelled flood reports for this trip (null until pickup is set).
+    const ulan = useUlanAlert(pickup, destination, quote?.minutes ?? null);
 
     // The places and every typed detail stay in the form while the customer moves between services.
     const chooseService = (key: ServiceKey) => {
@@ -830,6 +839,10 @@ export default function CustomerBook({
                 destination_lng: point.lng,
             }));
     };
+
+    // One tap moves the pickup to a safer point suggested by UlanAlert.
+    const moveToSaferPickup = (p: { name: string; latitude: number; longitude: number }) =>
+        onPick('pickup', { lat: p.latitude, lng: p.longitude }, p.name);
 
     const onText = (mode: Mode, text: string) =>
         setData((d) =>
@@ -896,8 +909,8 @@ export default function CustomerBook({
             <div
                 className={
                     guest
-                        ? 'grid gap-4 lg:grid-cols-[230px_minmax(0,1fr)] lg:items-stretch xl:grid-cols-[250px_minmax(0,1fr)_300px] xl:gap-5'
-                        : 'grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start xl:gap-5'
+                        ? 'grid grid-cols-1 gap-4 lg:grid-cols-[230px_minmax(0,1fr)] lg:items-stretch xl:grid-cols-[250px_minmax(0,1fr)_300px] xl:gap-5'
+                        : 'grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start xl:gap-5'
                 }
             >
                 {guest && <MobileStepper current={reviewing ? 2 : 1} service={service} />}
@@ -917,7 +930,7 @@ export default function CustomerBook({
                             <p className="mt-2 text-sm text-m-muted">
                                 {message[active.booking_status]}
                             </p>
-                            <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+                            <dl className="mt-4 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                                 <div className="rounded-2xl bg-m-mint p-4">
                                     <dt className="font-medium text-m-muted">
                                         Pickup
@@ -1064,6 +1077,7 @@ export default function CustomerBook({
                                 onLocating={setLocating}
                                 nearby={nearby}
                                 nearbyService={service}
+                                weather={ulan}
                                 fill
                             />
 
@@ -1075,6 +1089,11 @@ export default function CustomerBook({
                                     onChange={(k, v) => setData((d) => ({ ...d, [k]: v }))}
                                 />
                             )}
+
+                            <UlanAlertBanner
+                                data={ulan}
+                                onUseSaferPickup={moveToSaferPickup}
+                            />
 
                             {quote && (
                                 <p
@@ -1167,6 +1186,7 @@ export default function CustomerBook({
                         pickup={pickup}
                         destination={destination}
                     />
+                    <UlanAlertBanner data={ulan} />
                     {quote ? (
                         <dl className="space-y-1.5 rounded-xl bg-m-mint px-4 py-3 text-sm">
                             <div className="flex justify-between gap-3">

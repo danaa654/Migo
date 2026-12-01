@@ -26,6 +26,7 @@ import { DashboardSubscriptionCard, useBikerSubscription } from '@/components/bi
 import BikerApplicationCard from '@/components/biker-application-card';
 import type { BikerDocument, BikerProfile } from '@/components/biker-application-card';
 import BikerShell from '@/components/biker-shell';
+import WeatherCard, { RainOverlay, WeatherChip } from '@/components/weather-card';
 
 type Status = 'pending' | 'approved' | 'rejected' | null;
 
@@ -293,9 +294,9 @@ function CheckpointTrail({ accreditation, canBook }: { accreditation: Accreditat
             className="rounded-xl border border-[var(--b-line)] bg-[var(--b-card)] shadow-sm"
             aria-labelledby="biker-accreditation"
         >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--b-line)] px-5 py-4 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--b-line)] px-4 py-2.5">
                 <div>
-                    <h2 id="biker-accreditation" className="text-base font-semibold text-[var(--b-ink)]">
+                    <h2 id="biker-accreditation" className="text-sm font-semibold text-[var(--b-ink)]">
                         Accreditation checkpoints
                     </h2>
                     <p className="text-xs text-[var(--b-muted)]">
@@ -323,11 +324,11 @@ function CheckpointTrail({ accreditation, canBook }: { accreditation: Accreditat
                 </div>
             </div>
 
-            <div className="space-y-4 p-4">
+            <div className="space-y-3 p-3 sm:p-4">
                 {canBook ? (
                     <p
                         role="status"
-                        className="flex items-center gap-2 rounded-xl border border-m-green/30 bg-m-green/5 px-4 py-3 text-sm text-[var(--b-greentext)]"
+                        className="flex items-center gap-2 rounded-xl border border-m-green/30 bg-m-green/5 px-3 py-2 text-sm text-[var(--b-greentext)]"
                     >
                         <Trophy className="size-4 shrink-0" aria-hidden />
                         You are an accredited Migo rider and can accept bookings.
@@ -335,7 +336,7 @@ function CheckpointTrail({ accreditation, canBook }: { accreditation: Accreditat
                 ) : (
                     <div
                         role="status"
-                        className="rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/5 px-4 py-3 text-sm text-[var(--b-amber)]"
+                        className="rounded-xl border border-[#F59E0B]/40 bg-[#F59E0B]/5 px-3 py-2 text-sm text-[var(--b-amber)]"
                     >
                         <p className="font-semibold">You cannot accept bookings yet.</p>
                         <p className="mt-1">
@@ -352,10 +353,10 @@ function CheckpointTrail({ accreditation, canBook }: { accreditation: Accreditat
                 )}
 
                 {/* The trail: vertical on phones, a horizontal road on larger screens. */}
-                <ol className="relative flex flex-col gap-5 py-1 md:grid md:grid-cols-6 md:gap-0 md:py-0">
+                <ol className="relative flex flex-col gap-4 py-1 md:grid md:grid-cols-6 md:gap-0 md:py-0">
                     <span
                         aria-hidden
-                        className="absolute top-[61px] right-[8.3333%] left-[8.3333%] hidden h-1.5 rounded-full bg-[var(--b-line)] md:block"
+                        className="absolute top-[47px] right-[8.3333%] left-[8.3333%] hidden h-1.5 rounded-full bg-[var(--b-line)] md:block"
                         style={{
                             backgroundImage:
                                 'repeating-linear-gradient(90deg, transparent 0 10px, var(--b-card) 10px 14px)',
@@ -381,11 +382,11 @@ function CheckpointTrail({ accreditation, canBook }: { accreditation: Accreditat
                                     : st.icon;
                         const here = i === currentIdx;
                         return (
-                            <li key={st.title} className="relative z-10 md:pt-10">
+                            <li key={st.title} className="relative z-10 md:pt-8">
                                 {i < last && (
                                     <span
                                         aria-hidden
-                                        className={`absolute top-6 -bottom-[44px] left-6 w-1.5 -translate-x-1/2 rounded-full md:hidden ${
+                                        className={`absolute top-[18px] -bottom-[34px] left-[18px] w-1.5 -translate-x-1/2 rounded-full md:hidden ${
                                             st.state === 'done' ? 'bg-[#16A36A]' : 'bg-[var(--b-line)]'
                                         }`}
                                     />
@@ -407,7 +408,7 @@ function CheckpointTrail({ accreditation, canBook }: { accreditation: Accreditat
                                     aria-pressed={focus === i}
                                     aria-current={here ? 'step' : undefined}
                                     aria-label={`Checkpoint ${i + 1}: ${st.title}, ${st.status}`}
-                                    className="group flex w-full items-center gap-4 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--b-accent)] md:flex-col md:gap-2.5 md:text-center"
+                                    className="group flex w-full items-center gap-3 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--b-accent)] md:flex-col md:gap-1.5 md:text-center"
                                 >
                                     <span className="relative flex shrink-0">
                                         {here && st.state === 'current' && (
@@ -417,11 +418,11 @@ function CheckpointTrail({ accreditation, canBook }: { accreditation: Accreditat
                                             />
                                         )}
                                         <span
-                                            className={`relative flex size-12 items-center justify-center rounded-full transition group-hover:scale-105 ${markerTone[st.state]} ${
+                                            className={`relative flex size-9 items-center justify-center rounded-full transition group-hover:scale-105 ${markerTone[st.state]} ${
                                                 st.state === 'done' && isFinish ? '!bg-[#F59E0B] !shadow-[#F59E0B]/40' : ''
                                             } ${focus === i ? 'outline-2 outline-offset-4 outline-[var(--b-accent)]/50 outline' : ''}`}
                                         >
-                                            <Icon className="size-5" aria-hidden />
+                                            <Icon className="size-4" aria-hidden />
                                         </span>
                                     </span>
                                     <span className="min-w-0">
@@ -460,19 +461,19 @@ function CheckpointTrail({ accreditation, canBook }: { accreditation: Accreditat
                         className={`absolute -top-[7px] hidden size-3.5 -translate-x-1/2 rotate-45 border-t border-l md:block ${panelTone[sel.state]}`}
                         style={{ left: `${((focus + 0.5) / list.length) * 100}%` }}
                     />
-                    <div className={`relative rounded-xl border p-4 sm:p-5 ${panelTone[sel.state]}`}>
+                    <div className={`relative rounded-xl border p-3 sm:p-4 ${panelTone[sel.state]}`}>
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className={`flex size-8 items-center justify-center rounded-lg ${markerTone[sel.state].includes('border-dashed') ? 'bg-[var(--b-card)] text-[var(--b-faint)] ring-1 ring-[var(--b-line)]' : markerTone[sel.state].split(' ').slice(0, 2).join(' ')}`}>
+                            <span className={`flex size-7 items-center justify-center rounded-lg ${markerTone[sel.state].includes('border-dashed') ? 'bg-[var(--b-card)] text-[var(--b-faint)] ring-1 ring-[var(--b-line)]' : markerTone[sel.state].split(' ').slice(0, 2).join(' ')}`}>
                                 <SelIcon className="size-4" aria-hidden />
                             </span>
-                            <h3 className="text-base font-semibold text-[var(--b-ink)]">
+                            <h3 className="text-sm font-semibold text-[var(--b-ink)]">
                                 {focus + 1}. {sel.title}
                             </h3>
                             <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${chipTone[sel.state]}`}>
                                 {sel.status}
                             </span>
                         </div>
-                        <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-[var(--b-body2)]">{detail}</p>
+                        <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line text-[var(--b-body2)]">{detail}</p>
                     </div>
                 </div>
             </div>
@@ -568,7 +569,7 @@ function RecentTrips({ recent }: { recent: NonNullable<Stats>['recent'] }) {
                                 <Check className="size-4" aria-hidden />
                             </span>
                             <div className="min-w-0 flex-1">
-                                <p className="font-medium text-[var(--b-ink)]">{t.reference ?? 'Trip completed'}</p>
+                                <p className="font-medium break-words text-[var(--b-ink)]">{t.reference ?? 'Trip completed'}</p>
                                 <p className="flex items-center gap-1 truncate text-xs text-[var(--b-muted)]">
                                     <MapPin className="size-3 shrink-0" aria-hidden />
                                     <span className="truncate">{t.destination ?? t.pickup ?? '—'}</span>
@@ -634,16 +635,12 @@ export default function BikerDashboard({
             notifications={notifications}
             progress={accreditation ? { cleared, total: 6 } : undefined}
         >
-            <div className="flex flex-col gap-4">
-                {/* Hero (same look as the admin welcome banner) */}
-                <section className="relative order-1 min-h-32 overflow-hidden rounded-xl border border-[var(--b-line)] bg-gradient-to-br from-m-mint via-m-mint to-[#C9E6D3] px-5 py-4 shadow-sm dark:to-[#244A3B]">
-                    <img
-                        src="/img/header-banner.png"
-                        alt=""
-                        aria-hidden
-                        draggable={false}
-                        className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-auto max-w-[80%] [mask-image:linear-gradient(to_right,transparent,black_30%)] object-cover object-right select-none sm:block dark:opacity-30"
-                    />
+            <div className="flex min-w-0 flex-col gap-4">
+                {/* Hero: banner artwork only (light: /img/header-banner.png · dark: /img/header-banner1.png) */}
+                <section className="relative order-1 min-h-32 overflow-hidden rounded-xl border border-[var(--b-line)] px-5 py-4 shadow-sm">
+                    <img src="/img/header-banner.png" alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right select-none dark:hidden" />
+                    <img src="/img/header-banner1.png" alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right select-none hidden dark:block" />
+                    <RainOverlay />
                     <div className="relative max-w-xl">
                         <span className="inline-flex items-center gap-2 rounded-full bg-m-card/70 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--b-ink)] ring-1 ring-[var(--b-line)]">
                             <span className={`size-1.5 rounded-full ${canBook ? 'bg-[#16A36A]' : suspended ? 'bg-m-red' : 'bg-[#F59E0B]'}`} />
@@ -659,6 +656,9 @@ export default function BikerDashboard({
                                   ? 'Your account is paused for now.'
                                   : 'Clear every checkpoint to unlock bookings and start earning.'}
                         </p>
+                        <div className="mt-2 flex">
+                            <WeatherChip theme="b" pill />
+                        </div>
                         {canBook && (
                             <div className="mt-3 flex flex-wrap gap-2">
                                 <Link
@@ -727,7 +727,7 @@ export default function BikerDashboard({
 
                 {showStats && stats && (
                     <>
-                        <div className={`grid gap-3 sm:grid-cols-2 lg:grid-cols-4 ${o.stats}`}>
+                        <div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 ${o.stats}`}>
                             <StatTile icon={Bike} tone="bg-m-green/10 text-m-green" label="Total trips" value={String(stats.total_trips)} sub={`${stats.week.trips} this week`} />
                             <StatTile icon={Wallet} tone="bg-[#2563EB]/10 text-[#2563EB]" label="Total earnings" value={peso(stats.total_earnings)} sub="From completed trips" />
                             <StatTile
@@ -739,7 +739,10 @@ export default function BikerDashboard({
                             />
                             <StatTile icon={Wallet} tone="bg-[#7C3AED]/10 text-m-purple" label="This week" value={peso(stats.week.earnings)} sub={`${stats.week.trips} ${stats.week.trips === 1 ? 'trip' : 'trips'} since Monday`} />
                         </div>
-                        <div className={`grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] ${o.money}`}>
+                        <div className={o.stats}>
+                            <WeatherCard theme="b" />
+                        </div>
+                        <div className={`grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] ${o.money}`}>
                             <EarningsChart week={stats.week} />
                             <RecentTrips recent={stats.recent} />
                         </div>

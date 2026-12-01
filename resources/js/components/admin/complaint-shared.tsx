@@ -264,7 +264,7 @@ export function ComplaintActionDialog({
                                 <legend className="mb-1.5 text-sm font-medium">
                                     Finding <span className="text-m-red">*</span>
                                 </legend>
-                                <div className="grid gap-2 sm:grid-cols-2">
+                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                     {(
                                         [
                                             ['upheld', 'Upheld', 'A violation happened. Penalty points are added.'],
@@ -296,7 +296,7 @@ export function ComplaintActionDialog({
 
                                 {upheld && penalty && (
                                     <div className="space-y-3 rounded-md border border-m-line bg-m-page p-3">
-                                        <div className="grid gap-3 sm:grid-cols-2">
+                                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                             <div>
                                                 <label htmlFor="penalty-severity" className="mb-1 block text-xs font-medium">
                                                     How serious?

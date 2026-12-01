@@ -498,7 +498,7 @@ export default function CustomerProfile({ status, profile }: Props) {
                                     }}
                                     noValidate
                                 >
-                                    <div className="grid gap-4 sm:grid-cols-2">
+                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                         <div className="sm:col-span-2">
                                             <PasswordField
                                                 id="current_password"
@@ -583,7 +583,7 @@ export default function CustomerProfile({ status, profile }: Props) {
                                         and your password, in addition to Google
                                         and codes.
                                     </p>
-                                    <div className="grid gap-4 sm:grid-cols-2">
+                                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                         <PasswordField
                                             id="set_password"
                                             label="New password"

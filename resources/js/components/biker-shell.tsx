@@ -22,6 +22,7 @@ import { PlanChip, SidebarPlan, useBikerSubscription } from '@/components/biker-
 import { BikerThemeStyles } from '@/components/biker-theme';
 import { ring } from '@/components/migo-bar';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { WeatherChip } from '@/components/weather-card';
 
 type Props = {
     account: { name: string; email: string };
@@ -127,7 +128,7 @@ export default function BikerShell({
             </Head>
             <BikerThemeStyles />
             <div
-                className="min-h-screen bg-[var(--b-page)] text-[var(--b-body)]"
+                className="min-h-screen overflow-x-clip bg-[var(--b-page)] text-[var(--b-body)]"
                 style={{ fontFamily: 'Inter, Arial, ui-sans-serif, system-ui, sans-serif' }}
             >
                 {drawer && <div className="fixed inset-0 z-30 bg-m-solid/40 lg:hidden" onClick={() => setDrawer(false)} aria-hidden />}
@@ -305,17 +306,18 @@ export default function BikerShell({
                     </div>
                 </aside>
 
-                <svg
-                    aria-hidden
-                    viewBox="0 0 1440 200"
-                    preserveAspectRatio="none"
-                    className="pointer-events-none fixed right-0 bottom-0 z-0 h-32 w-full opacity-60 lg:w-[70%] dark:opacity-30"
-                >
-                    <path d="M0 200 L0 150 C300 40 600 190 900 110 C1100 60 1300 70 1440 20 L1440 200Z" className="fill-m-forest/25" />
-                    <path d="M0 200 L0 175 C350 110 700 210 1000 150 C1200 115 1350 120 1440 90 L1440 200Z" className="fill-m-forest/60" />
-                </svg>
+                {/* Plain background: soft transparent circles */}
+                <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden dark:opacity-60">
+                    <span className="absolute top-[8%] left-[28%] size-72 rounded-full bg-m-forest/[0.07]" />
+                    <span className="absolute top-[-4rem] right-[8%] size-96 rounded-full bg-[#F28C28]/[0.06]" />
+                    <span className="absolute top-[42%] right-[-5rem] size-80 rounded-full bg-m-forest/[0.06]" />
+                    <span className="absolute top-[58%] left-[22%] size-56 rounded-full bg-[#F28C28]/[0.05]" />
+                    <span className="absolute bottom-[-6rem] left-[40%] size-96 rounded-full bg-m-forest/[0.07]" />
+                    <span className="absolute bottom-[12%] right-[22%] size-40 rounded-full bg-m-forest/[0.05]" />
+                    <span className="absolute top-[24%] left-[58%] size-24 rounded-full bg-[#F28C28]/[0.05]" />
+                </div>
 
-                <div className={`transition-[padding] ${collapsed ? 'lg:pl-16' : 'lg:pl-56'}`}>
+                <div className={`min-w-0 transition-[padding] ${collapsed ? 'lg:pl-16' : 'lg:pl-56'}`}>
                     <header className="sticky top-0 z-20 border-b border-[var(--b-line)] bg-[var(--b-card)]/95 backdrop-blur">
                         <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6">
                             <div className="flex min-w-0 items-center gap-3">
@@ -330,8 +332,10 @@ export default function BikerShell({
                                 </button>
                                 <h1 className="truncate text-base font-bold text-[var(--b-ink)]">{title}</h1>
                             </div>
-                            <div className="flex items-center gap-2 sm:gap-3">
+                            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
                                 {canBook && <PlanChip sub={sub} />}
+                                <WeatherChip theme="b" />
+                                <span aria-hidden className="hidden h-6 w-px bg-[var(--b-line)] md:block" />
                                 <span className="hidden items-center gap-2 text-xs font-medium text-[var(--b-body)] md:flex">
                                     <CalendarDays className="size-4 text-[var(--b-accent)]" aria-hidden />
                                     {today}

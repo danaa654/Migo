@@ -261,7 +261,7 @@ export default function ComplaintIndex({ stats, complaints, categories, filters 
                 </div>
             )}
 
-            <section className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            <section className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
                 <SummaryChip icon={MessageSquareWarning} label="Total" value={stats.total} tone="bg-m-mint text-m-accent" active={!filters.status} onClick={() => visit({ status: null })} />
                 <SummaryChip icon={Clock} label="Pending" value={stats.pending} tone="bg-[#F59E0B]/10 text-[#F59E0B]" active={filters.status === 'pending'} onClick={() => toggleStatus('pending')} />
                 <SummaryChip icon={SearchCheck} label="Investigating" value={stats.under_investigation} tone="bg-[#7C3AED]/10 text-m-purple" active={filters.status === 'under_investigation'} onClick={() => toggleStatus('under_investigation')} />
@@ -270,7 +270,7 @@ export default function ComplaintIndex({ stats, complaints, categories, filters 
             </section>
 
             <section className="rounded-2xl border border-m-line bg-m-card shadow-sm">
-                <div className="grid gap-3 border-b border-m-line p-4 md:grid-cols-4 xl:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]">
+                <div className="grid grid-cols-1 gap-3 border-b border-m-line p-4 md:grid-cols-4 xl:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]">
                     <div className="relative md:col-span-4 xl:col-span-1">
                         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-m-muted" aria-hidden />
                         <input

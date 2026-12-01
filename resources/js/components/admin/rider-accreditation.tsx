@@ -10,7 +10,7 @@ import {
     ShieldAlert,
     X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AccreditationBadge } from '@/components/admin/rider-shared';
 import {
     Dialog,
@@ -216,6 +216,109 @@ type FormProps = {
     onClose: () => void;
     ctx: Omit<Props, 'onApplicationAction'>;
 };
+
+/**
+ * Shared form state for the accreditation dialog. The small field helpers below live at module level (not inside
+ * FormDialog) so React keeps the same component between renders: when they were defined inside FormDialog every
+ * keystroke created brand-new components, the textarea was re-mounted and lost focus after each letter.
+ */
+const FormCtx = createContext<{
+    f: Record<string, any>;
+    set: (k: string, v: any) => void;
+    errors: Record<string, string>;
+}>({ f: {}, set: () => {}, errors: {} });
+
+function Err({ k }: { k: string }) {
+    const { errors } = useContext(FormCtx);
+    return errors[k] ? (
+        <p role="alert" className="mt-1 text-xs font-medium text-m-redtext">
+            {errors[k]}
+        </p>
+    ) : null;
+}
+
+function Hint({ children }: { children: ReactNode }) {
+    return <span className="mt-1 block text-xs text-m-muted">{children}</span>;
+}
+
+function Label({ children, req }: { children: ReactNode; req?: boolean }) {
+    return (
+        <span className="mb-1 block text-sm font-medium">
+            {children}
+            {req && <span className="text-m-red"> *</span>}
+        </span>
+    );
+}
+
+function CheckField({
+    checked,
+    onChange,
+    children,
+}: {
+    checked: boolean;
+    onChange: (v: boolean) => void;
+    children: ReactNode;
+}) {
+    return (
+        <label className="flex items-center gap-2 text-sm">
+            <input
+                type="checkbox"
+                checked={checked}
+                onChange={(e) => onChange(e.target.checked)}
+                className="size-4 rounded border-m-line accent-m-forest"
+            />
+            {children}
+        </label>
+    );
+}
+
+function Radios({ k, options }: { k: string; options: [string, string][] }) {
+    const { f, set } = useContext(FormCtx);
+    return (
+        <div className="flex flex-wrap gap-4">
+            {options.map(([v, l]) => (
+                <label key={v} className="flex items-center gap-2 text-sm">
+                    <input
+                        type="radio"
+                        name={k}
+                        checked={f[k] === v}
+                        onChange={() => set(k, v)}
+                        className="accent-m-forest"
+                    />
+                    {l}
+                </label>
+            ))}
+        </div>
+    );
+}
+
+function Remarks({
+    k = 'remarks',
+    label = 'Remarks',
+    req,
+    placeholder,
+}: {
+    k?: string;
+    label?: string;
+    req?: boolean;
+    placeholder?: string;
+}) {
+    const { f, set } = useContext(FormCtx);
+    return (
+        <label className="block">
+            <Label req={req}>{label}</Label>
+            <textarea
+                rows={3}
+                maxLength={2000}
+                value={f[k] ?? ''}
+                onChange={(e) => set(k, e.target.value)}
+                placeholder={placeholder}
+                className={input}
+            />
+            <Err k={k} />
+        </label>
+    );
+}
 
 function FormDialog({ kind, onClose, ctx }: FormProps) {
     const {
@@ -454,93 +557,6 @@ function FormDialog({ kind, onClose, ctx }: FormProps) {
         });
     }
 
-    const Err = ({ k }: { k: string }) =>
-        errors[k] ? (
-            <p role="alert" className="mt-1 text-xs font-medium text-m-redtext">
-                {errors[k]}
-            </p>
-        ) : null;
-    const Hint = ({ children }: { children: ReactNode }) => (
-        <span className="mt-1 block text-xs text-m-muted">{children}</span>
-    );
-    const Label = ({
-        children,
-        req,
-    }: {
-        children: ReactNode;
-        req?: boolean;
-    }) => (
-        <span className="mb-1 block text-sm font-medium">
-            {children}
-            {req && <span className="text-m-red"> *</span>}
-        </span>
-    );
-    const Check = ({
-        checked,
-        onChange,
-        children,
-    }: {
-        checked: boolean;
-        onChange: (v: boolean) => void;
-        children: ReactNode;
-    }) => (
-        <label className="flex items-center gap-2 text-sm">
-            <input
-                type="checkbox"
-                checked={checked}
-                onChange={(e) => onChange(e.target.checked)}
-                className="size-4 rounded border-m-line accent-m-forest"
-            />
-            {children}
-        </label>
-    );
-    const Radios = ({
-        k,
-        options,
-    }: {
-        k: string;
-        options: [string, string][];
-    }) => (
-        <div className="flex flex-wrap gap-4">
-            {options.map(([v, l]) => (
-                <label key={v} className="flex items-center gap-2 text-sm">
-                    <input
-                        type="radio"
-                        name={k}
-                        checked={f[k] === v}
-                        onChange={() => set(k, v)}
-                        className="accent-m-forest"
-                    />
-                    {l}
-                </label>
-            ))}
-        </div>
-    );
-    const Remarks = ({
-        k = 'remarks',
-        label = 'Remarks',
-        req,
-        placeholder,
-    }: {
-        k?: string;
-        label?: string;
-        req?: boolean;
-        placeholder?: string;
-    }) => (
-        <label className="block">
-            <Label req={req}>{label}</Label>
-            <textarea
-                rows={3}
-                maxLength={2000}
-                value={f[k] ?? ''}
-                onChange={(e) => set(k, e.target.value)}
-                placeholder={placeholder}
-                className={input}
-            />
-            <Err k={k} />
-        </label>
-    );
-
     const [title, desc, cta] = kind ? titles[kind] : ['', '', ''];
     const blocked = kind === 'grant' && !acc.eligible_for_final_approval;
     const danger =
@@ -549,6 +565,7 @@ function FormDialog({ kind, onClose, ctx }: FormProps) {
         (kind === 'inspection' && f.status === 'failed');
 
     return (
+        <FormCtx.Provider value={{ f, set, errors }}>
         <Dialog
             open={!!kind}
             onOpenChange={(o) => {
@@ -590,14 +607,14 @@ function FormDialog({ kind, onClose, ctx }: FormProps) {
                                                         key={d}
                                                         className="flex items-center justify-between gap-3"
                                                     >
-                                                        <Check
+                                                        <CheckField
                                                             checked={!!f.checked?.[d]}
                                                             onChange={(v) =>
                                                                 toggle('checked', d, v)
                                                             }
                                                         >
                                                             {docLabel[d] ?? humanize(d)}
-                                                        </Check>
+                                                        </CheckField>
                                                         {up?.available && up.url ? (
                                                             <a
                                                                 href={up.url}
@@ -721,7 +738,7 @@ function FormDialog({ kind, onClose, ctx }: FormProps) {
 
                             {kind === 'orientation-result' && (
                                 <>
-                                    <Check
+                                    <CheckField
                                         checked={!!f.attended}
                                         onChange={(v) => {
                                             set('attended', v);
@@ -729,7 +746,7 @@ function FormDialog({ kind, onClose, ctx }: FormProps) {
                                         }}
                                     >
                                         The rider attended the orientation
-                                    </Check>
+                                    </CheckField>
                                     <div>
                                         <Label req>Result</Label>
                                         <Radios
@@ -747,7 +764,7 @@ function FormDialog({ kind, onClose, ctx }: FormProps) {
 
                             {kind === 'inspection' && (
                                 <>
-                                    <div className="grid gap-3 sm:grid-cols-2">
+                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                         <label className="block">
                                             <Label req>Make</Label>
                                             <input
@@ -878,9 +895,9 @@ function FormDialog({ kind, onClose, ctx }: FormProps) {
                                         <legend className="mb-1 text-sm font-medium">
                                             Required safety equipment present
                                         </legend>
-                                        <div className="grid gap-2 sm:grid-cols-2">
+                                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                             {requiredEquipment.map((k) => (
-                                                <Check
+                                                <CheckField
                                                     key={k}
                                                     checked={!!f.equipment?.[k]}
                                                     onChange={(v) =>
@@ -892,16 +909,16 @@ function FormDialog({ kind, onClose, ctx }: FormProps) {
                                                     }
                                                 >
                                                     {humanize(k)}
-                                                </Check>
+                                                </CheckField>
                                             ))}
                                         </div>
                                     </fieldset>
-                                    <Check
+                                    <CheckField
                                         checked={!!f.roadworthy}
                                         onChange={(v) => set('roadworthy', v)}
                                     >
                                         Motorcycle is roadworthy
-                                    </Check>
+                                    </CheckField>
                                     <div>
                                         <Label req>Result</Label>
                                         <Radios
@@ -993,6 +1010,7 @@ function FormDialog({ kind, onClose, ctx }: FormProps) {
                 )}
             </DialogContent>
         </Dialog>
+        </FormCtx.Provider>
     );
 }
 
@@ -1297,7 +1315,7 @@ export default function RiderAccreditationPanel(props: Props) {
                                                 {style.label}
                                             </span>
                                         </div>
-                                        <dl className="mt-1 grid gap-x-6 gap-y-0.5 text-xs text-m-muted sm:grid-cols-2">
+                                        <dl className="mt-1 grid grid-cols-1 gap-x-6 gap-y-0.5 text-xs text-m-muted sm:grid-cols-2">
                                             <div>
                                                 <dt className="inline">
                                                     Date:{' '}
@@ -1372,7 +1390,7 @@ export default function RiderAccreditationPanel(props: Props) {
                     </Btn>
                 </div>
 
-                <div className="mt-6 grid gap-6 lg:grid-cols-2">
+                <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <div>
                         <h4 className="mb-2 text-sm font-semibold">
                             Inspection history

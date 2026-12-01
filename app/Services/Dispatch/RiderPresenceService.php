@@ -32,7 +32,9 @@ class RiderPresenceService
         if (abs($lat) < 0.0001 && abs($lng) < 0.0001) {
             return $this->fail('invalid_location', 'Invalid GPS location.');
         }
-        if ($accuracy !== null && $accuracy > 200) {
+        // Laptops / desktops report Wi-Fi or IP based positions (often 500 m to several km). Only enforce the 200 m limit
+        // outside local development so the rider flow can be tested on a computer.
+        if ($accuracy !== null && $accuracy > 200 && ! app()->environment('local')) {
             return $this->fail('low_accuracy', 'GPS accuracy is too low (over 200 m). Move to an open area.');
         }
 

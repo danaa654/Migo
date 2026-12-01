@@ -222,7 +222,7 @@ export default function Subscriptions(p: Props) {
                 {/* OVERVIEW */}
                 {p.tab === 'overview' && o && (
                     <div className="space-y-5">
-                        <section aria-label="Plans" className="grid gap-4 md:grid-cols-3">
+                        <section aria-label="Plans" className="grid grid-cols-1 gap-4 md:grid-cols-3">
                             {o.by_plan.map((pl, i) => (
                                 <PlanCard key={pl.id} color={colorFor(pl.name, pl.color, i)} name={pl.name} price={pl.price} caption={pl.duration} inactive={!pl.is_active}>
                                     <div className="grid grid-cols-3 gap-2 rounded-xl p-3 text-center" style={{ background: planStyle(colorFor(pl.name, pl.color, i)).soft }}>
@@ -234,14 +234,14 @@ export default function Subscriptions(p: Props) {
                             ))}
                         </section>
 
-                        <section aria-label="Key numbers" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                        <section aria-label="Key numbers" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                             <Kpi icon={Wallet} label="Gross revenue" value={peso(p.stats.revenue)} note="Paid payments, before Xendit fees" tone="good" />
                             <Kpi icon={Users} label="Riders with access now" value={p.stats.active_riders} />
                             <Kpi icon={BadgeCheck} label="Active paid subscriptions" value={p.stats.active_paid} tone="good" />
                             <Kpi icon={Gift} label="Active free trials" value={p.stats.active_trials} />
                         </section>
 
-                        <div className="grid gap-5 xl:grid-cols-3">
+                        <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
                             <section className={`${box} p-5 xl:col-span-2`} aria-label="Revenue by month">
                                 <div className="flex items-center justify-between">
                                     <h2 className="flex items-center gap-2 text-sm font-bold text-m-ink"><TrendingUp className="size-4 text-m-forest" aria-hidden /> Gross revenue, last 6 months</h2>
@@ -390,7 +390,7 @@ export default function Subscriptions(p: Props) {
                             <p className="text-sm text-m-muted">Editing a plan never changes existing subscriptions: each keeps the name, duration and price it was bought with.</p>
                             {p.canManage && <button onClick={() => openPlan('new')} className="inline-flex items-center gap-1.5 rounded-xl bg-m-forest px-3.5 py-2 text-sm font-semibold text-white shadow hover:brightness-110"><Plus className="size-4" />Add plan</button>}
                         </div>
-                        <div className="grid gap-4 md:grid-cols-3">
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                             {p.plans.map((pl, i) => {
                                 const hex = colorFor(pl.name, pl.color, i);
 

@@ -1109,7 +1109,7 @@ export default function Welcome() {
                             className="pointer-events-none absolute right-4 bottom-0 hidden w-[28%] max-w-md lg:block"
                         />
 
-                        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-8 px-5 pt-8 pb-16 lg:min-h-[calc(100svh-73px)] lg:grid-cols-2 lg:gap-12 lg:px-8 lg:pt-8 lg:pb-10">
+                        <div className="relative mx-auto grid grid-cols-1 w-full max-w-7xl items-center gap-8 px-5 pt-8 pb-16 lg:min-h-[calc(100svh-73px)] lg:grid-cols-2 lg:gap-12 lg:px-8 lg:pt-8 lg:pb-10">
                             <div>
                                 <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-m-mint px-4 py-2 text-sm font-semibold text-m-ink">
                                     <ShieldCheck
@@ -1210,7 +1210,7 @@ export default function Welcome() {
                                 title="About Migo"
                                 text="Migo is a ride and padala service that connects passengers and senders with accredited riders and drivers, by motorcycle or by car. Ang Migo ang nag-aayos ng rider accreditation, passenger records, real-time dispatch, at customer concerns para sa mga passenger, rider, at administrator."
                             />
-                            <div className="grid gap-6 md:grid-cols-3">
+                            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                                 {audiences.map(
                                     ({ icon: Icon, title, points }, i) => (
                                         <Reveal key={title} delay={i * 120}>
@@ -1253,7 +1253,7 @@ export default function Welcome() {
                                 title="Services"
                                 text="Ano ang ginagawa ng Migo system para sa riders, drivers, passengers, at administrators. Ang ilang modules ay ginagawa pa in phases."
                             />
-                            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                                 {services.map((s, i) => (
                                     <ItemCard
                                         key={s.title}
@@ -1275,7 +1275,7 @@ export default function Welcome() {
                                 title="Passenger Guide"
                                 text="Apat lang ang steps para mag-book ng ride o padala sa Migo."
                             />
-                            <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                            <ol className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                                 {steps.map(({ icon: Icon, title, text }, i) => (
                                     <Reveal as="li" key={title} delay={i * 100}>
                                         <div className={card}>
@@ -1317,7 +1317,7 @@ export default function Welcome() {
                                 title="Rider Information"
                                 text="General information para sa riders at drivers na gustong mag-drive with Migo."
                             />
-                            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                                 {bikerInfo.map((b, i) => (
                                     <ItemCard
                                         key={b.title}
@@ -1368,7 +1368,7 @@ export default function Welcome() {
                                 title="Customer Support"
                                 text="Pwedeng makipag-ugnayan ang passengers, riders, at drivers sa Migo team sa pamamagitan ng email."
                             />
-                            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                                 {supportTopics.map((s, i) => (
                                     <ItemCard
                                         key={s.title}

@@ -1,9 +1,10 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { ArrowUpDown, MapPin, Route, Search, X } from 'lucide-react';
+import { ArrowUpDown, CloudRain, MapPin, Route, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { straightLineKm } from '@/components/booking-map';
 import type { NearbyRiders } from '@/hooks/use-nearby-riders';
+import type { UlanAssessment } from '@/hooks/use-ulan-alert';
 import type { ServiceKey } from '@/lib/services';
 
 export type Point = { lat: number; lng: number };
@@ -31,6 +32,15 @@ type Props = {
     /** Anonymous nearby riders for the chosen service (markers only, no identity). */
     nearby?: NearbyRiders | null;
     nearbyService?: ServiceKey | null;
+    /** UlanAlert: draws flood reports and safer pickup points on the map and shows the rain chip. */
+    weather?: UlanAssessment | null;
+};
+
+const RAIN_LABEL: Record<string, string> = {
+    light: 'Mahinang ulan',
+    moderate: 'Katamtamang ulan',
+    heavy: 'Malakas na ulan',
+    intense: 'Napakalakas na ulan',
 };
 
 type Place = {
@@ -196,6 +206,7 @@ export default function LocationPicker({
     destinationLabel = 'Destination',
     nearby = null,
     nearbyService = null,
+    weather = null,
 }: Props) {
     const mapEl = useRef<HTMLDivElement>(null);
     const map = useRef<L.Map | null>(null);
@@ -206,6 +217,9 @@ export default function LocationPicker({
     const route = useRef<L.Polyline | null>(null);
     const nearbyLayer = useRef<L.LayerGroup | null>(null);
     const hadBoth = useRef(false);
+    const weatherLayer = useRef<L.LayerGroup | null>(null);
+    const [radarOn, setRadarOn] = useState(true);
+    const [radarOk, setRadarOk] = useState(true);
     const [mode, setMode] = useState<Mode>('pickup');
     const [ready, setReady] = useState(false);
     const [notice, setNotice] = useState<string | null>(null);
@@ -350,6 +364,7 @@ export default function LocationPicker({
             markers.current = { pickup: null, destination: null };
             route.current = null;
             nearbyLayer.current = null;
+            weatherLayer.current = null;
             setReady(false);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -430,6 +445,99 @@ export default function LocationPicker({
             }).addTo(layer),
         );
     }, [ready, nearby, nearbyService]);
+
+    // Rain radar (RainViewer, free, no key): the latest radar picture drawn over the map, refreshed every 5 minutes.
+    // Past radar only, tiles exist up to zoom 7 (closer zooms are stretched). If it cannot load, the toggle says so.
+    useEffect(() => {
+        const m = map.current;
+        if (!ready || !m || !radarOn) return;
+        let layer: L.TileLayer | null = null;
+        let stopped = false;
+
+        const load = async () => {
+            try {
+                const res = await fetch(
+                    'https://api.rainviewer.com/public/weather-maps.json',
+                );
+                const j = await res.json();
+                const frame = j?.radar?.past?.at(-1);
+                if (!frame || stopped) throw new Error('no radar');
+                const next = L.tileLayer(
+                    `${j.host}${frame.path}/256/{z}/{x}/{y}/2/1_1.png`,
+                    {
+                        opacity: 0.6,
+                        zIndex: 5,
+                        maxNativeZoom: 7,
+                        maxZoom: 19,
+                        attribution:
+                            'Radar: <a href="https://www.rainviewer.com/">RainViewer</a>',
+                    },
+                );
+                if (stopped) return;
+                next.addTo(m);
+                if (layer) m.removeLayer(layer);
+                layer = next;
+                setRadarOk(true);
+            } catch {
+                if (!stopped) setRadarOk(false);
+            }
+        };
+
+        void load();
+        const t = setInterval(load, 5 * 60_000);
+
+        return () => {
+            stopped = true;
+            clearInterval(t);
+            if (layer) m.removeLayer(layer);
+        };
+    }, [ready, radarOn]);
+
+    // UlanAlert on the map: flood / impassable reports as circles (solid = verified, dashed = unconfirmed) and safer pickup points.
+    // Not clickable, so they never block picking a place; each one is explained in the banner with its Verified / Unconfirmed label.
+    useEffect(() => {
+        const m = map.current;
+        if (!ready || !m) return;
+        weatherLayer.current ??= L.layerGroup().addTo(m);
+        const layer = weatherLayer.current;
+        layer.clearLayers();
+
+        (weather?.reports ?? []).forEach((r) => {
+            const color = r.kind === 'impassable' ? '#B42318' : '#D97706';
+            L.circle([r.latitude, r.longitude], {
+                radius: r.radius_m ?? 150,
+                color,
+                weight: 2,
+                dashArray: r.verified ? undefined : '6 6',
+                fillColor: color,
+                fillOpacity: r.verified ? 0.3 : 0.12,
+                interactive: false,
+            }).addTo(layer);
+            L.marker([r.latitude, r.longitude], {
+                interactive: false,
+                keyboard: false,
+                icon: L.divIcon({
+                    className: '',
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12],
+                    html: `<div style="width:24px;height:24px;border-radius:50%;background:${color};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1">${r.kind === 'impassable' ? '⛔' : '🌊'}</div>`,
+                }),
+            }).addTo(layer);
+        });
+
+        (weather?.safer_pickups ?? []).forEach((p) =>
+            L.marker([p.latitude, p.longitude], {
+                interactive: false,
+                keyboard: false,
+                icon: L.divIcon({
+                    className: '',
+                    iconSize: [26, 26],
+                    iconAnchor: [13, 13],
+                    html: '<div style="width:26px;height:26px;border-radius:50%;background:#16A34A;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1">🛟</div>',
+                }),
+            }).addTo(layer),
+        );
+    }, [ready, weather]);
 
     // The map container changes height when it is enlarged.
     useEffect(() => {
@@ -559,6 +667,35 @@ export default function LocationPicker({
                 >
                     {large ? 'Smaller map' : 'View larger map'}
                 </button>
+                <button
+                    type="button"
+                    onClick={() => setRadarOn(!radarOn)}
+                    aria-pressed={radarOn}
+                    className={`absolute top-14 right-3 z-[1000] flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-md backdrop-blur transition ${
+                        radarOn
+                            ? 'bg-m-accent text-white'
+                            : 'bg-m-card/95 text-m-body hover:bg-m-mint'
+                    }`}
+                >
+                    <CloudRain className="size-4" aria-hidden />
+                    {radarOn
+                        ? radarOk
+                            ? 'Rain radar: On'
+                            : 'Radar unavailable'
+                        : 'Rain radar: Off'}
+                </button>
+                {weather?.forecast && weather.forecast.category !== 'none' && (
+                    <p
+                        role="status"
+                        className="absolute right-3 bottom-6 z-[1000] max-w-[60%] rounded-full bg-m-card/95 px-3.5 py-1.5 text-xs font-semibold text-m-body shadow-md backdrop-blur"
+                    >
+                        🌧 {RAIN_LABEL[weather.forecast.category]} ·{' '}
+                        {weather.forecast.probability}%{' '}
+                        <span className="font-normal text-m-muted">
+                            (automated)
+                        </span>
+                    </p>
+                )}
                 {km !== null && (
                     <p className="absolute bottom-6 left-3 z-[1000] flex items-center gap-2 rounded-full bg-m-card/95 px-3.5 py-1.5 text-xs font-semibold text-m-body shadow-md backdrop-blur">
                         <Route className="size-4 text-m-accent" aria-hidden />

@@ -127,7 +127,7 @@ export default function Reports({ filters, services, summary, report }: Props) {
                 </div>
 
                 {/* Summary cards */}
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
                     <Card label="Total bookings" value={String(current.total)} note={<Delta now={current.total} before={previous.total} />} />
                     <Card
                         label="Completion rate"

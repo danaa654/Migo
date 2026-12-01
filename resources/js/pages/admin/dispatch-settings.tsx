@@ -231,10 +231,10 @@ export default function DispatchSettings({ values, radii, stepOptions, canEdit, 
     const timelineReady = steps.length > 0 && Number.isFinite(interval) && Number.isFinite(maxDuration) && Number.isFinite(offerTtl);
 
     const findPanel = (
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <div className="space-y-5">
                 <Card title="How far we search" description="The search starts close to the pickup point and widens step by step.">
-                    <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         {field('initial_radius_km', 'Start at', 'Riders this close are asked first.', 'km', '0.1')}
                         {field('max_radius_km', 'Never go beyond', 'The farthest the search will ever reach.', 'km', '0.1')}
                     </div>
@@ -243,7 +243,7 @@ export default function DispatchSettings({ values, radii, stepOptions, canEdit, 
                     </p>
                 </Card>
                 <Card title="How long each step lasts" description="Every request goes to all eligible riders in range at once. The first rider to accept gets the booking.">
-                    <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         {field('offer_expiration_seconds', 'Rider has to accept within', 'How long a request stays open (5–120). Checked on the server.', 'seconds')}
                         {field('expansion_interval_seconds', 'Widen the search every', 'Wait this long before the next radius (5–300).', 'seconds')}
                         {field('max_search_duration_seconds', 'Give up after', 'Then the booking becomes “no rider found” (30–1800).', 'seconds')}
@@ -300,7 +300,7 @@ export default function DispatchSettings({ values, radii, stepOptions, canEdit, 
     /* ---------------------------------------------------------------- Pickup */
 
     const pickupPanel = (
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <Card title="Rider is close" description="The customer gets a “your rider is nearby” alert once.">
                 {field('approaching_radius_meters', 'Send the alert when the rider is within', 'Distance to the pickup point (50–2000).', 'metres')}
             </Card>
@@ -346,10 +346,10 @@ export default function DispatchSettings({ values, radii, stepOptions, canEdit, 
                 ))}
             </div>
 
-            <div className="grid gap-5 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                 <div className="space-y-5">
                     <Card title={`${svc.name} fare`} description={`Total = base fare + the rate for every extra kilometre. Customers see this before they confirm.`}>
-                        <div className="grid gap-5 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                             {field(sk('base_php'), 'Base fare', `Charged for the first kilometres of every ${svc.unit}.`, '₱', '0.5')}
                             {field(sk('base_km'), 'Kilometres in the base fare', '1 means the first 1 km.', 'km', '0.1')}
                             {field(sk('per_km_php'), 'Rate per extra km', 'Charged for each km after that.', '₱ per km', '0.5')}
@@ -411,22 +411,22 @@ export default function DispatchSettings({ values, radii, stepOptions, canEdit, 
     /* ---------------------------------------------------------------- Rider rules */
 
     const ridersPanel = (
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <div className="space-y-5">
                 <Card title="Location checks" description="Keeps requests from going to riders whose location is out of date.">
-                    <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         {field('location_freshness_seconds', 'GPS counts as fresh for', 'An older location is skipped until a new one arrives (15–600).', 'seconds')}
                         {field('auto_offline_seconds', 'Set offline after no GPS for', 'Available riders who go silent are taken offline (60–3600).', 'seconds')}
                     </div>
                 </Card>
                 <Card title="Free trial" description="Every newly accredited rider gets one free trial.">
-                    <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         {field('trial_hours', 'Trial length', `${hoursLabel(n('trial_hours')) || 'Enter 1–720 hours'}. Applies only to trials that start after you save.`, 'hours')}
                         {field('trial_daily_limit', 'Bookings per day', 'Most bookings a trial rider can accept a day (1–50). Applies to running trials right away. Resets at 12:00 AM Philippine time.', 'per day')}
                     </div>
                 </Card>
                 <Card title="Rider orientation" description="Limits how many riders can be scheduled for orientation on the same day.">
-                    <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         {field('orientation_daily_limit', 'Riders per day', 'Most riders that can be scheduled on one day (1–200). A full day cannot take more bookings; cancelled or moved schedules free their seat. Default 30.', 'per day')}
                     </div>
                 </Card>

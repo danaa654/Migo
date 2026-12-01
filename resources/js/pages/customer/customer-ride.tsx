@@ -12,6 +12,8 @@ import LiveRideMap from '@/components/live-ride-map';
 import ShareTripPanel from '@/components/share-trip-panel';
 import SosButton from '@/components/sos-button';
 import TripChatPanel from '@/components/trip-chat-panel';
+import UlanAlertBanner from '@/components/ulan-alert-banner';
+import { useUlanAlert } from '@/hooks/use-ulan-alert';
 
 type Pt = { lat: number; lng: number };
 type Live = {
@@ -157,6 +159,13 @@ export default function CustomerRide({
         'in_progress',
     ].includes(s);
     const failed = s === 'no_rider_found' || s === 'expired';
+    // UlanAlert: only while the trip is still ahead of the passenger (searching or rider on the way / in progress).
+    const ulan = useUlanAlert(
+        live?.pickup ?? null,
+        live?.dest ?? null,
+        null,
+        searching || assigned,
+    );
     const btn =
         'rounded-md px-4 py-2 text-sm font-semibold transition disabled:opacity-60';
 
@@ -196,6 +205,8 @@ export default function CustomerRide({
                 <p className="text-sm text-m-muted">Loading...</p>
             )}
 
+            {live && (searching || assigned) && <UlanAlertBanner data={ulan} />}
+
             {live && searching && (
                 <section className={`${card} text-center`} aria-live="polite">
                     <Loader2
@@ -215,7 +226,7 @@ export default function CustomerRide({
                             pickup point.
                         </p>
                     )}
-                    <dl className="mx-auto mt-5 grid max-w-xl gap-3 text-left text-sm sm:grid-cols-2">
+                    <dl className="mx-auto mt-5 grid grid-cols-1 max-w-xl gap-3 text-left text-sm sm:grid-cols-2">
                         <div className="rounded-md bg-m-mint p-3">
                             <dt className="text-xs font-medium text-m-muted">
                                 Pickup
@@ -374,7 +385,7 @@ export default function CustomerRide({
                         </div>
                     </div>
 
-                    <dl className="grid gap-3 text-sm sm:grid-cols-3">
+                    <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
                         <div className="rounded-md bg-m-mint p-3">
                             <dt className="text-xs font-medium text-m-muted">
                                 {s === 'in_progress'

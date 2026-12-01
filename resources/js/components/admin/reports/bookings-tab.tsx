@@ -56,7 +56,7 @@ function Bars({ values, labels, title }: { values: number[]; labels: string[]; t
 export default function BookingsTab({ data, byStatus }: { data: BookingsData; byStatus: Record<string, number> }) {
     return (
         <div className="space-y-5">
-            <div className="grid gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
                 <Panel title="Bookings per day" className="lg:col-span-2">
                     {data.trend.length > 0 && <Bars title="Bookings per day" values={data.trend.map((d) => d.requested)} labels={data.trend.map((d) => d.date)} />}
                 </Panel>
@@ -70,7 +70,7 @@ export default function BookingsTab({ data, byStatus }: { data: BookingsData; by
                 </Panel>
             </div>
 
-            <div className="grid gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
                 <Panel title="Bookings by status">
                     {Object.keys(byStatus).length === 0 ? (
                         <Empty text="No bookings in this range." />
@@ -86,7 +86,8 @@ export default function BookingsTab({ data, byStatus }: { data: BookingsData; by
                     <Bars title="Bookings by hour of day" values={data.by_hour} labels={data.by_hour.map((_, h) => `${h}:00`)} />
                 </Panel>
                 <Panel title="By service">
-                    <table className="w-full text-sm">
+                    <div className="overflow-x-auto">
+<table className="w-full text-sm">
                         <thead className="text-left">
                             <tr>
                                 <th className={`${th} px-0`}>Service</th>
@@ -106,6 +107,7 @@ export default function BookingsTab({ data, byStatus }: { data: BookingsData; by
                             ))}
                         </tbody>
                     </table>
+</div>
                 </Panel>
             </div>
         </div>

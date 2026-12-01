@@ -22,6 +22,7 @@ import {
     TypeBadge,
 } from '@/components/admin/complaint-shared';
 import SosPanel from '@/components/admin/sos-panel';
+import WeatherCard, { RainOverlay, WeatherChip } from '@/components/weather-card';
 import AdminLayout, { formatDate } from '@/layouts/admin-layout';
 import { adminRoleTheme } from '@/lib/admin-role-theme';
 import type { SosFeed } from '@/lib/sos-feed';
@@ -117,16 +118,15 @@ export default function SupportDashboard({ stats, reports, sos }: Props) {
 
     return (
         <AdminLayout title="Dashboard">
-            <section
-                className={`relative mb-4 min-h-32 overflow-hidden rounded-2xl border border-m-line bg-linear-to-br ${theme.banner} px-5 py-4 shadow-sm`}
-            >
-                <img
-                    src="/img/header-banner.webp"
-                    alt=""
-                    aria-hidden
-                    draggable={false}
-                    className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-auto max-w-[80%] [mask-image:linear-gradient(to_right,transparent,black_30%)] object-cover object-right select-none sm:block dark:opacity-30"
-                />
+            <section className="relative mb-4 min-h-32 overflow-hidden rounded-2xl border border-m-line px-5 py-4 shadow-sm">
+                {/* Banner artwork, full-width. Light: public/img/supp.png · dark: public/img/supp-D.png. Pinned right; narrower screens crop the scenery on the left. */}
+                <img src="/img/supp.png" alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right select-none dark:hidden" />
+                <img src="/img/supp-D.png" alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right select-none hidden dark:block" />
+                {/* Readability scrim: soft fade behind the greeting text so it stays legible over the artwork. */}
+                <div aria-hidden className="pointer-events-none absolute inset-0 dark:hidden" style={{ backgroundImage: 'linear-gradient(to right, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.84) 30%, rgba(255,255,255,0.45) 50%, rgba(255,255,255,0) 70%)' }} />
+                <div aria-hidden className="pointer-events-none absolute inset-0 hidden dark:block" style={{ backgroundImage: 'linear-gradient(to right, rgba(2,14,12,0.85) 0%, rgba(2,14,12,0.75) 30%, rgba(2,14,12,0.4) 50%, rgba(2,14,12,0) 70%)' }} />
+
+                <RainOverlay />
                 <div className="relative flex flex-wrap items-start justify-between gap-4">
                     <div>
                         <h2
@@ -142,6 +142,7 @@ export default function SupportDashboard({ stats, reports, sos }: Props) {
                                 <CalendarDays className="size-4 text-m-accent" />
                                 {today}
                             </p>
+                            <WeatherChip pill />
                             <button
                                 type="button"
                                 onClick={refresh}
@@ -160,7 +161,7 @@ export default function SupportDashboard({ stats, reports, sos }: Props) {
 
             <SosPanel initial={sos} />
 
-            <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="mb-3 grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
                 <Stat
                     icon={Clock}
                     label="Pending Reports"
@@ -191,7 +192,11 @@ export default function SupportDashboard({ stats, reports, sos }: Props) {
                 />
             </div>
 
-            <div className="grid items-start gap-4 xl:grid-cols-[1fr_280px]">
+            <div className="mb-3">
+                <WeatherCard />
+            </div>
+
+            <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[1fr_280px]">
                 <section className="overflow-hidden rounded-xl border border-m-line bg-m-card shadow-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                         <h2 className="flex items-center gap-2 text-sm font-bold text-m-ink">

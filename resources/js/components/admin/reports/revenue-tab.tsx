@@ -21,7 +21,7 @@ export default function RevenueTab({ data, service }: { data: RevenueData; servi
 
     return (
         <div className="space-y-5">
-            <section aria-label="Revenue key numbers" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <section aria-label="Revenue key numbers" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <Kpi icon={Banknote} label="Ride fare value" value={peso(t.ride_fare)} note={<Delta now={t.ride_fare} before={p.ride_fare} />} tone="good" />
                 <Kpi icon={Ticket} label="Subscription income" value={peso(t.subscription_gross)} note={<>Gross, before Xendit fees · <Delta now={t.subscription_gross} before={p.subscription_gross} /></>} tone="good" />
                 <Kpi icon={Receipt} label="Average fare" value={t.avg_fare === null ? '—' : peso(t.avg_fare)} note={`${t.trips} completed trip${t.trips === 1 ? '' : 's'}`} />
@@ -33,7 +33,7 @@ export default function RevenueTab({ data, service }: { data: RevenueData; servi
                 {service ? ` The service filter (${serviceName(service)}) applies to ride fares only; subscription income is not tied to a service.` : ' Subscription income is shown gross because the Xendit fee is not stored.'}
             </p>
 
-            <div className="grid gap-5 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
                 <Panel title="Ride fare value per day" className="xl:col-span-2" aside="Completed bookings">
                     <Legend items={names.map((n) => ({ name: serviceName(n), color: SERVICE_COLORS[n]! }))} />
                     <DailyBars
@@ -54,7 +54,7 @@ export default function RevenueTab({ data, service }: { data: RevenueData; servi
                 {data.services.every((s) => s.trips === 0) ? (
                     <Empty text="No completed trips in this range." />
                 ) : (
-                    <div className="grid gap-6 lg:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                         <div className="space-y-4">
                             {data.services.map((s) => (
                                 <Meter key={s.service} label={serviceName(s.service)} value={peso(s.fare)} share={s.share ?? 0} color={SERVICE_COLORS[s.service]} right={s.share === null ? undefined : `${s.share}%`} />

@@ -1,10 +1,11 @@
 import { Link } from '@inertiajs/react';
-import { useState } from 'react';
+import { Lock, Smartphone, type LucideIcon } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import EmailOtpFlow from '@/components/email-otp-flow';
 import MigoCustomerPasswordLogin from '@/components/migo-customer-password-login';
 import PhoneOtpFlow from '@/components/phone-otp-flow';
 
-function GoogleG() {
+export function GoogleG() {
     return (
         <svg viewBox="0 0 48 48" className="size-5" aria-hidden>
             <path
@@ -27,13 +28,96 @@ function GoogleG() {
     );
 }
 
+/** A normal link (full page load): the browser leaves for Google and comes back to /auth/google/callback. */
+export function GoogleButton({
+    href = '/auth/google/redirect',
+}: {
+    href?: string;
+}) {
+    return (
+        <a
+            href={href}
+            className="flex w-full items-center justify-center gap-3 rounded-full border border-m-line bg-m-card px-5 py-3 text-base font-semibold text-m-body shadow-sm transition hover:-translate-y-0.5 hover:border-m-accent/50 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m-accent"
+        >
+            <GoogleG /> Continue with Google
+        </a>
+    );
+}
+
+export function OrDivider() {
+    return (
+        <div
+            role="separator"
+            aria-label="o"
+            className="flex items-center gap-3 text-xs font-semibold tracking-wide text-m-muted uppercase"
+        >
+            <span aria-hidden className="h-px flex-1 bg-m-line" />
+            or
+            <span aria-hidden className="h-px flex-1 bg-m-line" />
+        </div>
+    );
+}
+
 type Method = 'phone' | 'email' | 'password';
 
-const switchLabels: Record<Method, string> = {
-    phone: 'Use the phone number',
-    email: 'Use the email code',
-    password: 'Use the email and password',
-};
+// The emailed code has no tab of its own: it opens from "Forgot password?" and the Password tab stays highlighted.
+const methods: { key: 'phone' | 'password'; label: string; icon: LucideIcon }[] =
+    [
+        { key: 'phone', label: 'Phone number', icon: Smartphone },
+        { key: 'password', label: 'Email & password', icon: Lock },
+    ];
+
+/**
+ * Terms note shared by the customer and rider tabs. Riders cannot sign up here (they apply first),
+ * so their version leaves out the "account is created automatically" sentence.
+ * The min height keeps the card the same size with either wording.
+ */
+export function LoginLegal({ rider = false }: { rider?: boolean }) {
+    return (
+        <p className="min-h-14 border-t border-m-line pt-4 text-center text-xs leading-relaxed text-m-muted">
+            {!rider &&
+                'No registration form: your account is created automatically on your first login. '}
+            By continuing, you agree to the{' '}
+            <Link
+                href="/terms"
+                className="font-semibold text-m-accent underline-offset-2 hover:underline"
+            >
+                Terms
+            </Link>{' '}
+            at{' '}
+            <Link
+                href="/privacy"
+                className="font-semibold text-m-accent underline-offset-2 hover:underline"
+            >
+                Privacy Policy
+            </Link>
+            .
+        </p>
+    );
+}
+
+function MethodPane({
+    id,
+    on,
+    children,
+}: {
+    id: Method;
+    on: boolean;
+    children: ReactNode;
+}) {
+    return (
+        <div
+            id={`method-${id}`}
+            role="tabpanel"
+            aria-labelledby={`method-tab-${id === 'email' ? 'password' : id}`}
+            inert={!on}
+            aria-hidden={!on}
+            className={`col-start-1 row-start-1 transition-opacity duration-200 ${on ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+        >
+            {children}
+        </div>
+    );
+}
 
 /**
  * Customers: Google, phone number + SMS code, email + emailed code, or email + password (optional, set later in Profile).
@@ -41,99 +125,93 @@ const switchLabels: Record<Method, string> = {
  */
 export default function MigoCustomerLogin({
     showGuest = true,
+    showFooter = true,
 }: {
     /** Hide the "Continue as guest" link when this form is already shown inside the booking page. */
     showGuest?: boolean;
+    /** Hide the Terms note and guest link when the page already shows them in a shared footer (the tabbed /login page). */
+    showFooter?: boolean;
 }) {
     const [method, setMethod] = useState<Method>('phone');
-    const others = (['phone', 'email', 'password'] as Method[]).filter(
-        (m) => m !== method,
-    );
+    const goTo = (m: Method) => () => setMethod(m);
 
     return (
         <div className="w-full max-w-full min-w-0 space-y-4">
-            {/* A normal link (full page load): the browser leaves for Google and comes back to /auth/google/callback. */}
-            <a
-                href="/auth/google/redirect"
-                className="flex w-full items-center justify-center gap-3 rounded-full border border-m-line bg-m-card px-5 py-3 text-base font-semibold text-m-body shadow-sm transition hover:-translate-y-0.5 hover:border-m-accent/50 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m-accent"
-            >
-                <GoogleG /> Continue with Google
-            </a>
+            <GoogleButton />
 
+            <OrDivider />
+
+            {/* Same two choices in the same place, whichever one is open: nothing below this row moves. */}
             <div
-                role="separator"
-                aria-label="o"
-                className="flex items-center gap-3 text-xs font-semibold tracking-wide text-m-muted uppercase"
+                role="tablist"
+                aria-label="Paraan ng pag-login"
+                className="grid grid-cols-2 gap-1.5"
             >
-                <span aria-hidden className="h-px flex-1 bg-m-line" />
-                or
-                <span aria-hidden className="h-px flex-1 bg-m-line" />
+                {methods.map(({ key, label, icon: Icon }) => {
+                    const active =
+                        method === key ||
+                        (key === 'password' && method === 'email');
+
+                    return (
+                        <button
+                            key={key}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            id={`method-tab-${key}`}
+                            aria-controls={`method-${key}`}
+                            onClick={goTo(key)}
+                            className={`flex items-center justify-center gap-1.5 rounded-full px-2 py-2 text-xs font-semibold ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m-accent ${active ? 'bg-m-mint text-m-accent ring-m-accent/40' : 'text-m-muted ring-m-line hover:text-m-accent'}`}
+                        >
+                            <Icon className="size-3.5" aria-hidden /> {label}
+                        </button>
+                    );
+                })}
             </div>
 
-            {method === 'phone' ? (
-                <PhoneOtpFlow
-                    sendUrl="/auth/otp/send"
-                    verifyUrl="/auth/otp/verify"
-                    onVerified={(data) =>
-                        window.location.assign(
-                            data.redirect ?? '/customer/dashboard',
-                        )
-                    }
-                />
-            ) : method === 'password' ? (
-                <MigoCustomerPasswordLogin onForgot={() => setMethod('email')} />
-            ) : (
-                <EmailOtpFlow
-                    sendUrl="/auth/email-otp/send"
-                    verifyUrl="/auth/email-otp/verify"
-                    onVerified={(data) =>
-                        window.location.assign(
-                            data.redirect ?? '/customer/dashboard',
-                        )
-                    }
-                />
-            )}
-
-            <div className="flex flex-col items-center gap-1.5">
-                {others.map((m) => (
-                    <button
-                        key={m}
-                        type="button"
-                        onClick={() => setMethod(m)}
-                        className="text-sm font-semibold text-m-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m-accent"
-                    >
-                        {switchLabels[m]}
-                    </button>
-                ))}
+            {/* All three forms share one grid cell, so this area is always as tall as the tallest one (min-h covers the code step). */}
+            <div className="grid min-h-[14.5rem] content-start">
+                <MethodPane id="phone" on={method === 'phone'}>
+                    <PhoneOtpFlow
+                        sendUrl="/auth/otp/send"
+                        verifyUrl="/auth/otp/verify"
+                        onVerified={(data) =>
+                            window.location.assign(
+                                data.redirect ?? '/customer/dashboard',
+                            )
+                        }
+                    />
+                </MethodPane>
+                <MethodPane id="email" on={method === 'email'}>
+                    <EmailOtpFlow
+                        sendUrl="/auth/email-otp/send"
+                        verifyUrl="/auth/email-otp/verify"
+                        onVerified={(data) =>
+                            window.location.assign(
+                                data.redirect ?? '/customer/dashboard',
+                            )
+                        }
+                    />
+                </MethodPane>
+                <MethodPane id="password" on={method === 'password'}>
+                    <MigoCustomerPasswordLogin onForgot={goTo('email')} />
+                </MethodPane>
             </div>
 
-            <p className="border-t border-m-line pt-4 text-center text-xs leading-relaxed text-m-muted">
-                No registration form: your account is created automatically on your first login. By continuing, you agree to the{' '}
-                <Link
-                    href="/terms"
-                    className="font-semibold text-m-accent underline-offset-2 hover:underline"
-                >
-                    Terms
-                </Link>{' '}
-                at{' '}
-                <Link
-                    href="/privacy"
-                    className="font-semibold text-m-accent underline-offset-2 hover:underline"
-                >
-                    Privacy Policy
-                </Link>
-                .
-            </p>
-
-            {showGuest && (
-                <p className="text-center">
-                    <Link
-                        href="/book"
-                        className="text-sm font-semibold text-m-accent underline-offset-2 hover:underline"
-                    >
-                        Continue as guest
-                    </Link>
-                </p>
+            {showFooter && (
+                <>
+                    <LoginLegal />
+                    {showGuest && (
+                        <p className="text-center">
+                            <Link
+                                href="/book"
+                                className="text-sm font-semibold text-m-accent underline-offset-2 hover:underline"
+                            >
+                                Continue as guest
+                            </Link>
+                        </p>
+                    )}
+                </>
             )}
         </div>
     );

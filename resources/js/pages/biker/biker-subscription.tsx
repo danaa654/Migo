@@ -198,7 +198,7 @@ export default function BikerSubscription(p: Props) {
                                 : 'You have a checkout that is not paid yet. If you already paid, this page updates by itself in a moment.'}
                         </p>
                     )}
-                    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
                         {p.plans.map((pl, i) => {
                             const hex = colorFor(pl.name, pl.color, i);
                             const t = planStyle(hex);
@@ -264,7 +264,7 @@ export default function BikerSubscription(p: Props) {
                 </section>
 
                 {/* History */}
-                <div className="grid gap-5 lg:grid-cols-2">
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                     <section className={panel}>
                         <h2 className="mb-2 text-base font-bold text-[var(--b-ink)]">Payment history</h2>
                         {p.payments.length === 0 ? (

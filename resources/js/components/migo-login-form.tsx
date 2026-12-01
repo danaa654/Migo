@@ -8,6 +8,8 @@ type Props = {
     portal: 'public' | 'admin';
     status?: string;
     canResetPassword?: boolean;
+    /** Hide the "Mag-apply dito" footer when the page shows it in a shared footer (the tabbed /login page). */
+    showApply?: boolean;
 };
 
 const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -30,6 +32,7 @@ export default function MigoLoginForm({
     portal,
     status,
     canResetPassword = true,
+    showApply = true,
 }: Props) {
     const form = useForm({
         email: '',
@@ -191,7 +194,7 @@ export default function MigoLoginForm({
                 )}
             </button>
 
-            {portal === 'public' && (
+            {portal === 'public' && showApply && (
                 <p className="border-t border-m-line pt-5 text-center text-sm text-m-muted">
                     Bagong rider o driver?{' '}
                     <Link

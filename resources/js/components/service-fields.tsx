@@ -75,7 +75,7 @@ export default function ServiceFields({
         ];
 
         return (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field id="recipient_name" label="Recipient name" error={errors.recipient_name}>
                     <input
                         id="recipient_name"
@@ -212,7 +212,7 @@ export default function ServiceFields({
     const set = (n: number) => onChange('passenger_count', Math.min(max, Math.max(1, n)));
 
     return (
-        <div className="grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
             <div>
                 <p id="passenger_count-label" className="mb-1 text-sm font-semibold text-m-ink">
                     {max === 1 ? 'Passenger' : 'Number of passengers'}

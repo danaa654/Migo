@@ -34,14 +34,15 @@ class AdminProfile extends Model
      *  - bookings:       live booking / dispatch monitor
      *  - support_dashboard: Support Staff landing page (report counts only, no rider or booking data)
      *  - support:        tickets, complaints, incident reports
+     *  - weather:        UlanAlert: weather advisories, rider road reports, safer pickup points (Administrator and Operations Admin)
      *  - passengers:     passenger list and details (read-only; Support Staff have this one only)
      *  - passengers_manage: suspend / deactivate / reactivate a passenger (Administrator only)
      *  - staff:          creating and suspending Operations Admin / Support Staff accounts (Administrator only)
      */
     private const AREAS = [
-        self::ROLE_SUPER_ADMIN => ['dashboard', 'riders', 'subscriptions', 'subscriptions_verify', 'subscriptions_manage', 'bookings', 'passengers', 'passengers_manage', 'support', 'reports', 'notifications', 'settings', 'staff'],
-        self::ROLE_ADMIN => ['dashboard', 'riders', 'subscriptions', 'subscriptions_verify', 'subscriptions_manage', 'bookings', 'passengers', 'passengers_manage', 'support', 'reports', 'notifications', 'settings'],
-        self::ROLE_OPERATIONS => ['dashboard', 'riders', 'subscriptions', 'subscriptions_verify', 'bookings', 'notifications'],
+        self::ROLE_SUPER_ADMIN => ['dashboard', 'riders', 'subscriptions', 'subscriptions_verify', 'subscriptions_manage', 'bookings', 'passengers', 'passengers_manage', 'support', 'reports', 'notifications', 'weather', 'settings', 'staff'],
+        self::ROLE_ADMIN => ['dashboard', 'riders', 'subscriptions', 'subscriptions_verify', 'subscriptions_manage', 'bookings', 'passengers', 'passengers_manage', 'support', 'reports', 'notifications', 'weather', 'settings'],
+        self::ROLE_OPERATIONS => ['dashboard', 'riders', 'subscriptions', 'subscriptions_verify', 'bookings', 'notifications', 'weather'],
         self::ROLE_SUPPORT => ['support_dashboard', 'support', 'passengers', 'subscriptions'],
     ];
 

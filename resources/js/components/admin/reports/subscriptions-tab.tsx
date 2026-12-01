@@ -60,7 +60,7 @@ export default function SubscriptionsTab({ data }: { data: SubscriptionsData }) 
 
     return (
         <div className="space-y-5">
-            <section aria-label="Subscription key numbers" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <section aria-label="Subscription key numbers" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <Kpi icon={BadgeCheck} label="Active paid subscriptions" value={now.active_paid} note={`${now.expiring_soon} expiring in 7 days`} tone="good" />
                 <Kpi icon={Gift} label="Active free trials" value={now.active_trials} note="Right now, not date-filtered" />
                 <Kpi
@@ -88,13 +88,13 @@ export default function SubscriptionsTab({ data }: { data: SubscriptionsData }) 
                 />
             </section>
 
-            <section aria-label="Revenue per plan" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <section aria-label="Revenue per plan" className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {data.by_plan.map((p, i) => (
                     <PlanTile key={`${p.id ?? p.name}`} plan={p} index={i} />
                 ))}
             </section>
 
-            <div className="grid gap-5 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
                 <Panel title="Renewals versus expirations" icon={RefreshCw} className="xl:col-span-2" aside="Per day">
                     <Legend items={[{ name: 'First purchases', color: NEW }, { name: 'Renewals', color: RENEWAL }, { name: 'Periods ended', color: EXPIRED }]} />
                     <DailyBars
@@ -118,7 +118,7 @@ export default function SubscriptionsTab({ data }: { data: SubscriptionsData }) 
                 </Panel>
             </div>
 
-            <div className="grid gap-5 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
                 <Panel title="Gross revenue per day" className="xl:col-span-2" aside="Verified payments, before Xendit fees">
                     <DailyBars title="Subscription gross revenue per day" rows={data.trend.map((d) => ({ label: d.date, parts: [d.gross] }))} colors={[GOLD]} names={['Gross revenue']} format={pesoShort} height="h-40" />
                 </Panel>

@@ -360,7 +360,13 @@ export default function BikerDispatch({ account, notifications }: Props) {
             void askPermission();
         navigator.geolocation.getCurrentPosition(
             async (p) => {
-                await sendLocation(p, true);
+                // If the server rejects this position (for example "GPS accuracy is too low"), show THAT reason
+                // instead of continuing and getting a vague "cannot see your GPS" from the Go online call.
+                const sent = await sendLocation(p, true);
+                if (!sent) {
+                    setBusy(false);
+                    return;
+                }
                 const r = await api('POST', 'online');
                 setMsg({
                     tone: r.ok ? 'ok' : 'err',
@@ -444,7 +450,7 @@ export default function BikerDispatch({ account, notifications }: Props) {
                     </p>
                 )}
 
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     <Tile
                         icon={Power}
                         tone={
@@ -552,7 +558,7 @@ export default function BikerDispatch({ account, notifications }: Props) {
                         <p className="mt-1 text-sm font-medium text-[var(--b-accent)]">
                             {statusLabel[a.status] ?? a.status}
                         </p>
-                        <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+                        <dl className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                             <div>
                                 <dt className="text-xs text-[var(--b-muted)]">
                                     Pickup
@@ -842,7 +848,7 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                                     {left}s
                                                 </span>
                                             </div>
-                                            <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+                                            <dl className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                                                 <div>
                                                     <dt className="text-xs text-[var(--b-muted)]">
                                                         Pickup distance

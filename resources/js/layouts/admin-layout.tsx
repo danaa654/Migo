@@ -1,6 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import SosAlarm from '@/components/admin/sos-alarm';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { WeatherChip } from '@/components/weather-card';
 import { adminRoleTheme } from '@/lib/admin-role-theme';
 import {
     Bell,
@@ -153,7 +154,7 @@ export default function AdminLayout({
                 />
             </Head>
             <div
-                className="min-h-screen bg-m-page text-m-body"
+                className="min-h-screen overflow-x-clip bg-m-page text-m-body"
                 style={{ fontFamily: 'Inter, Arial, sans-serif' }}
             >
                 {drawer && (
@@ -308,21 +309,16 @@ export default function AdminLayout({
                     </div>
                 </aside>
 
-                <svg
-                    aria-hidden
-                    viewBox="0 0 1440 200"
-                    preserveAspectRatio="none"
-                    className="pointer-events-none fixed right-0 bottom-0 z-0 h-32 w-full opacity-60 lg:w-[70%] dark:opacity-30"
-                >
-                    <path
-                        d="M0 200 L0 150 C300 40 600 190 900 110 C1100 60 1300 70 1440 20 L1440 200Z"
-                        className="fill-m-forest/25"
-                    />
-                    <path
-                        d="M0 200 L0 175 C350 110 700 210 1000 150 C1200 115 1350 120 1440 90 L1440 200Z"
-                        className="fill-m-forest/60"
-                    />
-                </svg>
+                {/* Plain background: soft transparent circles */}
+                <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden dark:opacity-60">
+                    <span className="absolute top-[8%] left-[28%] size-72 rounded-full bg-m-forest/[0.07]" />
+                    <span className="absolute top-[-4rem] right-[8%] size-96 rounded-full bg-[#F28C28]/[0.06]" />
+                    <span className="absolute top-[42%] right-[-5rem] size-80 rounded-full bg-m-forest/[0.06]" />
+                    <span className="absolute top-[58%] left-[22%] size-56 rounded-full bg-[#F28C28]/[0.05]" />
+                    <span className="absolute bottom-[-6rem] left-[40%] size-96 rounded-full bg-m-forest/[0.07]" />
+                    <span className="absolute bottom-[12%] right-[22%] size-40 rounded-full bg-m-forest/[0.05]" />
+                    <span className="absolute top-[24%] left-[58%] size-24 rounded-full bg-[#F28C28]/[0.05]" />
+                </div>
 
                 <div
                     className={`transition-[padding] ${collapsed ? 'lg:pl-16' : 'lg:pl-56'}`}
@@ -340,6 +336,8 @@ export default function AdminLayout({
                             <h1 className="text-base font-bold text-m-ink">{title}</h1>
                         </div>
                         <div className="flex items-center gap-2 sm:gap-3">
+                            <WeatherChip />
+                            <span aria-hidden className="hidden h-6 w-px bg-m-line md:block" />
                             <span className="hidden items-center gap-2 text-xs font-medium text-m-body md:flex">
                                 <CalendarDays className="size-4 text-m-accent" />
                                 {today}
@@ -444,7 +442,7 @@ export default function AdminLayout({
                         </div>
                     </header>
                     {admin?.areas?.includes('support') && <SosAlarm />}
-                    <main className="relative z-10 mx-auto max-w-[1400px] p-3 pb-20 sm:p-5 sm:pb-24">
+                    <main className="relative z-10 mx-auto min-w-0 max-w-[1400px] p-3 pb-20 sm:p-5 sm:pb-24">
                         {children}
                     </main>
                 </div>

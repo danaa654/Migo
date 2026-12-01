@@ -22,7 +22,7 @@ export default function ServicePicker({
                 </p>
             </div>
 
-            <ul className="grid gap-3 md:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-3 md:grid-cols-3">
                 {services.map((s) => {
                     const meta = serviceMeta(s.key);
                     const Icon = meta.icon;

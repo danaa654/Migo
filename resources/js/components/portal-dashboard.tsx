@@ -91,7 +91,7 @@ export default function PortalDashboard({
                                 `You are signed in to your ${roleLabel.toLowerCase()} account. Your ${roleLabel.toLowerCase()} tools will appear here as the system is built in phases.`}
                         </p>
                         {showAccount && (
-                            <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2">
+                            <dl className="mt-6 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                                 <div className="rounded-md bg-m-mint p-4">
                                     <dt className="font-medium text-m-muted">
                                         Account type

@@ -533,7 +533,7 @@ export default function RiderIndex({ stats, riders, filters }: Props) {
                     </div>
                 </div>
 
-                <div className="mt-3 grid gap-3 md:grid-cols-3">
+                <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
                     <SummaryChip
                         icon={Bike}
                         label="Total Registered Riders"
@@ -563,7 +563,7 @@ export default function RiderIndex({ stats, riders, filters }: Props) {
 
             {/* Riders */}
             <section className="rounded-2xl border border-m-line bg-m-card shadow-sm">
-                <div className="grid gap-3 border-b border-m-line p-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]">
+                <div className="grid grid-cols-1 gap-3 border-b border-m-line p-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]">
                     <div className="relative md:col-span-2 xl:col-span-1">
                         <Search
                             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-m-muted"

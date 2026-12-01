@@ -525,7 +525,7 @@ export default function DispatchMonitor() {
                         onClick={() => goTo('active')}
                     />
                 </div>
-                <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
                     <Stat
                         icon={Bike}
                         label="Available riders (fresh GPS)"
@@ -979,7 +979,7 @@ function HistoryRowView({
                                 Could not load the details.
                             </p>
                         ) : (
-                            <div className="grid gap-6 lg:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                                 <div>
                                     <p className="mb-2 text-xs font-semibold tracking-wide text-m-muted uppercase">
                                         Status timeline

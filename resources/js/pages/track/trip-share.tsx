@@ -273,7 +273,7 @@ function ActiveTrip({ a }: { a: Active }) {
     const inProgress = a.status === 'in_progress';
 
     return (
-        <div className="grid gap-3 lg:h-[calc(100dvh-9rem)] lg:min-h-[480px] lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-3 lg:h-[calc(100dvh-9rem)] lg:min-h-[480px] lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_minmax(0,1fr)]">
             {/* Who and what is happening: always the first thing you read. */}
             <section className="rounded-lg border border-m-line bg-m-card px-4 py-3 shadow-sm lg:col-start-2 lg:row-start-1">
                 <p className="text-[11px] font-semibold tracking-wide text-m-accent uppercase">

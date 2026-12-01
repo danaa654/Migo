@@ -319,7 +319,7 @@ export default function RegisterBiker() {
 
                         <Section n={1} title="Apply as" icon={BadgeCheck}>
                             <div
-                                className="grid gap-3 sm:grid-cols-2"
+                                className="grid grid-cols-1 gap-3 sm:grid-cols-2"
                                 role="radiogroup"
                                 aria-label="Vehicle type"
                                 aria-describedby={
@@ -398,7 +398,7 @@ export default function RegisterBiker() {
                             title="Personal information"
                             icon={UserRound}
                         >
-                            <div className="grid gap-5 sm:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                 <IconField
                                     id="full_name"
                                     label="Full Name"
@@ -472,7 +472,7 @@ export default function RegisterBiker() {
                             title={car ? 'Migo Car details' : 'Biker details'}
                             icon={IdCard}
                         >
-                            <div className="grid gap-5 sm:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                 <IconField
                                     id="license_number"
                                     label="Driver's License Number"
@@ -517,7 +517,7 @@ export default function RegisterBiker() {
                                 hint="Please position your face inside the frame. Make sure your face is clearly visible and that you are in a well-lit area. Taken live with your camera; gallery photos cannot be attached."
                                 disabled={off}
                             />
-                            <div className="grid gap-5 sm:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                 <FileField
                                     id="license_document"
                                     required
@@ -543,7 +543,7 @@ export default function RegisterBiker() {
                                     disabled={off}
                                 />
                             </div>
-                            <div className="grid gap-5 sm:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                 <FileField
                                     id="official_receipt"
                                     required
@@ -579,7 +579,7 @@ export default function RegisterBiker() {
                             title="Account security"
                             icon={LockKeyhole}
                         >
-                            <div className="grid gap-5 sm:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                 <PasswordInput
                                     id="password"
                                     label="Password"

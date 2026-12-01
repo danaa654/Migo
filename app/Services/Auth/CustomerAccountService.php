@@ -27,6 +27,12 @@ class CustomerAccountService
 
     public const RIDER_PHONE_MESSAGE = 'Please use the Rider login.';
 
+    public const NO_RIDER_ACCOUNT_MESSAGE = 'Walang rider account na naka-link sa Google account na ito. Mag-apply muna bilang rider, o mag-login gamit ang email at password.';
+
+    public const RIDER_GOOGLE_MISMATCH_MESSAGE = 'May ibang Google account na naka-link sa rider account na ito. Mag-login gamit ang email at password.';
+
+    public const RIDER_TWO_FACTOR_MESSAGE = 'May two-factor authentication ang rider account na ito. Mag-login gamit ang email at password.';
+
     /** @throws CustomerSignInException */
     public function signInWithGoogle(string $googleId, string $email, ?string $name): User
     {
@@ -67,6 +73,42 @@ class CustomerAccountService
 
             return $user;
         }));
+    }
+
+    /**
+     * Google sign-in for the RIDER tab. It only ever signs in an EXISTING rider (role "biker") and never creates a user:
+     *  - a rider is matched by google_id, or by the Google-verified email (the Google id is then linked);
+     *  - customers, admins, unknown emails and rider applications without a login all get the same refusal,
+     *    so the form never reveals which accounts exist;
+     *  - a rider with two-factor authentication must use the password form, so Google cannot skip that step;
+     *  - no row is created, changed (other than google_id) or deleted.
+     *
+     * @throws CustomerSignInException
+     */
+    public function signInRiderWithGoogle(string $googleId, string $email): User
+    {
+        $email = Str::lower(trim($email));
+
+        $user = User::where('google_id', $googleId)->first()
+            ?? User::whereRaw('LOWER(email) = ?', [$email])->first();
+
+        if (! $user || $user->accountRole() !== AccountRole::Biker) {
+            throw new CustomerSignInException(self::NO_RIDER_ACCOUNT_MESSAGE);
+        }
+
+        if ($user->google_id !== null && $user->google_id !== $googleId) {
+            throw new CustomerSignInException(self::RIDER_GOOGLE_MISMATCH_MESSAGE);
+        }
+
+        if (! empty($user->two_factor_secret) && ! empty($user->two_factor_confirmed_at)) {
+            throw new CustomerSignInException(self::RIDER_TWO_FACTOR_MESSAGE);
+        }
+
+        if ($user->google_id === null) {
+            $user->forceFill(['google_id' => $googleId, 'email_verified_at' => $user->email_verified_at ?? now()])->save();
+        }
+
+        return $user;
     }
 
     /** @param  string  $email  lower-cased, already verified by an emailed OTP */

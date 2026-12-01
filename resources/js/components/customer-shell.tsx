@@ -9,10 +9,12 @@ import {
     Menu,
     MessageSquareWarning,
     UserRound,
+    X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { MigoBrand, TopBar, navPill, ring } from '@/components/migo-bar';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { WeatherChip } from '@/components/weather-card';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 
@@ -72,7 +74,21 @@ function SidebarShell({ title, status, wide = false, children }: ShellProps) {
             /* storage blocked: start expanded */
         }
     }, []);
-    const toggleSidebar = () =>
+    // Phones and tablets: the three-line button opens the sidebar as a drawer over the page.
+    const [drawer, setDrawer] = useState(false);
+    useEffect(() => {
+        if (!drawer) return;
+        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawer(false);
+        window.addEventListener('keydown', onKey);
+
+        return () => window.removeEventListener('keydown', onKey);
+    }, [drawer]);
+    const toggleSidebar = () => {
+        if (window.innerWidth < 1024) {
+            setDrawer((d) => !d);
+
+            return;
+        }
         setCollapsed((c) => {
             try {
                 localStorage.setItem(COLLAPSE_KEY, c ? '0' : '1');
@@ -82,6 +98,7 @@ function SidebarShell({ title, status, wide = false, children }: ShellProps) {
 
             return !c;
         });
+    };
     const user = (props as unknown as {
         auth: { user: { name: string; email: string | null } };
     }).auth.user;
@@ -95,8 +112,7 @@ function SidebarShell({ title, status, wide = false, children }: ShellProps) {
     const isActive = (n: Item) =>
         !!n.href && (path === n.href || !!n.also?.some((p) => path.startsWith(p)));
     const heading = nav.find(isActive)?.label ?? title;
-    const links = nav.filter((n) => n.href);
-    const today = new Date().toLocaleDateString('en-PH', {
+        const today = new Date().toLocaleDateString('en-PH', {
         weekday: 'long',
         year: 'numeric',
         month: 'long',
@@ -107,12 +123,14 @@ function SidebarShell({ title, status, wide = false, children }: ShellProps) {
         <>
             <Head title={title} />
             <div
-                className="min-h-screen bg-m-page text-m-body"
+                className="min-h-screen overflow-x-clip bg-m-page text-m-body"
                 style={{ fontFamily: 'Inter, Arial, ui-sans-serif, system-ui, sans-serif' }}
             >
+                {drawer && <div className="fixed inset-0 z-30 bg-m-solid/40 lg:hidden" onClick={() => setDrawer(false)} aria-hidden />}
+
                 <aside
                     id="customer-sidebar"
-                    className={`fixed inset-y-0 left-0 z-40 hidden w-56 flex-col overflow-hidden border-r border-m-line bg-m-page2 transition-[width] duration-200 lg:flex ${collapsed ? 'lg:w-16' : 'lg:w-56'}`}
+                    className={`fixed inset-y-0 left-0 z-40 flex w-56 flex-col overflow-hidden border-r border-m-line bg-m-page2 shadow-xl transition-[width,transform] duration-200 lg:translate-x-0 lg:shadow-none ${drawer ? 'translate-x-0' : '-translate-x-full'} ${collapsed ? 'lg:w-16' : 'lg:w-56'}`}
                     aria-label="Customer sidebar"
                 >
                     {/* Bus-stop artwork: day version (public/img/sidebar-P.png) in light mode, night version (sidebar-PD.png) in dark mode. */}
@@ -132,6 +150,14 @@ function SidebarShell({ title, status, wide = false, children }: ShellProps) {
                     />
                     <div aria-hidden className={`pointer-events-none absolute inset-0 hidden bg-[#08100D]/35 dark:block ${collapsed ? 'lg:hidden' : ''}`} />
                     <div className="relative z-10">
+                        <button
+                            type="button"
+                            onClick={() => setDrawer(false)}
+                            aria-label="Close menu"
+                            className={`absolute top-1/2 right-3 z-10 -translate-y-1/2 rounded-md p-1 text-white/80 hover:text-white lg:hidden ${ring}`}
+                        >
+                            <X className="size-5" aria-hidden />
+                        </button>
                         <Link
                             href="/customer/dashboard"
                             aria-label="Migo customer dashboard"
@@ -180,6 +206,7 @@ function SidebarShell({ title, status, wide = false, children }: ShellProps) {
                                     key={n.label}
                                     href={n.href}
                                     title={n.label}
+                                    onClick={() => setDrawer(false)}
                                     aria-current={on ? 'page' : undefined}
                                     className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors ${ring} ${collapsed ? 'lg:justify-center lg:px-0' : ''} ${
                                         on
@@ -227,15 +254,16 @@ function SidebarShell({ title, status, wide = false, children }: ShellProps) {
                     </div>
                 </aside>
 
-                <svg
-                    aria-hidden
-                    viewBox="0 0 1440 200"
-                    preserveAspectRatio="none"
-                    className="pointer-events-none fixed right-0 bottom-0 z-0 h-20 w-full opacity-60 lg:w-[70%] dark:opacity-30"
-                >
-                    <path d="M0 200 L0 150 C300 40 600 190 900 110 C1100 60 1300 70 1440 20 L1440 200Z" className="fill-m-forest/25" />
-                    <path d="M0 200 L0 175 C350 110 700 210 1000 150 C1200 115 1350 120 1440 90 L1440 200Z" className="fill-m-forest/60" />
-                </svg>
+                {/* Plain background: soft transparent circles */}
+                <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden dark:opacity-60">
+                    <span className="absolute top-[8%] left-[28%] size-72 rounded-full bg-m-forest/[0.07]" />
+                    <span className="absolute top-[-4rem] right-[8%] size-96 rounded-full bg-[#F28C28]/[0.06]" />
+                    <span className="absolute top-[42%] right-[-5rem] size-80 rounded-full bg-m-forest/[0.06]" />
+                    <span className="absolute top-[58%] left-[22%] size-56 rounded-full bg-[#F28C28]/[0.05]" />
+                    <span className="absolute bottom-[-6rem] left-[40%] size-96 rounded-full bg-m-forest/[0.07]" />
+                    <span className="absolute bottom-[12%] right-[22%] size-40 rounded-full bg-m-forest/[0.05]" />
+                    <span className="absolute top-[24%] left-[58%] size-24 rounded-full bg-[#F28C28]/[0.05]" />
+                </div>
 
                 <div
                     className={`transition-[padding] duration-200 ${collapsed ? 'lg:pl-16' : 'lg:pl-56'}`}
@@ -246,57 +274,27 @@ function SidebarShell({ title, status, wide = false, children }: ShellProps) {
                                 <button
                                     type="button"
                                     onClick={toggleSidebar}
-                                    aria-label={collapsed ? 'Show sidebar' : 'Hide sidebar'}
+                                    aria-label="Toggle sidebar"
                                     aria-controls="customer-sidebar"
-                                    aria-expanded={!collapsed}
-                                    title={collapsed ? 'Show sidebar' : 'Hide sidebar'}
-                                    className={`hidden size-9 items-center justify-center rounded-lg text-m-ink transition hover:bg-m-mint lg:flex ${ring}`}
+                                    aria-expanded={drawer || !collapsed}
+                                    title="Menu"
+                                    className={`flex size-9 items-center justify-center rounded-lg text-m-ink transition hover:bg-m-mint ${ring}`}
                                 >
                                     <Menu className="size-5" aria-hidden />
                                 </button>
-                                <Link href="/customer/dashboard" aria-label="Migo customer dashboard" className={`flex items-center gap-2 lg:hidden ${ring}`}>
-                                    <img src="/favi.png" alt="" className="size-8 object-contain" />
-                                    <span className="text-sm font-extrabold tracking-wide text-m-accent">MIGO</span>
-                                </Link>
-                                <p className="hidden text-base font-bold text-m-ink lg:block">{heading}</p>
+                                <p className="truncate text-base font-bold text-m-ink">{heading}</p>
                             </div>
                             <div className="flex items-center gap-2 sm:gap-3">
+                                <WeatherChip />
+                                <span aria-hidden className="hidden h-6 w-px bg-m-line md:block" />
                                 <span className="hidden items-center gap-2 text-xs font-medium text-m-body md:flex">
                                     <CalendarDays className="size-4 text-m-accent" aria-hidden />
                                     {today}
                                 </span>
                                 <span aria-hidden className="hidden h-6 w-px bg-m-line md:block" />
                                 <ThemeToggle className="size-8!" />
-                                {/* The sidebar (account and logout) is hidden on small screens, so keep them here. */}
-                                {photo ? (
-                                    <img src={photo} alt="" title={name} className="size-8 rounded-full object-cover ring-1 ring-m-line lg:hidden" />
-                                ) : (
-                                    <span className="flex size-8 items-center justify-center rounded-full bg-m-solid text-xs font-semibold text-white lg:hidden" title={name} aria-hidden>
-                                        {initial}
-                                    </span>
-                                )}
-                                <button
-                                    type="button"
-                                    onClick={logout}
-                                    aria-label="Logout"
-                                    className={`flex size-8 items-center justify-center rounded-full border border-m-line text-m-red transition hover:bg-m-red/10 lg:hidden ${ring}`}
-                                >
-                                    <LogOut className="size-3.5" aria-hidden />
-                                </button>
                             </div>
                         </div>
-                        <nav aria-label="Customer" className="flex gap-1 overflow-x-auto border-t border-m-line px-4 py-2 lg:hidden">
-                            {links.map((l) => (
-                                <Link
-                                    key={l.label}
-                                    href={l.href!}
-                                    aria-current={isActive(l) ? 'page' : undefined}
-                                    className={`shrink-0 ${navPill(isActive(l))}`}
-                                >
-                                    {l.label}
-                                </Link>
-                            ))}
-                        </nav>
                     </header>
 
                     <main className="relative z-10 min-w-0 p-3 pb-6 sm:p-5 sm:pb-8">
