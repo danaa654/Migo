@@ -1,11 +1,5 @@
 import { router } from '@inertiajs/react';
-import {
-    CircleCheck,
-    Loader2,
-    Phone,
-    Star,
-    TriangleAlert,
-} from 'lucide-react';
+import { CircleCheck, Loader2, Phone, Star, TriangleAlert } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import CustomerShell from '@/components/customer-shell';
 import LiveRideMap from '@/components/live-ride-map';
@@ -172,7 +166,9 @@ export default function CustomerRide({
     return (
         <CustomerShell title="Your Ride" status={status}>
             <h1 className="text-2xl font-semibold text-m-ink">
-                {live?.service_type === 'MIGODALA' ? 'Your Delivery' : 'Your Ride'}{' '}
+                {live?.service_type === 'MIGODALA'
+                    ? 'Your Delivery'
+                    : 'Your Ride'}{' '}
                 {live?.service_label && (
                     <span className="mr-1 rounded-full bg-m-mint px-2.5 py-0.5 align-middle text-xs font-semibold text-m-accent">
                         {live.service_label}
@@ -226,7 +222,7 @@ export default function CustomerRide({
                             pickup point.
                         </p>
                     )}
-                    <dl className="mx-auto mt-5 grid grid-cols-1 max-w-xl gap-3 text-left text-sm sm:grid-cols-2">
+                    <dl className="mx-auto mt-5 grid max-w-xl grid-cols-1 gap-3 text-left text-sm sm:grid-cols-2">
                         <div className="rounded-md bg-m-mint p-3">
                             <dt className="text-xs font-medium text-m-muted">
                                 Pickup

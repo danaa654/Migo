@@ -19,7 +19,12 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import CustomerShell from '@/components/customer-shell';
-import WeatherCard, { RainOverlay, WeatherChip } from '@/components/weather-card';
+import UlanAlertBanner from '@/components/ulan-alert-banner';
+import { useUlanAlert } from '@/hooks/use-ulan-alert';
+import WeatherCard, {
+    RainOverlay,
+    WeatherChip,
+} from '@/components/weather-card';
 import { peso, statusOf, TRACKABLE, when } from '@/lib/booking-status';
 import { serviceMeta } from '@/lib/services';
 
@@ -77,7 +82,11 @@ const pillTone = (status: string) =>
 const edge = (status: string) => {
     if (isCancelled(status)) return 'border-l-m-red';
     if (status === 'completed') return 'border-l-m-green';
-    if (isTrackable(status) || status === 'pending' || status === 'searching_for_rider')
+    if (
+        isTrackable(status) ||
+        status === 'pending' ||
+        status === 'searching_for_rider'
+    )
         return 'border-l-[#F59E0B]';
     return 'border-l-m-line2';
 };
@@ -99,13 +108,21 @@ function Tile({
 }) {
     return (
         <div className={`${card} flex items-center gap-3 p-3 sm:p-4`}>
-            <span className={`flex size-11 shrink-0 items-center justify-center rounded-full ${tone}`}>
+            <span
+                className={`flex size-11 shrink-0 items-center justify-center rounded-full ${tone}`}
+            >
                 <Icon className="size-5" aria-hidden />
             </span>
             <div className="min-w-0">
                 <p className="text-xs font-medium text-m-muted">{label}</p>
-                <p className="truncate text-xl leading-tight font-extrabold text-m-ink">{value}</p>
-                {sub && <p className="flex items-center gap-1 text-xs text-m-muted">{sub}</p>}
+                <p className="truncate text-xl leading-tight font-extrabold text-m-ink">
+                    {value}
+                </p>
+                {sub && (
+                    <p className="flex items-center gap-1 text-xs text-m-muted">
+                        {sub}
+                    </p>
+                )}
             </div>
         </div>
     );
@@ -114,17 +131,34 @@ function Tile({
 /** Simple pickup / destination list, used in the active booking card. */
 function Route({ b }: { b: Booking }) {
     const rows = [
-        { label: 'Pickup', text: b.pickup_location, icon: 'text-m-green', labelTone: 'text-m-greentext' },
-        { label: 'Destination', text: b.destination, icon: 'text-m-red', labelTone: 'text-m-redtext' },
+        {
+            label: 'Pickup',
+            text: b.pickup_location,
+            icon: 'text-m-green',
+            labelTone: 'text-m-greentext',
+        },
+        {
+            label: 'Destination',
+            text: b.destination,
+            icon: 'text-m-red',
+            labelTone: 'text-m-redtext',
+        },
     ];
 
     return (
         <div className="min-w-0 space-y-2 text-sm">
             {rows.map((r) => (
                 <div key={r.label} className="flex items-start gap-2">
-                    <MapPin className={`mt-0.5 size-4 shrink-0 ${r.icon}`} aria-hidden />
+                    <MapPin
+                        className={`mt-0.5 size-4 shrink-0 ${r.icon}`}
+                        aria-hidden
+                    />
                     <div className="min-w-0">
-                        <p className={`text-[11px] font-semibold ${r.labelTone}`}>{r.label}</p>
+                        <p
+                            className={`text-[11px] font-semibold ${r.labelTone}`}
+                        >
+                            {r.label}
+                        </p>
                         <p className="break-words text-m-ink">{r.text}</p>
                     </div>
                 </div>
@@ -137,15 +171,28 @@ function Route({ b }: { b: Booking }) {
 function TicketRoute({ b }: { b: Booking }) {
     return (
         <div className="relative min-w-0 space-y-2.5 pl-7 text-sm">
-            <span aria-hidden className="absolute top-3 bottom-4 left-[9px] border-l-2 border-dashed border-m-line2" />
+            <span
+                aria-hidden
+                className="absolute top-3 bottom-4 left-[9px] border-l-2 border-dashed border-m-line2"
+            />
             <div className="relative">
-                <span aria-hidden className="absolute top-0.5 -left-7 size-5 rounded-full border-[3px] border-m-green bg-m-card" />
-                <p className="text-[10px] font-bold tracking-wider text-m-greentext uppercase">Pickup</p>
+                <span
+                    aria-hidden
+                    className="absolute top-0.5 -left-7 size-5 rounded-full border-[3px] border-m-green bg-m-card"
+                />
+                <p className="text-[10px] font-bold tracking-wider text-m-greentext uppercase">
+                    Pickup
+                </p>
                 <p className="break-words text-m-ink">{b.pickup_location}</p>
             </div>
             <div className="relative">
-                <MapPin aria-hidden className="absolute top-0 -left-7 size-5 fill-m-red/15 text-m-red" />
-                <p className="text-[10px] font-bold tracking-wider text-m-redtext uppercase">Destination</p>
+                <MapPin
+                    aria-hidden
+                    className="absolute top-0 -left-7 size-5 fill-m-red/15 text-m-red"
+                />
+                <p className="text-[10px] font-bold tracking-wider text-m-redtext uppercase">
+                    Destination
+                </p>
                 <p className="break-words text-m-ink">{b.destination}</p>
             </div>
         </div>
@@ -163,10 +210,14 @@ function BookingTicket({ b }: { b: Booking }) {
             {/* Main part */}
             <div className="min-w-0 space-y-2 p-3 sm:p-4">
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className={`rounded-full px-3 py-0.5 text-xs font-bold ${pillTone(b.booking_status)}`}>
+                    <span
+                        className={`rounded-full px-3 py-0.5 text-xs font-bold ${pillTone(b.booking_status)}`}
+                    >
                         {statusOf(b.booking_status).label}
                     </span>
-                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${service.chip}`}>
+                    <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${service.chip}`}
+                    >
                         {service.name}
                     </span>
                     <span className="text-xs text-m-muted">{when(b)}</span>
@@ -176,8 +227,14 @@ function BookingTicket({ b }: { b: Booking }) {
 
             {/* Stub, torn off along a dashed line with a notch at each end */}
             <div className="relative flex items-center justify-between gap-3 border-t-2 border-dashed border-m-line2 p-3 sm:p-4 md:flex-col md:items-stretch md:justify-center md:border-t-0 md:border-l-2">
-                <span aria-hidden className="absolute -top-2.5 -left-2.5 size-5 rounded-full border border-m-line bg-m-card" />
-                <span aria-hidden className="absolute -top-2.5 -right-2.5 size-5 rounded-full border border-m-line bg-m-card md:top-auto md:right-auto md:-bottom-2.5 md:-left-2.5" />
+                <span
+                    aria-hidden
+                    className="absolute -top-2.5 -left-2.5 size-5 rounded-full border border-m-line bg-m-card"
+                />
+                <span
+                    aria-hidden
+                    className="absolute -top-2.5 -right-2.5 size-5 rounded-full border border-m-line bg-m-card md:top-auto md:right-auto md:-bottom-2.5 md:-left-2.5"
+                />
                 <div className="md:text-center">
                     {b.booking_reference && (
                         <p className="font-mono text-sm font-bold tracking-wider text-m-ink uppercase">
@@ -211,13 +268,26 @@ function Hero({
     suspended: boolean;
     active: Booking | null;
 }) {
-    const tracking = active && isTrackable(active.booking_status) ? active : null;
+    const tracking =
+        active && isTrackable(active.booking_status) ? active : null;
 
     return (
         <section className="relative overflow-hidden rounded-xl border border-m-line px-5 py-4 shadow-sm sm:px-6">
             {/* Light artwork: public/img/header-P.png · dark artwork: public/img/header-D.png. Image only, no overlay. */}
-            <img src="/img/header-P.png" alt="" aria-hidden draggable={false} className={`${heroImg} dark:hidden`} />
-            <img src="/img/header-D.png" alt="" aria-hidden draggable={false} className={`${heroImg} hidden dark:block`} />
+            <img
+                src="/img/header-P.png"
+                alt=""
+                aria-hidden
+                draggable={false}
+                className={`${heroImg} dark:hidden`}
+            />
+            <img
+                src="/img/header-D.png"
+                alt=""
+                aria-hidden
+                draggable={false}
+                className={`${heroImg} hidden dark:block`}
+            />
 
             <RainOverlay />
             <div className="relative max-w-xl">
@@ -236,13 +306,20 @@ function Hero({
                             Booking unavailable
                         </span>
                     ) : tracking ? (
-                        <Link href={`/customer/ride/${tracking.id}`} className={btnPrimary}>
-                            <span className="size-2 rounded-full bg-[#7CF0B6] motion-safe:animate-pulse" aria-hidden />
+                        <Link
+                            href={`/customer/ride/${tracking.id}`}
+                            className={btnPrimary}
+                        >
+                            <span
+                                className="size-2 rounded-full bg-[#7CF0B6] motion-safe:animate-pulse"
+                                aria-hidden
+                            />
                             Track your ride
                         </Link>
                     ) : (
                         <Link href="/customer/book" className={btnPrimary}>
-                            <MapPin className="size-4" aria-hidden /> Book a ride
+                            <MapPin className="size-4" aria-hidden /> Book a
+                            ride
                         </Link>
                     )}
                     <Link
@@ -257,7 +334,13 @@ function Hero({
     );
 }
 
-function StatTiles({ bookings, memberSince }: { bookings: Bookings; memberSince: string }) {
+function StatTiles({
+    bookings,
+    memberSince,
+}: {
+    bookings: Bookings;
+    memberSince: string;
+}) {
     return (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Tile
@@ -281,8 +364,11 @@ function StatTiles({ bookings, memberSince }: { bookings: Bookings; memberSince:
                 value={memberSince}
                 sub={
                     <>
-                        <Star className="size-3 fill-[#F59E0B] text-[#F59E0B]" aria-hidden /> Thank you for riding
-                        with MIGO!
+                        <Star
+                            className="size-3 fill-[#F59E0B] text-[#F59E0B]"
+                            aria-hidden
+                        />{' '}
+                        Thank you for riding with MIGO!
                     </>
                 }
             />
@@ -297,8 +383,14 @@ function ActiveBooking({ active }: { active: Booking }) {
         <section className="rounded-xl border border-m-accent/40 bg-m-forest/5 p-4 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                    <h2 className="text-base font-semibold text-m-ink">Active booking</h2>
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone}`}>{label}</span>
+                    <h2 className="text-base font-semibold text-m-ink">
+                        Active booking
+                    </h2>
+                    <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone}`}
+                    >
+                        {label}
+                    </span>
                 </div>
                 <span className="text-base font-bold text-m-ink">
                     {peso(active.final_fare ?? active.estimated_fare)}
@@ -319,12 +411,22 @@ function ActiveBooking({ active }: { active: Booking }) {
     );
 }
 
-function RecentBookings({ bookings, suspended }: { bookings: Bookings | null; suspended: boolean }) {
+function RecentBookings({
+    bookings,
+    suspended,
+}: {
+    bookings: Bookings | null;
+    suspended: boolean;
+}) {
     return (
         <section className={card}>
             <div className="flex items-center justify-between gap-3 border-b border-m-line px-4 py-3">
                 <h2 className="flex items-center gap-2 text-base font-bold text-m-ink">
-                    <CalendarClock className="size-5 text-m-accent" aria-hidden /> Recent Bookings
+                    <CalendarClock
+                        className="size-5 text-m-accent"
+                        aria-hidden
+                    />{' '}
+                    Recent Bookings
                 </h2>
                 {bookings && bookings.total > 0 && (
                     <Link
@@ -337,14 +439,20 @@ function RecentBookings({ bookings, suspended }: { bookings: Bookings | null; su
             </div>
 
             {bookings === null ? (
-                <p className="p-4 text-sm text-m-muted">Booking data is not yet available.</p>
+                <p className="p-4 text-sm text-m-muted">
+                    Booking data is not yet available.
+                </p>
             ) : bookings.recent.length === 0 ? (
                 <div className="flex flex-col items-center px-4 py-8 text-center">
                     <span className="flex size-12 items-center justify-center rounded-full bg-m-mint text-m-accent">
                         <MapPin className="size-6" aria-hidden />
                     </span>
-                    <p className="mt-3 font-semibold text-m-ink">No rides yet</p>
-                    <p className="mt-1 max-w-xs text-sm text-m-muted">Your first booking will show up here.</p>
+                    <p className="mt-3 font-semibold text-m-ink">
+                        No rides yet
+                    </p>
+                    <p className="mt-1 max-w-xs text-sm text-m-muted">
+                        Your first booking will show up here.
+                    </p>
                     {!suspended && (
                         <Link
                             href="/customer/book"
@@ -369,25 +477,50 @@ function RecentBookings({ bookings, suspended }: { bookings: Bookings | null; su
 function SafetyCenter({ liveRide }: { liveRide: Booking | null }) {
     const rideHref = liveRide ? `/customer/ride/${liveRide.id}` : null;
     const tools = [
-        { label: 'SOS', icon: ShieldAlert, tone: 'bg-m-red/10 text-m-redtext', href: rideHref },
-        { label: 'Share Live Trip', icon: Share2, tone: 'bg-m-green/10 text-m-greentext', href: rideHref },
-        { label: 'Emergency Contacts', icon: UsersRound, tone: 'bg-[#F59E0B]/15 text-m-amber', href: '/customer/profile' },
+        {
+            label: 'SOS',
+            icon: ShieldAlert,
+            tone: 'bg-m-red/10 text-m-redtext',
+            href: rideHref,
+        },
+        {
+            label: 'Share Live Trip',
+            icon: Share2,
+            tone: 'bg-m-green/10 text-m-greentext',
+            href: rideHref,
+        },
+        {
+            label: 'Emergency Contacts',
+            icon: UsersRound,
+            tone: 'bg-[#F59E0B]/15 text-m-amber',
+            href: '/customer/profile',
+        },
     ];
 
     return (
-        <section className={`${card} overflow-hidden`} aria-labelledby="cust-safety">
+        <section
+            className={`${card} overflow-hidden`}
+            aria-labelledby="cust-safety"
+        >
             <div className="bg-gradient-to-br from-[#1B5240] via-[#17483A] to-[#0F2F25] px-4 py-2.5 text-white">
-                <h2 id="cust-safety" className="flex items-center gap-2 text-base font-bold">
+                <h2
+                    id="cust-safety"
+                    className="flex items-center gap-2 text-base font-bold"
+                >
                     <ShieldCheck className="size-5" aria-hidden /> Safety Center
                 </h2>
-                <p className="text-xs text-white/80">Your safety is our priority.</p>
+                <p className="text-xs text-white/80">
+                    Your safety is our priority.
+                </p>
             </div>
 
             <div className="grid grid-cols-3 gap-2 p-3">
                 {tools.map(({ label, icon: Icon, tone, href }) => {
                     const inner = (
                         <>
-                            <span className={`flex size-9 items-center justify-center rounded-full ${tone}`}>
+                            <span
+                                className={`flex size-9 items-center justify-center rounded-full ${tone}`}
+                            >
                                 <Icon className="size-4" aria-hidden />
                             </span>
                             <span className="text-center text-[11px] leading-tight font-semibold text-m-ink">
@@ -438,15 +571,21 @@ function AccountDetails({
     suspended: boolean;
 }) {
     const initial = account.name.trim().charAt(0).toUpperCase() || 'C';
-    const status = profile.accountStatus.charAt(0).toUpperCase() + profile.accountStatus.slice(1);
+    const status =
+        profile.accountStatus.charAt(0).toUpperCase() +
+        profile.accountStatus.slice(1);
     const row = 'flex items-center justify-between gap-3';
     const dt = 'flex items-center gap-2 text-m-muted';
 
     return (
         <section className={`${card} p-4`} aria-labelledby="cust-account">
             <div className="flex items-center justify-between gap-3">
-                <h2 id="cust-account" className="flex items-center gap-2 text-base font-bold text-m-ink">
-                    <ShieldCheck className="size-4 text-m-accent" aria-hidden /> Account Details
+                <h2
+                    id="cust-account"
+                    className="flex items-center gap-2 text-base font-bold text-m-ink"
+                >
+                    <ShieldCheck className="size-4 text-m-accent" aria-hidden />{' '}
+                    Account Details
                 </h2>
                 <Link
                     href="/customer/profile"
@@ -458,7 +597,11 @@ function AccountDetails({
 
             <div className="mt-3 flex items-center gap-3">
                 {avatar ? (
-                    <img src={avatar} alt="" className="size-10 shrink-0 rounded-full object-cover ring-1 ring-m-line" />
+                    <img
+                        src={avatar}
+                        alt=""
+                        className="size-10 shrink-0 rounded-full object-cover ring-1 ring-m-line"
+                    />
                 ) : (
                     <span
                         className="flex size-10 shrink-0 items-center justify-center rounded-full bg-m-forest text-base font-bold text-white"
@@ -468,9 +611,12 @@ function AccountDetails({
                     </span>
                 )}
                 <div className="min-w-0">
-                    <p className="truncate font-bold text-m-ink">{account.name}</p>
+                    <p className="truncate font-bold text-m-ink">
+                        {account.name}
+                    </p>
                     <p className="flex items-center gap-1.5 text-sm break-all text-m-muted">
-                        <Mail className="size-3.5 shrink-0" aria-hidden /> {account.email ?? '—'}
+                        <Mail className="size-3.5 shrink-0" aria-hidden />{' '}
+                        {account.email ?? '—'}
                     </p>
                 </div>
             </div>
@@ -482,7 +628,10 @@ function AccountDetails({
                     </dt>
                     <dd className="font-medium text-m-ink">
                         {profile.phone ?? (
-                            <Link href="/customer/profile" className="text-m-accent underline">
+                            <Link
+                                href="/customer/profile"
+                                className="text-m-accent underline"
+                            >
                                 Add your number
                             </Link>
                         )}
@@ -513,15 +662,27 @@ function AccountDetails({
 
 /* ───────────── Page ───────────── */
 
-export default function CustomerDashboard({ account, profile, bookings }: Props) {
-    const shared = usePage().props as unknown as { customerAvatar?: string | null };
+export default function CustomerDashboard({
+    account,
+    profile,
+    bookings,
+}: Props) {
+    // UlanAlert: verified advisories for MIGO's service area (Cebu City centre), refreshed every 2 minutes.
+    const ulan = useUlanAlert({ lat: 10.3157, lng: 123.8854 }, null, null);
+    const shared = usePage().props as unknown as {
+        customerAvatar?: string | null;
+    };
     const avatar = shared.customerAvatar ?? null;
     const suspended = profile.accountStatus !== 'active';
     const firstName = account.name.trim().split(/\s+/)[0] || account.name;
     const active = bookings?.active ?? null;
-    const liveRide = active && isTrackable(active.booking_status) ? active : null;
+    const liveRide =
+        active && isTrackable(active.booking_status) ? active : null;
     const memberSince = profile.memberSince
-        ? new Date(profile.memberSince).toLocaleDateString('en-PH', { month: 'long', year: 'numeric' })
+        ? new Date(profile.memberSince).toLocaleDateString('en-PH', {
+              month: 'long',
+              year: 'numeric',
+          })
         : '—';
 
     return (
@@ -533,12 +694,17 @@ export default function CustomerDashboard({ account, profile, bookings }: Props)
                     role="alert"
                     className="rounded-xl border border-m-red/30 bg-m-red/5 px-4 py-3 text-sm text-m-redtext"
                 >
-                    Your account is {profile.accountStatus}, so booking is unavailable. Please contact an
-                    administrator if you have questions.
+                    Your account is {profile.accountStatus}, so booking is
+                    unavailable. Please contact an administrator if you have
+                    questions.
                 </p>
             )}
 
-            {bookings && <StatTiles bookings={bookings} memberSince={memberSince} />}
+            <UlanAlertBanner data={ulan} />
+
+            {bookings && (
+                <StatTiles bookings={bookings} memberSince={memberSince} />
+            )}
             {active && <ActiveBooking active={active} />}
 
             <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
@@ -548,7 +714,12 @@ export default function CustomerDashboard({ account, profile, bookings }: Props)
                 </div>
                 <div className="space-y-3">
                     <SafetyCenter liveRide={liveRide} />
-                    <AccountDetails account={account} profile={profile} avatar={avatar} suspended={suspended} />
+                    <AccountDetails
+                        account={account}
+                        profile={profile}
+                        avatar={avatar}
+                        suspended={suspended}
+                    />
                 </div>
             </div>
         </CustomerShell>

@@ -19,7 +19,9 @@ import type { Notifications } from '@/components/biker-notifications';
 import ConfirmDialog from '@/components/confirm-dialog';
 import LiveRideMap from '@/components/live-ride-map';
 import SosButton from '@/components/sos-button';
+import UlanAlertBanner from '@/components/ulan-alert-banner';
 import TripChatPanel from '@/components/trip-chat-panel';
+import { useUlanAlert } from '@/hooks/use-ulan-alert';
 
 type Offer = {
     id: number;
@@ -213,6 +215,15 @@ export default function BikerDispatch({ account, notifications }: Props) {
     const seen = useRef<Set<number>>(new Set());
     const totals = useRef<Record<number, number>>({});
     const watch = useRef<number | null>(null);
+    // UlanAlert: the rider's own position rounded to ~1 km (so it does not refetch while moving), else the Cebu City centre.
+    const ulan = useUlanAlert(
+        {
+            lat: Math.round((state?.location?.lat ?? 10.3157) * 100) / 100,
+            lng: Math.round((state?.location?.lng ?? 123.8854) * 100) / 100,
+        },
+        null,
+        null,
+    );
     const lastSent = useRef<{ t: number; lat: number; lng: number } | null>(
         null,
     );
@@ -437,10 +448,11 @@ export default function BikerDispatch({ account, notifications }: Props) {
                         className="flex items-center gap-2 rounded-xl border border-m-red/30 bg-m-red/5 p-3 text-sm text-m-redtext"
                     >
                         <WifiOff className="size-4 shrink-0" aria-hidden />{' '}
-                        Connection lost. Retrying… You will not receive
-                        requests until you are back online.
+                        Connection lost. Retrying… You will not receive requests
+                        until you are back online.
                     </p>
                 )}
+                <UlanAlertBanner data={ulan} />
                 {msg && (
                     <p
                         role="status"
@@ -577,14 +589,17 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                 </dt>
                                 <dd className="font-medium">
                                     {a.service_label}
-                                    {a.service_type !== 'MIGODALA' && a.passenger_count
+                                    {a.service_type !== 'MIGODALA' &&
+                                    a.passenger_count
                                         ? ` · ${a.passenger_count} passenger${a.passenger_count === 1 ? '' : 's'}`
                                         : ''}
                                 </dd>
                             </div>
                             <div>
                                 <dt className="text-xs text-[var(--b-muted)]">
-                                    {a.service_type === 'MIGODALA' ? 'Sender' : 'Passenger'}
+                                    {a.service_type === 'MIGODALA'
+                                        ? 'Sender'
+                                        : 'Passenger'}
                                 </dt>
                                 <dd className="flex items-center gap-2">
                                     {a.passenger_photo_url && (
@@ -605,7 +620,9 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                         </dt>
                                         <dd>
                                             {a.recipient_name ?? '—'}
-                                            {a.recipient_phone ? ` · ${a.recipient_phone}` : ''}
+                                            {a.recipient_phone
+                                                ? ` · ${a.recipient_phone}`
+                                                : ''}
                                         </dd>
                                     </div>
                                     <div>
@@ -614,8 +631,12 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                         </dt>
                                         <dd>
                                             {a.item_description ?? '—'}
-                                            {a.package_size ? ` · ${a.package_size}` : ''}
-                                            {a.delivery_vehicle ? ` · by ${a.delivery_vehicle === 'four_wheel' ? 'car' : 'motorcycle'}` : ''}
+                                            {a.package_size
+                                                ? ` · ${a.package_size}`
+                                                : ''}
+                                            {a.delivery_vehicle
+                                                ? ` · by ${a.delivery_vehicle === 'four_wheel' ? 'car' : 'motorcycle'}`
+                                                : ''}
                                         </dd>
                                     </div>
                                 </>
@@ -648,23 +669,28 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                     className={`${btn} inline-flex items-center gap-2 bg-m-forest text-white hover:bg-m-forest-hover ${ring}`}
                                 >
                                     <Phone className="size-4" aria-hidden />{' '}
-                                    {a.service_type === 'MIGODALA' ? 'Call sender' : 'Call passenger'}
+                                    {a.service_type === 'MIGODALA'
+                                        ? 'Call sender'
+                                        : 'Call passenger'}
                                 </a>
                             )}
-                            {a.service_type === 'MIGODALA' && a.recipient_phone && (
-                                <a
-                                    href={`tel:${a.recipient_phone}`}
-                                    className={`${btn} inline-flex items-center gap-2 border border-m-forest text-m-forest hover:bg-m-forest/5 ${ring}`}
-                                >
-                                    <Phone className="size-4" aria-hidden />{' '}
-                                    Call recipient
-                                </a>
-                            )}
+                            {a.service_type === 'MIGODALA' &&
+                                a.recipient_phone && (
+                                    <a
+                                        href={`tel:${a.recipient_phone}`}
+                                        className={`${btn} inline-flex items-center gap-2 border border-m-forest text-m-forest hover:bg-m-forest/5 ${ring}`}
+                                    >
+                                        <Phone className="size-4" aria-hidden />{' '}
+                                        Call recipient
+                                    </a>
+                                )}
                             {a.status === 'rider_assigned' && (
                                 <button
                                     type="button"
                                     disabled={busy}
-                                    onClick={() => act(`bookings/${a.id}/arrived`)}
+                                    onClick={() =>
+                                        act(`bookings/${a.id}/arrived`)
+                                    }
                                     className={`${btn} bg-[#16A36A] text-white hover:bg-[#117A50] ${ring}`}
                                 >
                                     I've Arrived
@@ -674,7 +700,9 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                 <button
                                     type="button"
                                     disabled={busy}
-                                    onClick={() => act(`bookings/${a.id}/start`)}
+                                    onClick={() =>
+                                        act(`bookings/${a.id}/start`)
+                                    }
                                     className={`${btn} bg-[#16A36A] text-white hover:bg-[#117A50] ${ring}`}
                                 >
                                     Start Trip
@@ -750,7 +778,8 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                 : ''}
                         </h2>
                         <p className="mt-1 text-sm text-[var(--b-muted)]">
-                            Rate {state.to_rate.passenger_name ?? 'the passenger'}
+                            Rate{' '}
+                            {state.to_rate.passenger_name ?? 'the passenger'}
                         </p>
                         <div
                             className="mt-2 flex gap-1"
@@ -778,9 +807,12 @@ export default function BikerDispatch({ account, notifications }: Props) {
                             type="button"
                             disabled={busy || !stars}
                             onClick={async () => {
-                                await act(`bookings/${state.to_rate!.id}/rate`, {
-                                    rating: stars,
-                                });
+                                await act(
+                                    `bookings/${state.to_rate!.id}/rate`,
+                                    {
+                                        rating: stars,
+                                    },
+                                );
                                 setStars(0);
                             }}
                             className={`${btn} mt-3 bg-m-forest text-white hover:bg-m-forest-hover ${ring}`}
@@ -813,7 +845,9 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                 );
                                 const pct = Math.min(
                                     100,
-                                    (left / (totals.current[o.id] ?? Math.max(left, 1))) *
+                                    (left /
+                                        (totals.current[o.id] ??
+                                            Math.max(left, 1))) *
                                         100,
                                 );
                                 return (
@@ -858,7 +892,9 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                                             o.distance_to_pickup,
                                                         )}{' '}
                                                         · about{' '}
-                                                        {o.estimated_pickup_time}{' '}
+                                                        {
+                                                            o.estimated_pickup_time
+                                                        }{' '}
                                                         min
                                                     </dd>
                                                 </div>
@@ -868,7 +904,8 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                                     </dt>
                                                     <dd className="font-medium">
                                                         {o.service_label}
-                                                        {o.service_type === 'MIGODALA'
+                                                        {o.service_type ===
+                                                        'MIGODALA'
                                                             ? o.item_description
                                                                 ? ` · ${o.item_description}${o.package_size ? ` (${o.package_size})` : ''}${o.delivery_vehicle ? ` · by ${o.delivery_vehicle === 'four_wheel' ? 'car' : 'motorcycle'}` : ''}`
                                                                 : ''
@@ -897,7 +934,9 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                                         <dt className="text-xs text-[var(--b-muted)]">
                                                             Pickup
                                                         </dt>
-                                                        <dd>{o.pickup_location}</dd>
+                                                        <dd>
+                                                            {o.pickup_location}
+                                                        </dd>
                                                     </div>
                                                 </div>
                                                 <div className="flex gap-2">
@@ -918,7 +957,9 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                                     type="button"
                                                     disabled={busy}
                                                     onClick={() =>
-                                                        act(`offers/${o.id}/accept`)
+                                                        act(
+                                                            `offers/${o.id}/accept`,
+                                                        )
                                                     }
                                                     className={`${btn} flex-1 bg-[#16A36A] text-white hover:bg-[#117A50] ${ring}`}
                                                 >

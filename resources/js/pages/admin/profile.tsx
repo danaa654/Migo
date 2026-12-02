@@ -1,6 +1,18 @@
 import { router, useForm } from '@inertiajs/react';
-import { CheckCircle2, ImagePlus, KeyRound, Trash2, UserRound } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import {
+    CheckCircle2,
+    ImagePlus,
+    KeyRound,
+    Trash2,
+    UserRound,
+} from 'lucide-react';
+import {
+    useEffect,
+    useRef,
+    useState,
+    type FormEvent,
+    type ReactNode,
+} from 'react';
 import { PasswordField } from '@/components/migo-form-fields';
 import AdminLayout from '@/layouts/admin-layout';
 
@@ -134,7 +146,9 @@ export default function AdminProfile({ status, profile }: Props) {
                 )}
 
                 {/* Summary */}
-                <header className={`${card} flex flex-wrap items-center gap-4 p-5 sm:p-6`}>
+                <header
+                    className={`${card} flex flex-wrap items-center gap-4 p-5 sm:p-6`}
+                >
                     {shown ? (
                         <img
                             src={shown}
@@ -183,7 +197,9 @@ export default function AdminProfile({ status, profile }: Props) {
                             accept="image/jpeg,image/png,image/webp"
                             disabled={photo.processing}
                             aria-invalid={!!photoError}
-                            aria-describedby={photoError ? 'avatar-err' : undefined}
+                            aria-describedby={
+                                photoError ? 'avatar-err' : undefined
+                            }
                             onChange={(e) => pick(e.target.files?.[0] ?? null)}
                             className={`block w-full cursor-pointer rounded-md border border-m-line bg-m-card text-sm text-m-body file:mr-3 file:cursor-pointer file:border-0 file:bg-m-mint file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-m-accent hover:file:bg-m-line ${photoError ? 'border-m-red' : ''}`}
                         />
@@ -198,7 +214,9 @@ export default function AdminProfile({ status, profile }: Props) {
                         <div className="mt-4 flex flex-wrap gap-3">
                             <button
                                 type="submit"
-                                disabled={photo.processing || !photo.data.avatar}
+                                disabled={
+                                    photo.processing || !photo.data.avatar
+                                }
                                 className={primary}
                             >
                                 {photo.processing ? 'Saving…' : 'Save photo'}
@@ -227,9 +245,12 @@ export default function AdminProfile({ status, profile }: Props) {
                                                 'Remove your profile photo?',
                                             )
                                         )
-                                            router.delete('/admin/profile/photo', {
-                                                preserveScroll: true,
-                                            });
+                                            router.delete(
+                                                '/admin/profile/photo',
+                                                {
+                                                    preserveScroll: true,
+                                                },
+                                            );
                                     }}
                                     className={danger}
                                 >
@@ -284,7 +305,9 @@ export default function AdminProfile({ status, profile }: Props) {
                                 disabled={pw.processing}
                                 className={primary}
                             >
-                                {pw.processing ? 'Updating…' : 'Update password'}
+                                {pw.processing
+                                    ? 'Updating…'
+                                    : 'Update password'}
                             </button>
                         </div>
                     </form>

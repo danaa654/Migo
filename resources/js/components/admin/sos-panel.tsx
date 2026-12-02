@@ -4,7 +4,10 @@ import { useEffect, useState } from 'react';
 import { useSosFeed, type SosFeed } from '@/lib/sos-feed';
 
 const ago = (iso: string) => {
-    const mins = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 60000));
+    const mins = Math.max(
+        0,
+        Math.floor((Date.now() - new Date(iso).getTime()) / 60000),
+    );
     if (mins < 1) return 'just now';
     if (mins < 60) return `${mins} min ago`;
     const h = Math.floor(mins / 60);
@@ -90,7 +93,8 @@ export default function SosPanel({ initial }: { initial: SosFeed | null }) {
                                 <p
                                     className={`text-xs ${a.earlier_false_alarms >= 2 ? 'font-semibold text-m-amber' : 'text-m-muted'}`}
                                 >
-                                    {a.earlier} earlier SOS from this {a.initiator}
+                                    {a.earlier} earlier SOS from this{' '}
+                                    {a.initiator}
                                     {a.earlier_false_alarms > 0
                                         ? ` (${a.earlier_false_alarms} cancelled as false alarm${a.earlier_false_alarms > 1 ? 's' : ''})`
                                         : ''}

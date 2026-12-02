@@ -36,7 +36,9 @@ export default function ServicePicker({
                             <div
                                 aria-hidden
                                 className="absolute inset-0 -z-20 bg-cover bg-[position:70%_center] bg-no-repeat dark:brightness-50"
-                                style={{ backgroundImage: `url(${meta.image})` }}
+                                style={{
+                                    backgroundImage: `url(${meta.image})`,
+                                }}
                             />
                             {/* Keeps the text readable over the picture on every screen size. */}
                             <div
@@ -59,7 +61,10 @@ export default function ServicePicker({
                             </p>
 
                             <p className="mt-auto mb-3 flex items-center gap-2 pt-6 text-xs font-medium text-m-body">
-                                <Perk className="size-4 text-m-green" aria-hidden />
+                                <Perk
+                                    className="size-4 text-m-green"
+                                    aria-hidden
+                                />
                                 {meta.perks}
                             </p>
                             <button

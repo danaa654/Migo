@@ -225,8 +225,7 @@ function clearDraft() {
     }
 }
 
-const card =
-    'rounded-3xl border border-m-line bg-m-card p-4 shadow-sm sm:p-6';
+const card = 'rounded-3xl border border-m-line bg-m-card p-4 shadow-sm sm:p-6';
 
 const stepsFor = (service: ServiceKey | null) =>
     service === 'MIGODALA'
@@ -281,7 +280,11 @@ function MobileStepper({
                         <span
                             className={`relative z-10 flex size-8 items-center justify-center rounded-full border text-sm font-semibold ${active || done ? 'border-m-forest bg-m-forest text-white' : 'border-m-line2 bg-m-card text-m-body'}`}
                         >
-                            {done ? <Check className="size-4" aria-hidden /> : n}
+                            {done ? (
+                                <Check className="size-4" aria-hidden />
+                            ) : (
+                                n
+                            )}
                         </span>
                         <span
                             className={`mt-1.5 text-[11px] leading-tight font-semibold ${active ? 'text-m-ink' : 'text-m-muted'}`}
@@ -715,18 +718,29 @@ function ServiceSummary({ data, info }: { data: Form; info: ServiceInfo }) {
               ['Contact number', data.recipient_phone.trim()],
               ['Item', data.item_description.trim()],
               ['Package size', PACKAGE_SIZE_LABEL[data.package_size] ?? '—'],
-              ['Delivery vehicle', data.package_size === 'large' || data.delivery_vehicle === 'four_wheel' ? 'Car' : 'Motorcycle'],
+              [
+                  'Delivery vehicle',
+                  data.package_size === 'large' ||
+                  data.delivery_vehicle === 'four_wheel'
+                      ? 'Car'
+                      : 'Motorcycle',
+              ],
           ]
         : [['Passengers', String(data.passenger_count)]];
 
     if (data.notes.trim()) {
-        rows.push([info.is_delivery ? 'Delivery notes' : 'Pickup notes', data.notes.trim()]);
+        rows.push([
+            info.is_delivery ? 'Delivery notes' : 'Pickup notes',
+            data.notes.trim(),
+        ]);
     }
 
     return (
         <div className="space-y-2 rounded-xl bg-m-mint px-4 py-3 text-sm">
             <p className="flex items-center gap-2 font-bold text-m-ink">
-                <span className={`flex size-7 items-center justify-center rounded-full ${meta.tone}`}>
+                <span
+                    className={`flex size-7 items-center justify-center rounded-full ${meta.tone}`}
+                >
                     <Icon className="size-4" aria-hidden />
                 </span>
                 {meta.name}
@@ -736,7 +750,9 @@ function ServiceSummary({ data, info }: { data: Form; info: ServiceInfo }) {
                 {rows.map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-4">
                         <dt className="shrink-0 text-m-body2">{k}</dt>
-                        <dd className="text-right font-semibold break-words text-m-ink">{v}</dd>
+                        <dd className="text-right font-semibold break-words text-m-ink">
+                            {v}
+                        </dd>
                     </div>
                 ))}
             </dl>
@@ -759,13 +775,14 @@ export default function CustomerBook({
     );
     const startService: ServiceKey | null =
         initialService ??
-        (draft?.service_type && services.some((s) => s.key === draft.service_type)
+        (draft?.service_type &&
+        services.some((s) => s.key === draft.service_type)
             ? draft.service_type
             : null);
     const [service, setService] = useState<ServiceKey | null>(startService);
     const form = useForm<Form>({
         ...EMPTY_FORM,
-        ...(draft ?? {}),
+        ...draft,
         service_type: startService ?? '',
     });
     const { data, setData } = form;
@@ -792,7 +809,11 @@ export default function CustomerBook({
             : data.delivery_vehicle || 'two_wheel'
         : null;
     useEffect(() => {
-        if (delivery && data.package_size === 'large' && data.delivery_vehicle !== 'four_wheel') {
+        if (
+            delivery &&
+            data.package_size === 'large' &&
+            data.delivery_vehicle !== 'four_wheel'
+        ) {
             setData((d) => ({ ...d, delivery_vehicle: 'four_wheel' }));
         }
     }, [delivery, data.package_size, data.delivery_vehicle, setData]);
@@ -841,13 +862,21 @@ export default function CustomerBook({
     };
 
     // One tap moves the pickup to a safer point suggested by UlanAlert.
-    const moveToSaferPickup = (p: { name: string; latitude: number; longitude: number }) =>
-        onPick('pickup', { lat: p.latitude, lng: p.longitude }, p.name);
+    const moveToSaferPickup = (p: {
+        name: string;
+        latitude: number;
+        longitude: number;
+    }) => onPick('pickup', { lat: p.latitude, lng: p.longitude }, p.name);
 
     const onText = (mode: Mode, text: string) =>
         setData((d) =>
             mode === 'pickup'
-                ? { ...d, pickup_location: text, pickup_lat: null, pickup_lng: null }
+                ? {
+                      ...d,
+                      pickup_location: text,
+                      pickup_lat: null,
+                      pickup_lng: null,
+                  }
                 : {
                       ...d,
                       destination: text,
@@ -896,15 +925,14 @@ export default function CustomerBook({
     const submitLabel = delivery ? 'Confirm Delivery' : 'Confirm Booking';
 
     return (
-        <CustomerShell
-            title="Book a Ride"
-            status={status}
-            guest={guest}
-            wide
-        >
+        <CustomerShell title="Book a Ride" status={status} guest={guest} wide>
             {/* Signed in: the account sidebar is the only side panel, so the steps run across the top. */}
             {!guest && (
-                <MobileStepper current={reviewing ? 2 : 1} always service={service} />
+                <MobileStepper
+                    current={reviewing ? 2 : 1}
+                    always
+                    service={service}
+                />
             )}
             <div
                 className={
@@ -913,8 +941,15 @@ export default function CustomerBook({
                         : 'grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px] xl:items-start xl:gap-5'
                 }
             >
-                {guest && <MobileStepper current={reviewing ? 2 : 1} service={service} />}
-                {guest && <StepsPanel current={reviewing ? 2 : 1} service={service} />}
+                {guest && (
+                    <MobileStepper
+                        current={reviewing ? 2 : 1}
+                        service={service}
+                    />
+                )}
+                {guest && (
+                    <StepsPanel current={reviewing ? 2 : 1} service={service} />
+                )}
 
                 <div
                     className={`flex min-w-0 flex-col gap-4 ${guest ? 'lg:min-h-[calc(100dvh-6.5rem)]' : ''}`}
@@ -973,7 +1008,9 @@ export default function CustomerBook({
                                 const complete =
                                     data.pickup_location.trim().length >= 5 &&
                                     data.destination.trim().length >= 5;
-                                const svcErrors = info ? checkService(data, info) : {};
+                                const svcErrors = info
+                                    ? checkService(data, info)
+                                    : {};
 
                                 if (complete && !destination) {
                                     // The fare is calculated from the destination pin, so it must be on the map.
@@ -982,7 +1019,10 @@ export default function CustomerBook({
                                         'destination',
                                         'Pin your destination on the map (search a place or click the map) so we can show your fare.',
                                     );
-                                } else if (complete && Object.keys(svcErrors).length) {
+                                } else if (
+                                    complete &&
+                                    Object.keys(svcErrors).length
+                                ) {
                                     form.clearErrors();
                                     form.setError(svcErrors);
                                 } else if (complete) {
@@ -992,7 +1032,9 @@ export default function CustomerBook({
                                     // Guests cannot post yet, so show what is missing here.
                                     form.clearErrors();
 
-                                    if (data.pickup_location.trim().length < 5) {
+                                    if (
+                                        data.pickup_location.trim().length < 5
+                                    ) {
                                         form.setError(
                                             'pickup_location',
                                             'Please set your pickup location.',
@@ -1036,7 +1078,10 @@ export default function CustomerBook({
                                         onClick={backToServices}
                                         className="inline-flex items-center gap-2 rounded-full border border-m-line2 px-3.5 py-2 text-sm font-semibold text-m-body transition hover:bg-m-mint"
                                     >
-                                        <Repeat2 className="size-4" aria-hidden />{' '}
+                                        <Repeat2
+                                            className="size-4"
+                                            aria-hidden
+                                        />{' '}
                                         Change service
                                     </button>
                                     <button
@@ -1045,8 +1090,13 @@ export default function CustomerBook({
                                         disabled={locating}
                                         className="inline-flex items-center gap-2 rounded-full border border-m-accent px-3.5 py-2 text-sm font-semibold text-m-accent transition hover:bg-m-mint disabled:opacity-60"
                                     >
-                                        <Crosshair className="size-4" aria-hidden />{' '}
-                                        {locating ? 'Detecting…' : 'Use my location'}
+                                        <Crosshair
+                                            className="size-4"
+                                            aria-hidden
+                                        />{' '}
+                                        {locating
+                                            ? 'Detecting…'
+                                            : 'Use my location'}
                                     </button>
                                 </div>
                             </div>
@@ -1057,7 +1107,9 @@ export default function CustomerBook({
                                 pickupText={data.pickup_location}
                                 destinationText={data.destination}
                                 destinationLabel={
-                                    delivery ? 'Delivery destination' : 'Destination'
+                                    delivery
+                                        ? 'Delivery destination'
+                                        : 'Destination'
                                 }
                                 onPick={onPick}
                                 onText={onText}
@@ -1086,7 +1138,9 @@ export default function CustomerBook({
                                     service={info}
                                     data={data}
                                     errors={form.errors}
-                                    onChange={(k, v) => setData((d) => ({ ...d, [k]: v }))}
+                                    onChange={(k, v) =>
+                                        setData((d) => ({ ...d, [k]: v }))
+                                    }
                                 />
                             )}
 
@@ -1140,8 +1194,13 @@ export default function CustomerBook({
                                     disabled={form.processing}
                                     className="inline-flex items-center gap-2 rounded-full bg-m-forest px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-m-forest-hover disabled:opacity-60"
                                 >
-                                    {delivery ? 'Review Delivery' : 'Review Booking'}{' '}
-                                    <ArrowRight className="size-4" aria-hidden />
+                                    {delivery
+                                        ? 'Review Delivery'
+                                        : 'Review Booking'}{' '}
+                                    <ArrowRight
+                                        className="size-4"
+                                        aria-hidden
+                                    />
                                 </button>
                             </div>
                         </form>
@@ -1171,7 +1230,9 @@ export default function CustomerBook({
                 >
                     <DialogHeader>
                         <DialogTitle>
-                            {delivery ? 'Review your delivery' : 'Review your booking'}
+                            {delivery
+                                ? 'Review your delivery'
+                                : 'Review your booking'}
                         </DialogTitle>
                         <DialogDescription className="text-sm text-m-muted">
                             {delivery
@@ -1241,8 +1302,7 @@ export default function CustomerBook({
                             role="alert"
                             className="rounded-xl bg-m-mint px-4 py-3 text-sm text-m-redtext"
                         >
-                            {fareState.error ??
-                                'Calculating your fare…'}
+                            {fareState.error ?? 'Calculating your fare…'}
                         </p>
                     )}
                     <DialogFooter className="gap-2">
@@ -1297,9 +1357,9 @@ export default function CustomerBook({
                                     : 'Sign in to book your ride'}
                             </DialogTitle>
                             <DialogDescription className="text-sm text-m-muted">
-                                Your places and details are saved. Sign in
-                                with Google or your phone number and you will
-                                come right back here to confirm.
+                                Your places and details are saved. Sign in with
+                                Google or your phone number and you will come
+                                right back here to confirm.
                             </DialogDescription>
                         </DialogHeader>
                         <MigoCustomerLogin showGuest={false} />

@@ -103,7 +103,6 @@ export default function MigoAuthShell({
                 </header>
 
                 <main className="relative flex flex-1 flex-col items-center justify-center px-5 py-6">
-
                     <div
                         className={`w-full ${wide ? 'max-w-4xl' : medium ? 'max-w-2xl' : 'max-w-md'}`}
                     >

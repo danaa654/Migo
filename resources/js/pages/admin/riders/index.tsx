@@ -134,7 +134,8 @@ function PipelineStage({
             </span>
         </>
     );
-    const base = 'group relative z-10 flex flex-col items-center px-1 text-center';
+    const base =
+        'group relative z-10 flex flex-col items-center px-1 text-center';
     return onClick ? (
         <button
             type="button"
@@ -293,7 +294,12 @@ export default function RiderIndex({ stats, riders, filters }: Props) {
     };
     /** Pipeline / summary shortcuts: replace the status filters with exactly one. */
     const only = (
-        f: Partial<Pick<Filters, 'verification' | 'accreditation' | 'account' | 'stage'>>,
+        f: Partial<
+            Pick<
+                Filters,
+                'verification' | 'accreditation' | 'account' | 'stage'
+            >
+        >,
     ) =>
         visit({
             verification: null,
@@ -517,7 +523,9 @@ export default function RiderIndex({ stats, riders, filters }: Props) {
                             label="Final Approval"
                             value={stats.for_final_approval}
                             tone="bg-[#7C3AED]/10 text-m-purple"
-                            active={filters.accreditation === 'for_final_approval'}
+                            active={
+                                filters.accreditation === 'for_final_approval'
+                            }
                             onClick={() =>
                                 toggle('accreditation', 'for_final_approval')
                             }
@@ -528,7 +536,9 @@ export default function RiderIndex({ stats, riders, filters }: Props) {
                             value={stats.accredited}
                             tone="bg-m-green/10 text-m-green"
                             active={filters.accreditation === 'accredited'}
-                            onClick={() => toggle('accreditation', 'accredited')}
+                            onClick={() =>
+                                toggle('accreditation', 'accredited')
+                            }
                         />
                     </div>
                 </div>
@@ -672,118 +682,112 @@ export default function RiderIndex({ stats, riders, filters }: Props) {
                 ) : (
                     <>
                         <div className="hidden overflow-x-auto md:block">
-                                <table className="w-full min-w-[1100px] text-left text-sm">
-                                    <thead className="bg-m-page text-xs font-semibold text-m-muted">
-                                        <tr>
-                                            <th scope="col" className={th}>
-                                                Rider ID
-                                            </th>
-                                            <SortHead col="full_name">
-                                                Rider
-                                            </SortHead>
-                                            <SortHead col="email">
-                                                Email Address
-                                            </SortHead>
-                                            <SortHead col="phone">
-                                                Contact Number
-                                            </SortHead>
-                                            <SortHead col="created_at">
-                                                Registered
-                                            </SortHead>
-                                            <SortHead col="application_status">
-                                                Application
-                                            </SortHead>
-                                            <SortHead col="accreditation_status">
-                                                Accreditation
-                                            </SortHead>
-                                            <SortHead col="account_status">
-                                                Account
-                                            </SortHead>
-                                            <th scope="col" className={th}>
-                                                Actions
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-m-line">
-                                        {riders.data.map((r) => (
-                                            <tr
-                                                key={r.id}
-                                                className="transition-colors hover:bg-m-page/60"
+                            <table className="w-full min-w-[1100px] text-left text-sm">
+                                <thead className="bg-m-page text-xs font-semibold text-m-muted">
+                                    <tr>
+                                        <th scope="col" className={th}>
+                                            Rider ID
+                                        </th>
+                                        <SortHead col="full_name">
+                                            Rider
+                                        </SortHead>
+                                        <SortHead col="email">
+                                            Email Address
+                                        </SortHead>
+                                        <SortHead col="phone">
+                                            Contact Number
+                                        </SortHead>
+                                        <SortHead col="created_at">
+                                            Registered
+                                        </SortHead>
+                                        <SortHead col="application_status">
+                                            Application
+                                        </SortHead>
+                                        <SortHead col="accreditation_status">
+                                            Accreditation
+                                        </SortHead>
+                                        <SortHead col="account_status">
+                                            Account
+                                        </SortHead>
+                                        <th scope="col" className={th}>
+                                            Actions
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-m-line">
+                                    {riders.data.map((r) => (
+                                        <tr
+                                            key={r.id}
+                                            className="transition-colors hover:bg-m-page/60"
+                                        >
+                                            <td
+                                                className={`${td} font-mono text-xs`}
+                                                title={r.id}
                                             >
-                                                <td
-                                                    className={`${td} font-mono text-xs`}
-                                                    title={r.id}
-                                                >
-                                                    {shortId(r.id)}
-                                                </td>
-                                                <td className={td}>
-                                                    <div className="flex items-center gap-3">
-                                                        <Avatar
-                                                            name={r.full_name}
-                                                            url={
-                                                                r.profile_picture_url
-                                                            }
-                                                        />
-                                                        <div className="min-w-0">
-                                                            <p className="truncate font-medium">
-                                                                {r.full_name}
+                                                {shortId(r.id)}
+                                            </td>
+                                            <td className={td}>
+                                                <div className="flex items-center gap-3">
+                                                    <Avatar
+                                                        name={r.full_name}
+                                                        url={
+                                                            r.profile_picture_url
+                                                        }
+                                                    />
+                                                    <div className="min-w-0">
+                                                        <p className="truncate font-medium">
+                                                            {r.full_name}
+                                                        </p>
+                                                        {r.vehicle_type && (
+                                                            <p className="text-xs text-m-muted">
+                                                                {r.vehicle_type}
                                                             </p>
-                                                            {r.vehicle_type && (
-                                                                <p className="text-xs text-m-muted">
-                                                                    {
-                                                                        r.vehicle_type
-                                                                    }
-                                                                </p>
-                                                            )}
-                                                        </div>
+                                                        )}
                                                     </div>
-                                                </td>
-                                                <td
-                                                    className={`${td} break-all`}
-                                                >
-                                                    {r.email}
-                                                </td>
-                                                <td
-                                                    className={`${td} whitespace-nowrap`}
-                                                >
-                                                    {r.phone}
-                                                </td>
-                                                <td
-                                                    className={`${td} whitespace-nowrap`}
-                                                >
-                                                    {formatDate(r.created_at)}
-                                                </td>
-                                                <td className={td}>
-                                                    <VerificationBadge
-                                                        status={
-                                                            r.application_status
-                                                        }
-                                                    />
-                                                </td>
-                                                <td className={td}>
-                                                    <AccreditationBadge
-                                                        status={
-                                                            r.accreditation_status
-                                                        }
-                                                    />
-                                                </td>
-                                                <td className={td}>
-                                                    <AccountBadge
-                                                        status={
-                                                            r.account_status
-                                                        }
-                                                    />
-                                                </td>
-                                                <td className={td}>
-                                                    <div className="flex flex-wrap gap-1.5">
-                                                        {viewBtn(r)}
-                                                        {actions(r)}
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                                </div>
+                                            </td>
+                                            <td className={`${td} break-all`}>
+                                                {r.email}
+                                            </td>
+                                            <td
+                                                className={`${td} whitespace-nowrap`}
+                                            >
+                                                {r.phone}
+                                            </td>
+                                            <td
+                                                className={`${td} whitespace-nowrap`}
+                                            >
+                                                {formatDate(r.created_at)}
+                                            </td>
+                                            <td className={td}>
+                                                <VerificationBadge
+                                                    status={
+                                                        r.application_status
+                                                    }
+                                                />
+                                            </td>
+                                            <td className={td}>
+                                                <AccreditationBadge
+                                                    status={
+                                                        r.accreditation_status
+                                                    }
+                                                />
+                                            </td>
+                                            <td className={td}>
+                                                <AccountBadge
+                                                    status={r.account_status}
+                                                />
+                                            </td>
+                                            <td className={td}>
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    {viewBtn(r)}
+                                                    {actions(r)}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
 
                         <ul className="divide-y divide-m-line md:hidden">
@@ -810,7 +814,9 @@ export default function RiderIndex({ stats, riders, filters }: Props) {
                                     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
                                         <dt className="text-m-muted">Email</dt>
                                         <dd className="break-all">{r.email}</dd>
-                                        <dt className="text-m-muted">Contact</dt>
+                                        <dt className="text-m-muted">
+                                            Contact
+                                        </dt>
                                         <dd>{r.phone}</dd>
                                         <dt className="text-m-muted">
                                             Registered

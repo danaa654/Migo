@@ -431,7 +431,11 @@ export default function LocationPicker({
         const layer = nearbyLayer.current;
         layer.clearLayers();
         const glyph =
-            nearbyService === 'MIGOCARS' ? '🚗' : nearbyService === 'MIGODALA' ? '📦' : '🏍';
+            nearbyService === 'MIGOCARS'
+                ? '🚗'
+                : nearbyService === 'MIGODALA'
+                  ? '📦'
+                  : '🏍';
         (nearby?.riders ?? []).forEach((r) =>
             L.marker([r.lat, r.lng], {
                 interactive: false,
@@ -554,7 +558,8 @@ export default function LocationPicker({
         return () => ro.disconnect();
     }, [fill]);
 
-    const km = pickup && destination ? straightLineKm(pickup, destination) : null;
+    const km =
+        pickup && destination ? straightLineKm(pickup, destination) : null;
 
     return (
         <div

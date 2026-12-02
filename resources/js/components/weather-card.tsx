@@ -15,11 +15,30 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
-type Hour = { time: string; temp: number; rain: number; wind: number; code: number };
-type Day = { date: string; code: number; max: number; min: number; rain: number };
+type Hour = {
+    time: string;
+    temp: number;
+    rain: number;
+    wind: number;
+    code: number;
+};
+type Day = {
+    date: string;
+    code: number;
+    max: number;
+    min: number;
+    rain: number;
+};
 type Weather = {
     location: string;
-    current: { temp: number; humidity: number; wind: number; rain: number; code: number; isDay: boolean };
+    current: {
+        temp: number;
+        humidity: number;
+        wind: number;
+        rain: number;
+        code: number;
+        isDay: boolean;
+    };
     hourly: Hour[];
     daily: Day[];
     source: string;
@@ -29,24 +48,66 @@ type Weather = {
 type Tab = 'temp' | 'rain' | 'wind';
 
 /** WMO weather code -> label, icon and colour. */
-function describe(code: number, isDay = true): { label: string; Icon: LucideIcon; tone: string } {
-    if (code === 0) return isDay ? { label: 'Sunny', Icon: Sun, tone: 'text-amber-500' } : { label: 'Clear', Icon: Moon, tone: 'text-indigo-400' };
-    if (code <= 2) return { label: 'Partly cloudy', Icon: isDay ? CloudSun : CloudMoon, tone: 'text-amber-500' };
-    if (code === 3) return { label: 'Cloudy', Icon: Cloud, tone: 'text-slate-400' };
-    if (code <= 48) return { label: 'Foggy', Icon: CloudFog, tone: 'text-slate-400' };
-    if (code <= 57) return { label: 'Drizzle', Icon: CloudDrizzle, tone: 'text-sky-500' };
-    if (code <= 65) return { label: code >= 63 ? 'Rain' : 'Light rain', Icon: CloudRain, tone: 'text-sky-500' };
-    if (code <= 77) return { label: 'Snow', Icon: CloudSnow, tone: 'text-sky-300' };
-    if (code <= 82) return { label: code === 82 ? 'Violent rain showers' : 'Rain showers', Icon: CloudRain, tone: 'text-sky-500' };
-    if (code <= 86) return { label: 'Snow showers', Icon: CloudSnow, tone: 'text-sky-300' };
-    if (code === 95) return { label: 'Thunderstorms', Icon: CloudLightning, tone: 'text-amber-500' };
-    return { label: 'Heavy thunderstorms', Icon: CloudLightning, tone: 'text-amber-500' };
+function describe(
+    code: number,
+    isDay = true,
+): { label: string; Icon: LucideIcon; tone: string } {
+    if (code === 0)
+        return isDay
+            ? { label: 'Sunny', Icon: Sun, tone: 'text-amber-500' }
+            : { label: 'Clear', Icon: Moon, tone: 'text-indigo-400' };
+    if (code <= 2)
+        return {
+            label: 'Partly cloudy',
+            Icon: isDay ? CloudSun : CloudMoon,
+            tone: 'text-amber-500',
+        };
+    if (code === 3)
+        return { label: 'Cloudy', Icon: Cloud, tone: 'text-slate-400' };
+    if (code <= 48)
+        return { label: 'Foggy', Icon: CloudFog, tone: 'text-slate-400' };
+    if (code <= 57)
+        return { label: 'Drizzle', Icon: CloudDrizzle, tone: 'text-sky-500' };
+    if (code <= 65)
+        return {
+            label: code >= 63 ? 'Rain' : 'Light rain',
+            Icon: CloudRain,
+            tone: 'text-sky-500',
+        };
+    if (code <= 77)
+        return { label: 'Snow', Icon: CloudSnow, tone: 'text-sky-300' };
+    if (code <= 82)
+        return {
+            label: code === 82 ? 'Violent rain showers' : 'Rain showers',
+            Icon: CloudRain,
+            tone: 'text-sky-500',
+        };
+    if (code <= 86)
+        return { label: 'Snow showers', Icon: CloudSnow, tone: 'text-sky-300' };
+    if (code === 95)
+        return {
+            label: 'Thunderstorms',
+            Icon: CloudLightning,
+            tone: 'text-amber-500',
+        };
+    return {
+        label: 'Heavy thunderstorms',
+        Icon: CloudLightning,
+        tone: 'text-amber-500',
+    };
 }
 
 const hourLabel = (iso: string) =>
-    new Date(iso).toLocaleTimeString('en-PH', { hour: 'numeric', hour12: true });
+    new Date(iso).toLocaleTimeString('en-PH', {
+        hour: 'numeric',
+        hour12: true,
+    });
 const dayLabel = (iso: string, i: number) =>
-    i === 0 ? 'Today' : new Date(iso + 'T00:00:00').toLocaleDateString('en-PH', { weekday: 'short' });
+    i === 0
+        ? 'Today'
+        : new Date(iso + 'T00:00:00').toLocaleDateString('en-PH', {
+              weekday: 'short',
+          });
 
 const TABS: { id: Tab; label: string }[] = [
     { id: 'temp', label: 'Temperature' },
@@ -54,12 +115,13 @@ const TABS: { id: Tab; label: string }[] = [
     { id: 'wind', label: 'Wind' },
 ];
 
-
 /** One forecast request shared by the header chip and the card (cached for 5 minutes per page load). */
 let shared: { at: number; promise: Promise<Weather | null> } | null = null;
 function loadWeather(): Promise<Weather | null> {
     if (!shared || Date.now() - shared.at > 5 * 60_000) {
-        const promise = fetch('/weather', { headers: { Accept: 'application/json' } })
+        const promise = fetch('/weather', {
+            headers: { Accept: 'application/json' },
+        })
             .then((r) => (r.ok ? r.json() : null))
             .then((j) => (j?.weather as Weather | undefined) ?? null)
             .catch(() => null);
@@ -104,7 +166,8 @@ const THEMES = {
         muted: 'text-[var(--b-muted)]',
         line: 'border-[var(--b-line)]',
         activeTab: 'border-[var(--b-forest)] text-[var(--b-ink)]',
-        idleTab: 'border-transparent text-[var(--b-muted)] hover:text-[var(--b-ink)]',
+        idleTab:
+            'border-transparent text-[var(--b-muted)] hover:text-[var(--b-ink)]',
         bar: 'bg-[var(--b-forest)]/30',
         track: 'bg-[var(--b-mint)]/40',
         today: 'bg-[var(--b-mint)]/60',
@@ -127,46 +190,80 @@ export default function WeatherCard({ theme = 'm' }: { theme?: 'm' | 'b' }) {
 
     if (!data) {
         return (
-            <section className={shell} aria-busy="true" aria-label="Weather forecast loading">
-                <div className={`h-16 animate-pulse rounded-lg ${c.skeleton}`} />
+            <section
+                className={shell}
+                aria-busy="true"
+                aria-label="Weather forecast loading"
+            >
+                <div
+                    className={`h-16 animate-pulse rounded-lg ${c.skeleton}`}
+                />
             </section>
         );
     }
 
     const { current, hourly, daily } = data;
     const now = describe(current.code, current.isDay);
-    const value = (h: Hour) => (tab === 'temp' ? h.temp : tab === 'rain' ? h.rain : h.wind);
+    const value = (h: Hour) =>
+        tab === 'temp' ? h.temp : tab === 'rain' ? h.rain : h.wind;
     const unit = tab === 'temp' ? '°' : tab === 'rain' ? '%' : '';
     const vals = hourly.map(value);
     const lo = Math.min(...vals);
     const hi = Math.max(...vals);
-    const pct = (v: number) => (hi === lo ? 55 : 25 + ((v - lo) / (hi - lo)) * 60);
+    const pct = (v: number) =>
+        hi === lo ? 55 : 25 + ((v - lo) / (hi - lo)) * 60;
     // Phones: the hourly and daily rows scroll sideways instead of wrapping. From sm up they become even grids.
-    const scroller = 'flex gap-1 overflow-x-auto pb-1 [scrollbar-width:thin] sm:grid sm:overflow-visible sm:pb-0';
+    const scroller =
+        'flex gap-1 overflow-x-auto pb-1 [scrollbar-width:thin] sm:grid sm:overflow-visible sm:pb-0';
 
     return (
         <section className={shell} aria-labelledby="portal-weather">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                 <div className="flex min-w-0 items-center gap-2.5">
-                    <now.Icon className={`size-9 shrink-0 ${now.tone}`} aria-hidden />
-                    <p className={`text-2xl leading-none font-extrabold ${c.ink}`}>
+                    <now.Icon
+                        className={`size-9 shrink-0 ${now.tone}`}
+                        aria-hidden
+                    />
+                    <p
+                        className={`text-2xl leading-none font-extrabold ${c.ink}`}
+                    >
                         {current.temp}
-                        <span className={`text-sm font-semibold ${c.muted}`}>°C</span>
+                        <span className={`text-sm font-semibold ${c.muted}`}>
+                            °C
+                        </span>
                     </p>
-                    <dl className={`flex flex-wrap gap-x-3 text-[11px] leading-snug ${c.muted} sm:block`}>
-                        <div className="flex items-center gap-1"><Droplets className="size-3" aria-hidden /> Rain: {current.rain}%</div>
+                    <dl
+                        className={`flex flex-wrap gap-x-3 text-[11px] leading-snug ${c.muted} sm:block`}
+                    >
+                        <div className="flex items-center gap-1">
+                            <Droplets className="size-3" aria-hidden /> Rain:{' '}
+                            {current.rain}%
+                        </div>
                         <div>Humidity: {current.humidity}%</div>
-                        <div className="flex items-center gap-1"><Wind className="size-3" aria-hidden /> {current.wind} km/h</div>
+                        <div className="flex items-center gap-1">
+                            <Wind className="size-3" aria-hidden />{' '}
+                            {current.wind} km/h
+                        </div>
                     </dl>
                 </div>
                 <div className="sm:text-right">
-                    <h2 id="portal-weather" className={`text-sm leading-tight font-bold ${c.ink}`}>Weather</h2>
+                    <h2
+                        id="portal-weather"
+                        className={`text-sm leading-tight font-bold ${c.ink}`}
+                    >
+                        Weather
+                    </h2>
                     <p className={`text-[11px] ${c.muted}`}>{data.location}</p>
-                    <p className={`text-xs font-semibold ${c.ink}`}>{now.label}</p>
+                    <p className={`text-xs font-semibold ${c.ink}`}>
+                        {now.label}
+                    </p>
                 </div>
             </div>
 
-            <div role="tablist" className={`mt-2 flex gap-3 border-b text-xs ${c.line}`}>
+            <div
+                role="tablist"
+                className={`mt-2 flex gap-3 border-b text-xs ${c.line}`}
+            >
                 {TABS.map((x) => (
                     <button
                         key={x.id}
@@ -182,12 +279,26 @@ export default function WeatherCard({ theme = 'm' }: { theme?: 'm' | 'b' }) {
 
             <ol className={`mt-2 ${scroller} sm:grid-cols-8`}>
                 {hourly.map((h) => (
-                    <li key={h.time} className="flex min-w-[3.25rem] flex-1 flex-col items-center gap-0.5 text-center sm:min-w-0">
-                        <span className={`text-[11px] font-semibold ${c.ink}`}>{value(h)}{unit}</span>
-                        <div className={`flex h-8 w-full items-end justify-center rounded ${c.track}`}>
-                            <div className={`w-full rounded ${c.bar}`} style={{ height: `${pct(value(h))}%` }} aria-hidden />
+                    <li
+                        key={h.time}
+                        className="flex min-w-[3.25rem] flex-1 flex-col items-center gap-0.5 text-center sm:min-w-0"
+                    >
+                        <span className={`text-[11px] font-semibold ${c.ink}`}>
+                            {value(h)}
+                            {unit}
+                        </span>
+                        <div
+                            className={`flex h-8 w-full items-end justify-center rounded ${c.track}`}
+                        >
+                            <div
+                                className={`w-full rounded ${c.bar}`}
+                                style={{ height: `${pct(value(h))}%` }}
+                                aria-hidden
+                            />
                         </div>
-                        <span className={`text-[10px] ${c.muted}`}>{hourLabel(h.time)}</span>
+                        <span className={`text-[10px] ${c.muted}`}>
+                            {hourLabel(h.time)}
+                        </span>
                     </li>
                 ))}
             </ol>
@@ -201,17 +312,27 @@ export default function WeatherCard({ theme = 'm' }: { theme?: 'm' | 'b' }) {
                             className={`flex min-w-[3.5rem] flex-1 flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 text-center sm:min-w-0 ${i === 0 ? c.today : ''}`}
                             title={`${w.label} · ${d.rain}% chance of rain`}
                         >
-                            <span className={`text-[11px] font-semibold ${c.ink}`}>{dayLabel(d.date, i)}</span>
-                            <w.Icon className={`size-5 ${w.tone}`} aria-hidden />
+                            <span
+                                className={`text-[11px] font-semibold ${c.ink}`}
+                            >
+                                {dayLabel(d.date, i)}
+                            </span>
+                            <w.Icon
+                                className={`size-5 ${w.tone}`}
+                                aria-hidden
+                            />
                             <span className={`text-[11px] ${c.ink}`}>
-                                {d.max}° <span className={c.muted}>{d.min}°</span>
+                                {d.max}°{' '}
+                                <span className={c.muted}>{d.min}°</span>
                             </span>
                         </li>
                     );
                 })}
             </ul>
 
-            <p className={`mt-1 text-[10px] ${c.muted}`}>{data.label} · {data.source}</p>
+            <p className={`mt-1 text-[10px] ${c.muted}`}>
+                {data.label} · {data.source}
+            </p>
         </section>
     );
 }
@@ -220,11 +341,23 @@ export default function WeatherCard({ theme = 'm' }: { theme?: 'm' | 'b' }) {
  * Today's weather for the page header: icon, temperature and condition. Small screens show icon + temperature only.
  * Renders nothing if the forecast is unavailable, so the header never shows an error.
  */
-export function WeatherChip({ theme = 'm', pill = false }: { theme?: 'm' | 'b'; pill?: boolean }) {
+export function WeatherChip({
+    theme = 'm',
+    pill = false,
+}: {
+    theme?: 'm' | 'b';
+    pill?: boolean;
+}) {
     const c = THEMES[theme];
     const { data, failed } = useWeather();
     if (failed) return null;
-    if (!data) return <span className={`h-5 ${pill ? 'w-24' : 'w-14'} animate-pulse rounded-md ${c.skeleton}`} aria-hidden />;
+    if (!data)
+        return (
+            <span
+                className={`h-5 ${pill ? 'w-24' : 'w-14'} animate-pulse rounded-md ${c.skeleton}`}
+                aria-hidden
+            />
+        );
 
     const { current, daily } = data;
     const w = describe(current.code, current.isDay);
@@ -232,19 +365,30 @@ export function WeatherChip({ theme = 'm', pill = false }: { theme?: 'm' | 'b'; 
     const hint = `${data.location}: ${w.label}, ${current.temp}°C now${today ? ` (high ${today.max}°, low ${today.min}°)` : ''}. ${data.label}`;
 
     // `pill` is the welcome-banner version: a rounded badge that always shows the condition.
-    const box = pill ? `rounded-full border px-3 py-1.5 shadow-sm backdrop-blur ${c.card}/80` : '';
+    const box = pill
+        ? `rounded-full border px-3 py-1.5 shadow-sm backdrop-blur ${c.card}/80`
+        : '';
 
     return (
-        <span className={`flex items-center gap-1.5 text-xs font-semibold ${c.ink} ${box}`} title={hint} aria-label={hint}>
+        <span
+            className={`flex items-center gap-1.5 text-xs font-semibold ${c.ink} ${box}`}
+            title={hint}
+            aria-label={hint}
+        >
             <w.Icon className={`size-5 shrink-0 ${w.tone}`} aria-hidden />
             <span>{current.temp}°C</span>
-            <span className={`font-medium ${pill ? '' : 'hidden md:inline'} ${c.muted}`}>{w.label}</span>
+            <span
+                className={`font-medium ${pill ? '' : 'hidden md:inline'} ${c.muted}`}
+            >
+                {w.label}
+            </span>
         </span>
     );
 }
 
 /** WMO codes that mean rain, drizzle, showers or a thunderstorm. */
-const isRainy = (code: number) => (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
+const isRainy = (code: number) =>
+    (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
 
 const RAIN_CSS = `
 @keyframes mw-fall { 0% { transform: translateY(-30px); opacity: 0 } 12% { opacity: .75 } 100% { transform: translateY(260px); opacity: .1 } }
@@ -265,11 +409,20 @@ const RAIN_CSS = `
 @media (prefers-reduced-motion: reduce) { .mw-rain { display: none } }
 `;
 
-
 /** A jagged lightning bolt that flickers once per storm cycle (each bolt has its own delay so they strike alternately). */
 function Bolt({ left, delay }: { left: string; delay: string }) {
     return (
-        <svg className="mw-bolt" style={{ left, animationDelay: delay }} viewBox="0 0 40 120" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" aria-hidden>
+        <svg
+            className="mw-bolt"
+            style={{ left, animationDelay: delay }}
+            viewBox="0 0 40 120"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            aria-hidden
+        >
             <path d="M24 0 L14 30 L22 32 L8 62 L17 64 L4 98 M14 30 L30 44 M22 32 L12 48 M8 62 L26 78" />
         </svg>
     );
@@ -285,7 +438,13 @@ export function RainOverlay() {
     const code = data?.current.code ?? -1;
     const rainy = isRainy(code);
     const storm = code >= 95;
-    const count = storm ? 120 : code === 65 || code === 82 ? 70 : code >= 61 ? 48 : 28;
+    const count = storm
+        ? 120
+        : code === 65 || code === 82
+          ? 70
+          : code >= 61
+            ? 48
+            : 28;
     const drops = useMemo(
         () =>
             Array.from({ length: count }, (_, i) => ({
@@ -306,7 +465,12 @@ export function RainOverlay() {
                 <span
                     key={i}
                     className="mw-drop"
-                    style={{ left: `${d.left}%`, height: d.height, animationDelay: `${d.delay}s`, animationDuration: `${d.duration}s` }}
+                    style={{
+                        left: `${d.left}%`,
+                        height: d.height,
+                        animationDelay: `${d.delay}s`,
+                        animationDuration: `${d.duration}s`,
+                    }}
                 />
             ))}
             {storm && (

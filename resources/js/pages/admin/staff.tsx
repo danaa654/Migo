@@ -1,10 +1,5 @@
 import { router, useForm } from '@inertiajs/react';
-import {
-    CheckCircle2,
-    MailWarning,
-    ShieldCheck,
-    UserPlus,
-} from 'lucide-react';
+import { CheckCircle2, MailWarning, ShieldCheck, UserPlus } from 'lucide-react';
 import type { FormEvent } from 'react';
 import AdminLayout, { formatDate } from '@/layouts/admin-layout';
 
@@ -60,7 +55,11 @@ export default function StaffAccounts({
             )
         )
             return;
-        router.post(`/admin/staff/${s.id}/${action}`, {}, { preserveScroll: true });
+        router.post(
+            `/admin/staff/${s.id}/${action}`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     return (
@@ -95,7 +94,8 @@ export default function StaffAccounts({
 
             <section className="mb-6 rounded-lg border border-m-line bg-m-card p-5 shadow-sm">
                 <h3 className="mb-3 flex items-center gap-2 text-base font-semibold">
-                    <UserPlus className="size-4" aria-hidden /> New staff account
+                    <UserPlus className="size-4" aria-hidden /> New staff
+                    account
                 </h3>
                 <form onSubmit={submit} className="space-y-4" noValidate>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -117,7 +117,10 @@ export default function StaffAccounts({
                                 className={control}
                             />
                             {form.errors.full_name && (
-                                <p role="alert" className="mt-1 text-xs text-m-red">
+                                <p
+                                    role="alert"
+                                    className="mt-1 text-xs text-m-red"
+                                >
                                     {form.errors.full_name}
                                 </p>
                             )}
@@ -141,7 +144,10 @@ export default function StaffAccounts({
                                 className={control}
                             />
                             {form.errors.email && (
-                                <p role="alert" className="mt-1 text-xs text-m-red">
+                                <p
+                                    role="alert"
+                                    className="mt-1 text-xs text-m-red"
+                                >
                                     {form.errors.email}
                                 </p>
                             )}
@@ -149,7 +155,9 @@ export default function StaffAccounts({
                     </div>
 
                     <fieldset>
-                        <legend className="mb-1 text-sm font-medium">Role</legend>
+                        <legend className="mb-1 text-sm font-medium">
+                            Role
+                        </legend>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             {roles.map((r) => (
                                 <label
@@ -210,10 +218,18 @@ export default function StaffAccounts({
                         <table className="w-full text-left text-sm">
                             <thead className="text-xs text-m-muted uppercase">
                                 <tr>
-                                    <th className="px-5 py-2 font-medium">Name</th>
-                                    <th className="px-5 py-2 font-medium">Role</th>
-                                    <th className="px-5 py-2 font-medium">Status</th>
-                                    <th className="px-5 py-2 font-medium">Created</th>
+                                    <th className="px-5 py-2 font-medium">
+                                        Name
+                                    </th>
+                                    <th className="px-5 py-2 font-medium">
+                                        Role
+                                    </th>
+                                    <th className="px-5 py-2 font-medium">
+                                        Status
+                                    </th>
+                                    <th className="px-5 py-2 font-medium">
+                                        Created
+                                    </th>
                                     <th className="px-5 py-2 font-medium">
                                         <span className="sr-only">Actions</span>
                                     </th>
@@ -252,7 +268,9 @@ export default function StaffAccounts({
                                             <div className="flex flex-wrap justify-end gap-2">
                                                 <button
                                                     type="button"
-                                                    onClick={() => act(s, 'invite')}
+                                                    onClick={() =>
+                                                        act(s, 'invite')
+                                                    }
                                                     className={small}
                                                 >
                                                     Resend setup email

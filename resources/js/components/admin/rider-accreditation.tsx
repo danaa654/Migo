@@ -10,7 +10,14 @@ import {
     ShieldAlert,
     X,
 } from 'lucide-react';
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+    createContext,
+    useContext,
+    useEffect,
+    useMemo,
+    useState,
+    type ReactNode,
+} from 'react';
 import { AccreditationBadge } from '@/components/admin/rider-shared';
 import {
     Dialog,
@@ -566,450 +573,491 @@ function FormDialog({ kind, onClose, ctx }: FormProps) {
 
     return (
         <FormCtx.Provider value={{ f, set, errors }}>
-        <Dialog
-            open={!!kind}
-            onOpenChange={(o) => {
-                if (!o && !busy) onClose();
-            }}
-        >
-            <DialogContent
-                className="max-h-[90vh] overflow-y-auto border-m-line bg-m-card text-m-body sm:max-w-lg"
-                style={{ fontFamily: 'Inter, Arial, sans-serif' }}
+            <Dialog
+                open={!!kind}
+                onOpenChange={(o) => {
+                    if (!o && !busy) onClose();
+                }}
             >
-                {kind && (
-                    <>
-                        <DialogHeader>
-                            <DialogTitle>{title}</DialogTitle>
-                            <DialogDescription className="text-sm leading-relaxed text-m-muted">
-                                {desc}
-                            </DialogDescription>
-                        </DialogHeader>
+                <DialogContent
+                    className="max-h-[90vh] overflow-y-auto border-m-line bg-m-card text-m-body sm:max-w-lg"
+                    style={{ fontFamily: 'Inter, Arial, sans-serif' }}
+                >
+                    {kind && (
+                        <>
+                            <DialogHeader>
+                                <DialogTitle>{title}</DialogTitle>
+                                <DialogDescription className="text-sm leading-relaxed text-m-muted">
+                                    {desc}
+                                </DialogDescription>
+                            </DialogHeader>
 
-                        <div className="space-y-4">
-                            {kind === 'documents' && (
-                                <>
-                                    <fieldset>
-                                        <legend className="mb-1 text-sm font-medium">
-                                            Originals physically checked
-                                        </legend>
-                                        <p className="mb-2 text-xs text-m-muted">
-                                            Open the copy the rider uploaded to
-                                            compare it with the original before
-                                            you tick it.
-                                        </p>
-                                        <div className="space-y-2">
-                                            {requiredDocuments.map((d) => {
-                                                const up = documents.find(
-                                                    (x) => x.type === d,
-                                                );
-                                                return (
-                                                    <div
-                                                        key={d}
-                                                        className="flex items-center justify-between gap-3"
-                                                    >
-                                                        <CheckField
-                                                            checked={!!f.checked?.[d]}
-                                                            onChange={(v) =>
-                                                                toggle('checked', d, v)
-                                                            }
+                            <div className="space-y-4">
+                                {kind === 'documents' && (
+                                    <>
+                                        <fieldset>
+                                            <legend className="mb-1 text-sm font-medium">
+                                                Originals physically checked
+                                            </legend>
+                                            <p className="mb-2 text-xs text-m-muted">
+                                                Open the copy the rider uploaded
+                                                to compare it with the original
+                                                before you tick it.
+                                            </p>
+                                            <div className="space-y-2">
+                                                {requiredDocuments.map((d) => {
+                                                    const up = documents.find(
+                                                        (x) => x.type === d,
+                                                    );
+                                                    return (
+                                                        <div
+                                                            key={d}
+                                                            className="flex items-center justify-between gap-3"
                                                         >
-                                                            {docLabel[d] ?? humanize(d)}
-                                                        </CheckField>
-                                                        {up?.available && up.url ? (
-                                                            <a
-                                                                href={up.url}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                className={`inline-flex shrink-0 items-center gap-1 rounded-md border border-m-accent px-2.5 py-1 text-xs font-medium text-m-accent hover:bg-m-mint ${ring}`}
+                                                            <CheckField
+                                                                checked={
+                                                                    !!f
+                                                                        .checked?.[
+                                                                        d
+                                                                    ]
+                                                                }
+                                                                onChange={(v) =>
+                                                                    toggle(
+                                                                        'checked',
+                                                                        d,
+                                                                        v,
+                                                                    )
+                                                                }
                                                             >
-                                                                View uploaded copy
-                                                            </a>
-                                                        ) : (
-                                                            <span className="shrink-0 text-xs text-m-red">
-                                                                No file uploaded
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                );
-                                            })}
+                                                                {docLabel[d] ??
+                                                                    humanize(d)}
+                                                            </CheckField>
+                                                            {up?.available &&
+                                                            up.url ? (
+                                                                <a
+                                                                    href={
+                                                                        up.url
+                                                                    }
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className={`inline-flex shrink-0 items-center gap-1 rounded-md border border-m-accent px-2.5 py-1 text-xs font-medium text-m-accent hover:bg-m-mint ${ring}`}
+                                                                >
+                                                                    View
+                                                                    uploaded
+                                                                    copy
+                                                                </a>
+                                                            ) : (
+                                                                <span className="shrink-0 text-xs text-m-red">
+                                                                    No file
+                                                                    uploaded
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        </fieldset>
+                                        <div>
+                                            <Label req>Result</Label>
+                                            <Radios
+                                                k="status"
+                                                options={[
+                                                    ['verified', 'Verified'],
+                                                    ['failed', 'Failed'],
+                                                ]}
+                                            />
+                                            <Err k="status" />
                                         </div>
-                                    </fieldset>
-                                    <div>
-                                        <Label req>Result</Label>
-                                        <Radios
-                                            k="status"
-                                            options={[
-                                                ['verified', 'Verified'],
-                                                ['failed', 'Failed'],
-                                            ]}
-                                        />
-                                        <Err k="status" />
-                                    </div>
-                                    <label className="block">
-                                        <Label>Office location</Label>
-                                        <input
-                                            value={f.office_location ?? ''}
-                                            onChange={(e) =>
-                                                set(
-                                                    'office_location',
-                                                    e.target.value,
-                                                )
-                                            }
-                                            maxLength={255}
-                                            className={input}
-                                        />
-                                        <Err k="office_location" />
-                                    </label>
-                                    <Remarks
-                                        req={f.status === 'failed'}
-                                        label={
-                                            f.status === 'failed'
-                                                ? 'Remarks (incomplete or invalid documents)'
-                                                : 'Remarks'
-                                        }
-                                    />
-                                </>
-                            )}
-
-                            {kind === 'orientation' && (
-                                <>
-                                    <label className="block">
-                                        <Label req>Date and time</Label>
-                                        <input
-                                            type="datetime-local"
-                                            value={f.scheduled_at ?? ''}
-                                            onChange={(e) =>
-                                                set(
-                                                    'scheduled_at',
-                                                    e.target.value,
-                                                )
-                                            }
-                                            className={input}
-                                        />
-                                        {cap && (
-                                            <span
-                                                className={`mt-1 block text-xs ${cap.remaining < 1 ? 'font-medium text-m-redtext' : 'text-m-muted'}`}
-                                            >
-                                                {cap.remaining < 1
-                                                    ? `Fully booked: ${cap.booked} of ${cap.limit} riders. Choose another date.`
-                                                    : `${cap.booked} of ${cap.limit} riders booked on this day (${cap.remaining} left).`}
-                                            </span>
-                                        )}
-                                        <Err k="scheduled_at" />
-                                    </label>
-                                    <label className="block">
-                                        <Label req>Location</Label>
-                                        <input
-                                            value={f.location ?? ''}
-                                            onChange={(e) =>
-                                                set('location', e.target.value)
-                                            }
-                                            maxLength={255}
-                                            className={input}
-                                        />
-                                        <Err k="location" />
-                                    </label>
-                                    <label className="block">
-                                        <Label req>Facilitator</Label>
-                                        <select
-                                            value={f.facilitator_id ?? ''}
-                                            onChange={(e) =>
-                                                set(
-                                                    'facilitator_id',
-                                                    e.target.value,
-                                                )
-                                            }
-                                            className={input}
-                                        >
-                                            <option value="">
-                                                Select a staff member
-                                            </option>
-                                            {staff.map((s) => (
-                                                <option key={s.id} value={s.id}>
-                                                    {s.full_name}
-                                                </option>
-                                            ))}
-                                        </select>
-                                        <Err k="facilitator_id" />
-                                    </label>
-                                    <Remarks />
-                                </>
-                            )}
-
-                            {kind === 'orientation-result' && (
-                                <>
-                                    <CheckField
-                                        checked={!!f.attended}
-                                        onChange={(v) => {
-                                            set('attended', v);
-                                            if (!v) set('result', 'failed');
-                                        }}
-                                    >
-                                        The rider attended the orientation
-                                    </CheckField>
-                                    <div>
-                                        <Label req>Result</Label>
-                                        <Radios
-                                            k="result"
-                                            options={[
-                                                ['completed', 'Completed'],
-                                                ['failed', 'Failed'],
-                                            ]}
-                                        />
-                                        <Err k="result" />
-                                    </div>
-                                    <Remarks req={f.result === 'failed'} />
-                                </>
-                            )}
-
-                            {kind === 'inspection' && (
-                                <>
-                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                         <label className="block">
-                                            <Label req>Make</Label>
+                                            <Label>Office location</Label>
                                             <input
-                                                value={f.make ?? ''}
-                                                onChange={(e) =>
-                                                    set('make', e.target.value)
-                                                }
-                                                maxLength={60}
-                                                placeholder="Brand, e.g. Honda, Yamaha"
-                                                className={input}
-                                            />
-                                            <Hint>
-                                                The motorcycle brand shown on
-                                                the OR/CR.
-                                            </Hint>
-                                            <Err k="make" />
-                                        </label>
-                                        <label className="block">
-                                            <Label req>Model</Label>
-                                            <input
-                                                value={f.model ?? ''}
-                                                onChange={(e) =>
-                                                    set('model', e.target.value)
-                                                }
-                                                maxLength={60}
-                                                placeholder="e.g. Click 125, Mio i125"
-                                                className={input}
-                                            />
-                                            <Hint>
-                                                The specific motorcycle model.
-                                            </Hint>
-                                            <Err k="model" />
-                                        </label>
-                                        <label className="block">
-                                            <Label req>Plate number</Label>
-                                            <input
-                                                value={f.plate_number ?? ''}
+                                                value={f.office_location ?? ''}
                                                 onChange={(e) =>
                                                     set(
-                                                        'plate_number',
+                                                        'office_location',
                                                         e.target.value,
                                                     )
                                                 }
-                                                maxLength={30}
-                                                placeholder="e.g. ABC 1234"
-                                                className={`${input} font-mono uppercase`}
-                                            />
-                                            <Hint>
-                                                Number on the license plate.
-                                            </Hint>
-                                            <Err k="plate_number" />
-                                        </label>
-                                        <label className="block">
-                                            <Label req>
-                                                Registration number
-                                            </Label>
-                                            <input
-                                                value={
-                                                    f.registration_number ?? ''
-                                                }
-                                                onChange={(e) =>
-                                                    set(
-                                                        'registration_number',
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                maxLength={60}
-                                                placeholder="MV File No. from the CR"
+                                                maxLength={255}
                                                 className={input}
                                             />
-                                            <Hint>
-                                                The LTO MV File Number printed
-                                                on the CR (not the plate
-                                                number).
-                                            </Hint>
-                                            <Err k="registration_number" />
+                                            <Err k="office_location" />
                                         </label>
+                                        <Remarks
+                                            req={f.status === 'failed'}
+                                            label={
+                                                f.status === 'failed'
+                                                    ? 'Remarks (incomplete or invalid documents)'
+                                                    : 'Remarks'
+                                            }
+                                        />
+                                    </>
+                                )}
+
+                                {kind === 'orientation' && (
+                                    <>
                                         <label className="block">
-                                            <Label req>
-                                                Registration expiry
-                                            </Label>
+                                            <Label req>Date and time</Label>
                                             <input
-                                                type="date"
-                                                value={
-                                                    f.registration_expiry ?? ''
-                                                }
+                                                type="datetime-local"
+                                                value={f.scheduled_at ?? ''}
                                                 onChange={(e) =>
                                                     set(
-                                                        'registration_expiry',
+                                                        'scheduled_at',
                                                         e.target.value,
                                                     )
                                                 }
                                                 className={input}
                                             />
-                                            <Hint>
-                                                Registration validity date on
-                                                the OR/CR.
-                                            </Hint>
-                                            <Err k="registration_expiry" />
+                                            {cap && (
+                                                <span
+                                                    className={`mt-1 block text-xs ${cap.remaining < 1 ? 'font-medium text-m-redtext' : 'text-m-muted'}`}
+                                                >
+                                                    {cap.remaining < 1
+                                                        ? `Fully booked: ${cap.booked} of ${cap.limit} riders. Choose another date.`
+                                                        : `${cap.booked} of ${cap.limit} riders booked on this day (${cap.remaining} left).`}
+                                                </span>
+                                            )}
+                                            <Err k="scheduled_at" />
                                         </label>
                                         <label className="block">
-                                            <Label req>Condition</Label>
+                                            <Label req>Location</Label>
+                                            <input
+                                                value={f.location ?? ''}
+                                                onChange={(e) =>
+                                                    set(
+                                                        'location',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                maxLength={255}
+                                                className={input}
+                                            />
+                                            <Err k="location" />
+                                        </label>
+                                        <label className="block">
+                                            <Label req>Facilitator</Label>
                                             <select
-                                                value={f.condition ?? 'good'}
+                                                value={f.facilitator_id ?? ''}
                                                 onChange={(e) =>
                                                     set(
-                                                        'condition',
+                                                        'facilitator_id',
                                                         e.target.value,
                                                     )
                                                 }
                                                 className={input}
                                             >
-                                                {[
-                                                    'excellent',
-                                                    'good',
-                                                    'fair',
-                                                    'poor',
-                                                ].map((c) => (
-                                                    <option key={c} value={c}>
-                                                        {humanize(c)}
+                                                <option value="">
+                                                    Select a staff member
+                                                </option>
+                                                {staff.map((s) => (
+                                                    <option
+                                                        key={s.id}
+                                                        value={s.id}
+                                                    >
+                                                        {s.full_name}
                                                     </option>
                                                 ))}
                                             </select>
-                                            <Err k="condition" />
+                                            <Err k="facilitator_id" />
                                         </label>
-                                    </div>
-                                    <fieldset>
-                                        <legend className="mb-1 text-sm font-medium">
-                                            Required safety equipment present
-                                        </legend>
-                                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                            {requiredEquipment.map((k) => (
-                                                <CheckField
-                                                    key={k}
-                                                    checked={!!f.equipment?.[k]}
-                                                    onChange={(v) =>
-                                                        toggle(
-                                                            'equipment',
-                                                            k,
-                                                            v,
+                                        <Remarks />
+                                    </>
+                                )}
+
+                                {kind === 'orientation-result' && (
+                                    <>
+                                        <CheckField
+                                            checked={!!f.attended}
+                                            onChange={(v) => {
+                                                set('attended', v);
+                                                if (!v) set('result', 'failed');
+                                            }}
+                                        >
+                                            The rider attended the orientation
+                                        </CheckField>
+                                        <div>
+                                            <Label req>Result</Label>
+                                            <Radios
+                                                k="result"
+                                                options={[
+                                                    ['completed', 'Completed'],
+                                                    ['failed', 'Failed'],
+                                                ]}
+                                            />
+                                            <Err k="result" />
+                                        </div>
+                                        <Remarks req={f.result === 'failed'} />
+                                    </>
+                                )}
+
+                                {kind === 'inspection' && (
+                                    <>
+                                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                            <label className="block">
+                                                <Label req>Make</Label>
+                                                <input
+                                                    value={f.make ?? ''}
+                                                    onChange={(e) =>
+                                                        set(
+                                                            'make',
+                                                            e.target.value,
                                                         )
                                                     }
+                                                    maxLength={60}
+                                                    placeholder="Brand, e.g. Honda, Yamaha"
+                                                    className={input}
+                                                />
+                                                <Hint>
+                                                    The motorcycle brand shown
+                                                    on the OR/CR.
+                                                </Hint>
+                                                <Err k="make" />
+                                            </label>
+                                            <label className="block">
+                                                <Label req>Model</Label>
+                                                <input
+                                                    value={f.model ?? ''}
+                                                    onChange={(e) =>
+                                                        set(
+                                                            'model',
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    maxLength={60}
+                                                    placeholder="e.g. Click 125, Mio i125"
+                                                    className={input}
+                                                />
+                                                <Hint>
+                                                    The specific motorcycle
+                                                    model.
+                                                </Hint>
+                                                <Err k="model" />
+                                            </label>
+                                            <label className="block">
+                                                <Label req>Plate number</Label>
+                                                <input
+                                                    value={f.plate_number ?? ''}
+                                                    onChange={(e) =>
+                                                        set(
+                                                            'plate_number',
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    maxLength={30}
+                                                    placeholder="e.g. ABC 1234"
+                                                    className={`${input} font-mono uppercase`}
+                                                />
+                                                <Hint>
+                                                    Number on the license plate.
+                                                </Hint>
+                                                <Err k="plate_number" />
+                                            </label>
+                                            <label className="block">
+                                                <Label req>
+                                                    Registration number
+                                                </Label>
+                                                <input
+                                                    value={
+                                                        f.registration_number ??
+                                                        ''
+                                                    }
+                                                    onChange={(e) =>
+                                                        set(
+                                                            'registration_number',
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    maxLength={60}
+                                                    placeholder="MV File No. from the CR"
+                                                    className={input}
+                                                />
+                                                <Hint>
+                                                    The LTO MV File Number
+                                                    printed on the CR (not the
+                                                    plate number).
+                                                </Hint>
+                                                <Err k="registration_number" />
+                                            </label>
+                                            <label className="block">
+                                                <Label req>
+                                                    Registration expiry
+                                                </Label>
+                                                <input
+                                                    type="date"
+                                                    value={
+                                                        f.registration_expiry ??
+                                                        ''
+                                                    }
+                                                    onChange={(e) =>
+                                                        set(
+                                                            'registration_expiry',
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    className={input}
+                                                />
+                                                <Hint>
+                                                    Registration validity date
+                                                    on the OR/CR.
+                                                </Hint>
+                                                <Err k="registration_expiry" />
+                                            </label>
+                                            <label className="block">
+                                                <Label req>Condition</Label>
+                                                <select
+                                                    value={
+                                                        f.condition ?? 'good'
+                                                    }
+                                                    onChange={(e) =>
+                                                        set(
+                                                            'condition',
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    className={input}
                                                 >
-                                                    {humanize(k)}
-                                                </CheckField>
-                                            ))}
+                                                    {[
+                                                        'excellent',
+                                                        'good',
+                                                        'fair',
+                                                        'poor',
+                                                    ].map((c) => (
+                                                        <option
+                                                            key={c}
+                                                            value={c}
+                                                        >
+                                                            {humanize(c)}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                                <Err k="condition" />
+                                            </label>
                                         </div>
-                                    </fieldset>
-                                    <CheckField
-                                        checked={!!f.roadworthy}
-                                        onChange={(v) => set('roadworthy', v)}
-                                    >
-                                        Motorcycle is roadworthy
-                                    </CheckField>
-                                    <div>
-                                        <Label req>Result</Label>
-                                        <Radios
-                                            k="status"
-                                            options={[
-                                                ['passed', 'Passed'],
-                                                ['failed', 'Failed'],
-                                            ]}
+                                        <fieldset>
+                                            <legend className="mb-1 text-sm font-medium">
+                                                Required safety equipment
+                                                present
+                                            </legend>
+                                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                                {requiredEquipment.map((k) => (
+                                                    <CheckField
+                                                        key={k}
+                                                        checked={
+                                                            !!f.equipment?.[k]
+                                                        }
+                                                        onChange={(v) =>
+                                                            toggle(
+                                                                'equipment',
+                                                                k,
+                                                                v,
+                                                            )
+                                                        }
+                                                    >
+                                                        {humanize(k)}
+                                                    </CheckField>
+                                                ))}
+                                            </div>
+                                        </fieldset>
+                                        <CheckField
+                                            checked={!!f.roadworthy}
+                                            onChange={(v) =>
+                                                set('roadworthy', v)
+                                            }
+                                        >
+                                            Motorcycle is roadworthy
+                                        </CheckField>
+                                        <div>
+                                            <Label req>Result</Label>
+                                            <Radios
+                                                k="status"
+                                                options={[
+                                                    ['passed', 'Passed'],
+                                                    ['failed', 'Failed'],
+                                                ]}
+                                            />
+                                            <Err k="status" />
+                                        </div>
+                                        <Remarks
+                                            k="findings"
+                                            label="Findings"
+                                            req={f.status === 'failed'}
+                                            placeholder="What you found, e.g. worn brake pads, broken signal light. Required if Failed."
                                         />
-                                        <Err k="status" />
-                                    </div>
-                                    <Remarks
-                                        k="findings"
-                                        label="Findings"
-                                        req={f.status === 'failed'}
-                                        placeholder="What you found, e.g. worn brake pads, broken signal light. Required if Failed."
-                                    />
-                                    <Remarks k="remarks" label="Remarks" />
-                                </>
-                            )}
-
-                            {kind === 'grant' &&
-                                (blocked ? (
-                                    <div
-                                        role="alert"
-                                        className="rounded-md border border-m-red/30 bg-m-red/5 p-3 text-sm"
-                                    >
-                                        <p className="font-semibold text-m-redtext">
-                                            Accreditation cannot be granted yet.
-                                            Still missing:
-                                        </p>
-                                        <ul className="mt-1 list-disc pl-5">
-                                            {acc.missing_requirements.map(
-                                                (m) => (
-                                                    <li key={m}>{m}</li>
-                                                ),
-                                            )}
-                                        </ul>
-                                    </div>
-                                ) : (
-                                    <Remarks label="Remarks (optional)" />
-                                ))}
-
-                            {kind === 'revoke' && (
-                                <label className="block">
-                                    <Label req>Reason</Label>
-                                    <textarea
-                                        rows={4}
-                                        maxLength={1000}
-                                        value={f.reason ?? ''}
-                                        onChange={(e) =>
-                                            set('reason', e.target.value)
-                                        }
-                                        className={input}
-                                    />
-                                    <Err k="reason" />
-                                </label>
-                            )}
-                            {kind === 'remarks' && (
-                                <Remarks label="Remarks" req />
-                            )}
-                        </div>
-
-                        <DialogFooter>
-                            <button
-                                type="button"
-                                onClick={onClose}
-                                disabled={busy}
-                                className="rounded-md border border-m-line px-4 py-2 text-sm font-medium hover:bg-m-page disabled:opacity-60"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                type="button"
-                                onClick={submit}
-                                disabled={busy || blocked}
-                                className={`inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-60 ${danger ? 'bg-[#DC2626] hover:bg-[#B91C1C]' : 'bg-m-forest hover:bg-m-forest-hover'}`}
-                            >
-                                {busy && (
-                                    <Loader2
-                                        className="size-4 animate-spin"
-                                        aria-hidden
-                                    />
+                                        <Remarks k="remarks" label="Remarks" />
+                                    </>
                                 )}
-                                {busy ? 'Saving…' : cta}
-                            </button>
-                        </DialogFooter>
-                    </>
-                )}
-            </DialogContent>
-        </Dialog>
+
+                                {kind === 'grant' &&
+                                    (blocked ? (
+                                        <div
+                                            role="alert"
+                                            className="rounded-md border border-m-red/30 bg-m-red/5 p-3 text-sm"
+                                        >
+                                            <p className="font-semibold text-m-redtext">
+                                                Accreditation cannot be granted
+                                                yet. Still missing:
+                                            </p>
+                                            <ul className="mt-1 list-disc pl-5">
+                                                {acc.missing_requirements.map(
+                                                    (m) => (
+                                                        <li key={m}>{m}</li>
+                                                    ),
+                                                )}
+                                            </ul>
+                                        </div>
+                                    ) : (
+                                        <Remarks label="Remarks (optional)" />
+                                    ))}
+
+                                {kind === 'revoke' && (
+                                    <label className="block">
+                                        <Label req>Reason</Label>
+                                        <textarea
+                                            rows={4}
+                                            maxLength={1000}
+                                            value={f.reason ?? ''}
+                                            onChange={(e) =>
+                                                set('reason', e.target.value)
+                                            }
+                                            className={input}
+                                        />
+                                        <Err k="reason" />
+                                    </label>
+                                )}
+                                {kind === 'remarks' && (
+                                    <Remarks label="Remarks" req />
+                                )}
+                            </div>
+
+                            <DialogFooter>
+                                <button
+                                    type="button"
+                                    onClick={onClose}
+                                    disabled={busy}
+                                    className="rounded-md border border-m-line px-4 py-2 text-sm font-medium hover:bg-m-page disabled:opacity-60"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={submit}
+                                    disabled={busy || blocked}
+                                    className={`inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-60 ${danger ? 'bg-[#DC2626] hover:bg-[#B91C1C]' : 'bg-m-forest hover:bg-m-forest-hover'}`}
+                                >
+                                    {busy && (
+                                        <Loader2
+                                            className="size-4 animate-spin"
+                                            aria-hidden
+                                        />
+                                    )}
+                                    {busy ? 'Saving…' : cta}
+                                </button>
+                            </DialogFooter>
+                        </>
+                    )}
+                </DialogContent>
+            </Dialog>
         </FormCtx.Provider>
     );
 }
@@ -1500,10 +1548,7 @@ export default function RiderAccreditationPanel(props: Props) {
 
                 <div className="mt-6">
                     <h4 className="mb-2 flex items-center gap-2 text-sm font-semibold">
-                        <History
-                            className="size-4 text-m-muted"
-                            aria-hidden
-                        />
+                        <History className="size-4 text-m-muted" aria-hidden />
                         Accreditation audit trail
                     </h4>
                     {history.length === 0 ? (

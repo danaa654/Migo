@@ -31,7 +31,10 @@ export default function ConfirmDialog({
                 <Dialog.Overlay className="fixed inset-0 z-50 bg-[#0F1F18]/60 backdrop-blur-[2px]" />
                 <Dialog.Content
                     className="fixed top-1/2 left-1/2 z-50 w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[var(--m-line)] bg-[var(--m-card)] p-5 text-[var(--m-body)] shadow-2xl focus:outline-none"
-                    style={{ fontFamily: 'Inter, Arial, ui-sans-serif, system-ui, sans-serif' }}
+                    style={{
+                        fontFamily:
+                            'Inter, Arial, ui-sans-serif, system-ui, sans-serif',
+                    }}
                 >
                     <Dialog.Title className="text-lg font-semibold text-[var(--m-ink)]">
                         {title}

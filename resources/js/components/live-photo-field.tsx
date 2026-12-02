@@ -99,7 +99,10 @@ export default function LivePhotoField({
     const [ready, setReady] = useState(false);
     const [debug, setDebug] = useState<FaceCheck['debug'] | null>(null);
 
-    const url = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+    const url = useMemo(
+        () => (file ? URL.createObjectURL(file) : null),
+        [file],
+    );
     useEffect(
         () => () => {
             if (url) URL.revokeObjectURL(url);
@@ -144,7 +147,9 @@ export default function LivePhotoField({
                 const video = videoRef.current;
                 if (video && video.readyState >= 2 && video.videoWidth) {
                     try {
-                        const result = await verifier.check(verifier.grab(video));
+                        const result = await verifier.check(
+                            verifier.grab(video),
+                        );
                         if (stop) break;
                         streak.current = result.ok ? streak.current + 1 : 0;
                         setRules(result.rules);
@@ -458,8 +463,8 @@ export default function LivePhotoField({
                                 onClick={usePhoto}
                                 className={solidBtn}
                             >
-                                <Check className="size-4" aria-hidden /> Use This
-                                Photo
+                                <Check className="size-4" aria-hidden /> Use
+                                This Photo
                             </button>
                             <button
                                 type="button"
@@ -549,7 +554,7 @@ export default function LivePhotoField({
                 <p
                     id={`${id}-err`}
                     role="alert"
-                    className="mt-1.5 text-xs font-medium text-m-redtext [overflow-wrap:anywhere]"
+                    className="mt-1.5 text-xs font-medium [overflow-wrap:anywhere] text-m-redtext"
                 >
                     {shownError}
                 </p>

@@ -22,7 +22,10 @@ import {
     TypeBadge,
 } from '@/components/admin/complaint-shared';
 import SosPanel from '@/components/admin/sos-panel';
-import WeatherCard, { RainOverlay, WeatherChip } from '@/components/weather-card';
+import WeatherCard, {
+    RainOverlay,
+    WeatherChip,
+} from '@/components/weather-card';
 import AdminLayout, { formatDate } from '@/layouts/admin-layout';
 import { adminRoleTheme } from '@/lib/admin-role-theme';
 import type { SosFeed } from '@/lib/sos-feed';
@@ -108,9 +111,19 @@ export default function SupportDashboard({ stats, reports, sos }: Props) {
         });
 
     const quick: [string, string, LucideIcon, string][] = [
-        ['Open Support Center', '/admin/complaints', MessageSquareWarning, 'support'],
+        [
+            'Open Support Center',
+            '/admin/complaints',
+            MessageSquareWarning,
+            'support',
+        ],
         ['Manage Passengers', '/admin/passengers', Users, 'passengers'],
-        ['Subscription Management', '/admin/subscriptions', CreditCard, 'subscriptions'],
+        [
+            'Subscription Management',
+            '/admin/subscriptions',
+            CreditCard,
+            'subscriptions',
+        ],
     ];
     const visibleQuick = quick.filter(([, , , area]) =>
         admin?.areas?.includes(area),
@@ -120,11 +133,37 @@ export default function SupportDashboard({ stats, reports, sos }: Props) {
         <AdminLayout title="Dashboard">
             <section className="relative mb-4 min-h-32 overflow-hidden rounded-2xl border border-m-line px-5 py-4 shadow-sm">
                 {/* Banner artwork, full-width. Light: public/img/supp.png · dark: public/img/supp-D.png. Pinned right; narrower screens crop the scenery on the left. */}
-                <img src="/img/supp.png" alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right select-none dark:hidden" />
-                <img src="/img/supp-D.png" alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right select-none hidden dark:block" />
+                <img
+                    src="/img/supp.png"
+                    alt=""
+                    aria-hidden
+                    draggable={false}
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right select-none dark:hidden"
+                />
+                <img
+                    src="/img/supp-D.png"
+                    alt=""
+                    aria-hidden
+                    draggable={false}
+                    className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-right select-none dark:block"
+                />
                 {/* Readability scrim: soft fade behind the greeting text so it stays legible over the artwork. */}
-                <div aria-hidden className="pointer-events-none absolute inset-0 dark:hidden" style={{ backgroundImage: 'linear-gradient(to right, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.84) 30%, rgba(255,255,255,0.45) 50%, rgba(255,255,255,0) 70%)' }} />
-                <div aria-hidden className="pointer-events-none absolute inset-0 hidden dark:block" style={{ backgroundImage: 'linear-gradient(to right, rgba(2,14,12,0.85) 0%, rgba(2,14,12,0.75) 30%, rgba(2,14,12,0.4) 50%, rgba(2,14,12,0) 70%)' }} />
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 dark:hidden"
+                    style={{
+                        backgroundImage:
+                            'linear-gradient(to right, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.84) 30%, rgba(255,255,255,0.45) 50%, rgba(255,255,255,0) 70%)',
+                    }}
+                />
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 hidden dark:block"
+                    style={{
+                        backgroundImage:
+                            'linear-gradient(to right, rgba(2,14,12,0.85) 0%, rgba(2,14,12,0.75) 30%, rgba(2,14,12,0.4) 50%, rgba(2,14,12,0) 70%)',
+                    }}
+                />
 
                 <RainOverlay />
                 <div className="relative flex flex-wrap items-start justify-between gap-4">

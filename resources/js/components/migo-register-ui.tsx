@@ -42,10 +42,8 @@ export function cleanPhone(raw: string): string {
 
 const inputBase =
     'h-12 w-full rounded-xl border bg-m-page2 pl-11 pr-3.5 text-sm text-m-body placeholder:text-m-faint transition focus:bg-m-card focus:outline-none focus:ring-4 disabled:opacity-60';
-const inputOk =
-    'border-m-line2 focus:border-m-accent focus:ring-m-accent/15';
-const inputBad =
-    'border-m-red focus:border-m-red focus:ring-m-red/15';
+const inputOk = 'border-m-line2 focus:border-m-accent focus:ring-m-accent/15';
+const inputBad = 'border-m-red focus:border-m-red focus:ring-m-red/15';
 const labelCls = 'mb-1.5 block text-sm font-medium text-m-ink';
 
 export const gradientBtn =
@@ -121,7 +119,7 @@ function SidePanel({ side }: { side: Side }) {
                 />
             </svg>
 
-            <div className="relative z-10 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] reg-scroll lg:overflow-y-auto lg:pr-2">
+            <div className="reg-scroll relative z-10 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:pr-2">
                 <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide uppercase backdrop-blur">
                     <Icon className="size-3.5" aria-hidden /> {side.badge}
                 </span>
@@ -538,7 +536,9 @@ export function PasswordInput({
                                 className="h-1.5 flex-1 rounded-full transition-colors duration-300"
                                 style={{
                                     backgroundColor:
-                                        i <= st.score ? st.color : 'var(--m-line)',
+                                        i <= st.score
+                                            ? st.color
+                                            : 'var(--m-line)',
                                 }}
                             />
                         ))}
@@ -774,10 +774,7 @@ function requirementGroups(vehicle: 'two_wheel' | 'four_wheel' | ''): Group[] {
             items: ['NBI Clearance, valid and not expired (hard copy)'],
             alt: {
                 label: 'No NBI Clearance yet? Bring both:',
-                items: [
-                    'NBI receipt',
-                    'A valid Barangay or Police Clearance',
-                ],
+                items: ['NBI receipt', 'A valid Barangay or Police Clearance'],
             },
         },
         {

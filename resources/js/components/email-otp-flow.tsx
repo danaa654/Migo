@@ -35,7 +35,11 @@ type Props = {
  * Step 1: email -> "Send code". Step 2: six digit boxes (auto-advance, paste, numeric keypad, autofocus),
  * resend with a 60-second countdown, change email. The server owns every rule (limits, expiry, attempts).
  */
-export default function EmailOtpFlow({ sendUrl, verifyUrl, onVerified }: Props) {
+export default function EmailOtpFlow({
+    sendUrl,
+    verifyUrl,
+    onVerified,
+}: Props) {
     const [step, setStep] = useState<'email' | 'code'>('email');
     const [email, setEmail] = useState('');
     const [sentTo, setSentTo] = useState('');
@@ -210,7 +214,7 @@ export default function EmailOtpFlow({ sendUrl, verifyUrl, onVerified }: Props) 
                         <p
                             id="email-err"
                             role="alert"
-                            className="mt-1.5 px-4 text-xs font-medium text-m-redtext [overflow-wrap:anywhere]"
+                            className="mt-1.5 px-4 text-xs font-medium [overflow-wrap:anywhere] text-m-redtext"
                         >
                             {error}
                         </p>
@@ -236,9 +240,9 @@ export default function EmailOtpFlow({ sendUrl, verifyUrl, onVerified }: Props) 
     return (
         <div className="w-full max-w-full min-w-0 space-y-4">
             {live}
-            <p className="text-center text-sm leading-relaxed text-m-body2 [overflow-wrap:anywhere]">
+            <p className="text-center text-sm leading-relaxed [overflow-wrap:anywhere] text-m-body2">
                 Nagpadala kami ng 6-digit code sa{' '}
-                <span className="font-semibold text-m-ink [overflow-wrap:anywhere]">
+                <span className="font-semibold [overflow-wrap:anywhere] text-m-ink">
                     {sentTo}
                 </span>
                 . Kung wala sa inbox, tingnan ang Spam.

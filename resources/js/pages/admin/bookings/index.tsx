@@ -664,7 +664,8 @@ export default function DispatchMonitor() {
                                         <tr
                                             key={b.id}
                                             className={
-                                                b.status === 'searching_for_rider'
+                                                b.status ===
+                                                'searching_for_rider'
                                                     ? 'bg-m-red/[0.04]'
                                                     : undefined
                                             }

@@ -75,5 +75,8 @@ export function when(b: {
     const d = new Date(raw.includes('T') ? raw : raw.replace(' ', 'T') + 'Z');
     return isNaN(d.getTime())
         ? '—'
-        : d.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+        : d.toLocaleString('en-PH', {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+          });
 }

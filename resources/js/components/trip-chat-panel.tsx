@@ -87,8 +87,7 @@ export default function TripChatPanel({
     }, [load]);
 
     useEffect(() => {
-        if (expanded)
-            box.current?.scrollTo({ top: box.current.scrollHeight });
+        if (expanded) box.current?.scrollTo({ top: box.current.scrollHeight });
     }, [messages.length, expanded]);
 
     useEffect(() => {

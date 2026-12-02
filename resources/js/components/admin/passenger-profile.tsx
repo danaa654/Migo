@@ -126,7 +126,9 @@ export function PassengerProfileDialog({
 
                         <dl className="divide-y divide-m-line rounded-xl border border-m-line px-4">
                             <Row label="Email">{passenger.email ?? '—'}</Row>
-                            <Row label="Phone">{passenger.phone ?? 'No phone'}</Row>
+                            <Row label="Phone">
+                                {passenger.phone ?? 'No phone'}
+                            </Row>
                             <Row label="Sign-in">
                                 {methodsText(passenger.sign_in_methods)}
                             </Row>
@@ -134,8 +136,9 @@ export function PassengerProfileDialog({
                                 {formatDate(passenger.created_at)}
                             </Row>
                             <Row label="Trips">
-                                {passenger.bookings_count} ({passenger.completed_count}{' '}
-                                done, {passenger.cancelled_count} cancelled)
+                                {passenger.bookings_count} (
+                                {passenger.completed_count} done,{' '}
+                                {passenger.cancelled_count} cancelled)
                             </Row>
                             <Row label="Last booking">
                                 {passenger.last_booking_at

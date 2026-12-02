@@ -1,11 +1,4 @@
-import {
-    Check,
-    Copy,
-    Eye,
-    Loader2,
-    MessageSquare,
-    Share2,
-} from 'lucide-react';
+import { Check, Copy, Eye, Loader2, MessageSquare, Share2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { postJson } from '@/lib/post-json';
@@ -152,8 +145,8 @@ export default function ShareTripPanel({ bookingId }: { bookingId: string }) {
                         Share your trip
                     </h3>
                     <p className="mt-0.5 text-xs text-m-muted">
-                        Family or friends can follow your ride live with a
-                        link. They don't need a Migo account, and the link stops
+                        Family or friends can follow your ride live with a link.
+                        They don't need a Migo account, and the link stops
                         working when your trip ends.
                     </p>
                 </div>

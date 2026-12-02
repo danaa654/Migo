@@ -1010,37 +1010,39 @@ export default function Welcome() {
                             </button>
                         </>
                     }
-                    below={open && (
-                        <nav
-                            className="flex flex-col gap-1 border-t border-m-line bg-m-card px-5 pt-3 pb-5 xl:hidden"
-                            aria-label="Mobile"
-                        >
-                            {links.map((l) => (
-                                <button
-                                    key={l.id}
-                                    type="button"
-                                    onClick={() => nav(l.id)}
-                                    className={`rounded-md px-3 py-3 text-left text-sm font-medium hover:bg-m-mint hover:text-m-accent ${active === l.id ? 'text-m-accent' : ''}`}
-                                >
-                                    {l.label}
-                                </button>
-                            ))}
-                            <Link
-                                href={loginHref}
-                                className={`${showRegister ? btnOutline : btnPrimary} mt-2`}
+                    below={
+                        open && (
+                            <nav
+                                className="flex flex-col gap-1 border-t border-m-line bg-m-card px-5 pt-3 pb-5 xl:hidden"
+                                aria-label="Mobile"
                             >
-                                {loginLabel}
-                            </Link>
-                            {showRegister && (
+                                {links.map((l) => (
+                                    <button
+                                        key={l.id}
+                                        type="button"
+                                        onClick={() => nav(l.id)}
+                                        className={`rounded-md px-3 py-3 text-left text-sm font-medium hover:bg-m-mint hover:text-m-accent ${active === l.id ? 'text-m-accent' : ''}`}
+                                    >
+                                        {l.label}
+                                    </button>
+                                ))}
                                 <Link
-                                    href="/register/biker"
-                                    className={btnAccent}
+                                    href={loginHref}
+                                    className={`${showRegister ? btnOutline : btnPrimary} mt-2`}
                                 >
-                                    Become a Rider / Driver
+                                    {loginLabel}
                                 </Link>
-                            )}
-                        </nav>
-                    )}
+                                {showRegister && (
+                                    <Link
+                                        href="/register/biker"
+                                        className={btnAccent}
+                                    >
+                                        Become a Rider / Driver
+                                    </Link>
+                                )}
+                            </nav>
+                        )
+                    }
                 />
 
                 <main>
@@ -1109,7 +1111,7 @@ export default function Welcome() {
                             className="pointer-events-none absolute right-4 bottom-0 hidden w-[28%] max-w-md lg:block"
                         />
 
-                        <div className="relative mx-auto grid grid-cols-1 w-full max-w-7xl items-center gap-8 px-5 pt-8 pb-16 lg:min-h-[calc(100svh-73px)] lg:grid-cols-2 lg:gap-12 lg:px-8 lg:pt-8 lg:pb-10">
+                        <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-5 pt-8 pb-16 lg:min-h-[calc(100svh-73px)] lg:grid-cols-2 lg:gap-12 lg:px-8 lg:pt-8 lg:pb-10">
                             <div>
                                 <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-m-mint px-4 py-2 text-sm font-semibold text-m-ink">
                                     <ShieldCheck
@@ -1128,7 +1130,7 @@ export default function Welcome() {
                                         <img
                                             src={WELCOME_LOGO}
                                             alt="Migo. Your Ride. Your Buddy."
-                                            className="mt-1 mb-3 -ml-2 h-auto w-full max-w-sm mix-blend-multiply dark:mix-blend-screen dark:invert dark:hue-rotate-180"
+                                            className="mt-1 mb-3 -ml-2 h-auto w-full max-w-sm mix-blend-multiply dark:mix-blend-screen dark:hue-rotate-180 dark:invert"
                                         />
                                     </span>
                                 </h1>
@@ -1204,7 +1206,10 @@ export default function Welcome() {
                         </div>
                     </section>
 
-                    <section id="about" className="scroll-mt-16 bg-m-card py-16">
+                    <section
+                        id="about"
+                        className="scroll-mt-16 bg-m-card py-16"
+                    >
                         <div className="mx-auto max-w-7xl px-5 lg:px-8">
                             <Heading
                                 title="About Migo"
@@ -1434,10 +1439,11 @@ export default function Welcome() {
                                 Terms and Conditions
                             </Link>
                         </nav>
-                    
+
                         <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
                             <p className="text-white/60">
-                                © {new Date().getFullYear()} Migo . All rights reserved.
+                                © {new Date().getFullYear()} Migo . All rights
+                                reserved.
                             </p>
                             <Link
                                 href="/admin/login"

@@ -1,5 +1,7 @@
 import CustomerShell from '@/components/customer-shell';
-import SupportCenter, { type SupportCenterProps } from '@/components/support-center';
+import SupportCenter, {
+    type SupportCenterProps,
+} from '@/components/support-center';
 
 type Props = Omit<SupportCenterProps, 'variant' | 'postUrl'>;
 
@@ -7,7 +9,11 @@ type Props = Omit<SupportCenterProps, 'variant' | 'postUrl'>;
 export default function CustomerComplaints(props: Props) {
     return (
         <CustomerShell title="Support">
-            <SupportCenter variant="customer" postUrl="/customer/complaints" {...props} />
+            <SupportCenter
+                variant="customer"
+                postUrl="/customer/complaints"
+                {...props}
+            />
         </CustomerShell>
     );
 }

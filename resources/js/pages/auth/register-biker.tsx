@@ -142,7 +142,8 @@ function validateStepTwo(d: BikerForm): Errs {
     else if (d.profile_picture.size > 5 * 1024 * 1024)
         e.profile_picture = 'The profile photo must not be larger than 5 MB.';
     else if (!/^image\/(jpeg|png|webp)$/.test(d.profile_picture.type))
-        e.profile_picture = 'The profile photo must be a JPG, PNG or WEBP image.';
+        e.profile_picture =
+            'The profile photo must be a JPG, PNG or WEBP image.';
     if (!d.license_document)
         e.license_document = "Upload your driver's license (photo or scan).";
     if (!d.registration_document)

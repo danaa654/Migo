@@ -145,7 +145,7 @@ export default function RiderEmailVerify({
                 </>
             ) : (
                 <>
-                    <p className="text-xs leading-relaxed text-m-body2 [overflow-wrap:anywhere]">
+                    <p className="text-xs leading-relaxed [overflow-wrap:anywhere] text-m-body2">
                         We sent a 6-digit code to{' '}
                         <span className="font-semibold text-m-ink">
                             {sentTo}
@@ -205,7 +205,7 @@ export default function RiderEmailVerify({
             {error && (
                 <p
                     role="alert"
-                    className="text-xs font-medium text-m-redtext [overflow-wrap:anywhere]"
+                    className="text-xs font-medium [overflow-wrap:anywhere] text-m-redtext"
                 >
                     {error}
                 </p>

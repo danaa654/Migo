@@ -18,7 +18,11 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import NotificationBell from '@/components/biker-notifications';
 import type { Notifications } from '@/components/biker-notifications';
-import { PlanChip, SidebarPlan, useBikerSubscription } from '@/components/biker-plan';
+import {
+    PlanChip,
+    SidebarPlan,
+    useBikerSubscription,
+} from '@/components/biker-plan';
 import { BikerThemeStyles } from '@/components/biker-theme';
 import { ring } from '@/components/migo-bar';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -28,7 +32,13 @@ type Props = {
     account: { name: string; email: string };
     /** Unlocks the Ride requests / Service requests links (accredited riders only). */
     canBook?: boolean;
-    active?: 'dashboard' | 'dispatch' | 'requests' | 'complaints' | 'subscription' | 'profile';
+    active?:
+        | 'dashboard'
+        | 'dispatch'
+        | 'requests'
+        | 'complaints'
+        | 'subscription'
+        | 'profile';
     /** Notifications for the bell in the top bar. */
     notifications?: Notifications;
     /** Accreditation progress shown at the bottom of the sidebar. */
@@ -37,19 +47,61 @@ type Props = {
 };
 
 type NavItem = {
-    key: 'dashboard' | 'dispatch' | 'requests' | 'complaints' | 'subscription' | 'profile';
+    key:
+        | 'dashboard'
+        | 'dispatch'
+        | 'requests'
+        | 'complaints'
+        | 'subscription'
+        | 'profile';
     href: string;
     label: string;
     icon: LucideIcon;
     needsBooking: boolean;
 };
 const NAV: NavItem[] = [
-    { key: 'dashboard', href: '/biker/dashboard', label: 'Dashboard', icon: LayoutDashboard, needsBooking: false },
-    { key: 'dispatch', href: '/biker/dispatch', label: 'Ride requests', icon: Navigation, needsBooking: true },
-    { key: 'requests', href: '/biker/service-requests', label: 'Service requests', icon: ClipboardList, needsBooking: true },
-    { key: 'subscription', href: '/biker/subscription', label: 'Subscription', icon: CreditCard, needsBooking: true },
-    { key: 'complaints', href: '/biker/complaints', label: 'Support', icon: MessageSquareWarning, needsBooking: true },
-    { key: 'profile', href: '/biker/profile', label: 'Profile', icon: User, needsBooking: false },
+    {
+        key: 'dashboard',
+        href: '/biker/dashboard',
+        label: 'Dashboard',
+        icon: LayoutDashboard,
+        needsBooking: false,
+    },
+    {
+        key: 'dispatch',
+        href: '/biker/dispatch',
+        label: 'Ride requests',
+        icon: Navigation,
+        needsBooking: true,
+    },
+    {
+        key: 'requests',
+        href: '/biker/service-requests',
+        label: 'Service requests',
+        icon: ClipboardList,
+        needsBooking: true,
+    },
+    {
+        key: 'subscription',
+        href: '/biker/subscription',
+        label: 'Subscription',
+        icon: CreditCard,
+        needsBooking: true,
+    },
+    {
+        key: 'complaints',
+        href: '/biker/complaints',
+        label: 'Support',
+        icon: MessageSquareWarning,
+        needsBooking: true,
+    },
+    {
+        key: 'profile',
+        href: '/biker/profile',
+        label: 'Profile',
+        icon: User,
+        needsBooking: false,
+    },
 ];
 
 /** Header line under "MIGO": the service the rider drives for. Four wheels = MigoCars, two wheels = MigoMoto. */
@@ -75,14 +127,22 @@ export default function BikerShell({
 }: Props) {
     const sub = useBikerSubscription();
     // Photo the rider chose (else the registration selfie). Shared by HandleInertiaRequests as "bikerAvatar".
-    const shared = usePage().props as unknown as { bikerAvatar?: string | null; bikerVehicle?: string | null };
+    const shared = usePage().props as unknown as {
+        bikerAvatar?: string | null;
+        bikerVehicle?: string | null;
+    };
     const avatar = shared.bikerAvatar ?? null;
-    const vehicle = shared.bikerVehicle ? VEHICLE[shared.bikerVehicle] : undefined;
+    const vehicle = shared.bikerVehicle
+        ? VEHICLE[shared.bikerVehicle]
+        : undefined;
     const [avatarFailed, setAvatarFailed] = useState(false);
     const [collapsed, setCollapsed] = useState(false);
     const [drawer, setDrawer] = useState(false);
     const initial = account.name.trim().charAt(0).toUpperCase() || 'B';
-    const title = active === 'profile' ? 'My profile' : (NAV.find((n) => n.key === active)?.label ?? 'Dashboard');
+    const title =
+        active === 'profile'
+            ? 'My profile'
+            : (NAV.find((n) => n.key === active)?.label ?? 'Dashboard');
     const today = new Date().toLocaleDateString('en-PH', {
         weekday: 'long',
         year: 'numeric',
@@ -123,15 +183,31 @@ export default function BikerShell({
         <>
             <Head title="Biker Dashboard">
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
-                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-                <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+                <link
+                    rel="preconnect"
+                    href="https://fonts.gstatic.com"
+                    crossOrigin="anonymous"
+                />
+                <link
+                    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+                    rel="stylesheet"
+                />
             </Head>
             <BikerThemeStyles />
             <div
                 className="min-h-screen overflow-x-clip bg-[var(--b-page)] text-[var(--b-body)]"
-                style={{ fontFamily: 'Inter, Arial, ui-sans-serif, system-ui, sans-serif' }}
+                style={{
+                    fontFamily:
+                        'Inter, Arial, ui-sans-serif, system-ui, sans-serif',
+                }}
             >
-                {drawer && <div className="fixed inset-0 z-30 bg-m-solid/40 lg:hidden" onClick={() => setDrawer(false)} aria-hidden />}
+                {drawer && (
+                    <div
+                        className="fixed inset-0 z-30 bg-m-solid/40 lg:hidden"
+                        onClick={() => setDrawer(false)}
+                        aria-hidden
+                    />
+                )}
 
                 <aside
                     className={`fixed inset-y-0 left-0 z-40 flex w-56 flex-col overflow-hidden border-r border-[var(--b-line)] bg-[var(--b-card)] shadow-xl transition-transform lg:translate-x-0 lg:shadow-none ${
@@ -158,17 +234,27 @@ export default function BikerShell({
                     <div className="relative z-10">
                         <div
                             className={`flex items-center justify-between gap-2 rounded-br-[1.5rem] bg-linear-to-br from-[#1B5240] via-[#17483A] to-[#0F2F25] px-3 py-3 shadow-md ${
-                                collapsed ? 'lg:justify-center lg:rounded-br-2xl lg:px-2' : ''
+                                collapsed
+                                    ? 'lg:justify-center lg:rounded-br-2xl lg:px-2'
+                                    : ''
                             }`}
                         >
-                            <Link href="/" aria-label="Migo home" className={`flex min-w-0 items-center gap-3 rounded-lg ${ring}`}>
+                            <Link
+                                href="/"
+                                aria-label="Migo home"
+                                className={`flex min-w-0 items-center gap-3 rounded-lg ${ring}`}
+                            >
                                 <img
                                     src="/favi.png"
                                     alt=""
                                     className="size-10 shrink-0 rounded-lg bg-white object-contain p-0.5 shadow-sm ring-2 ring-white/30"
                                 />
-                                <span className={`min-w-0 leading-tight ${hideWhenCollapsed}`}>
-                                    <span className="block text-base font-extrabold tracking-wider text-white">MIGO</span>
+                                <span
+                                    className={`min-w-0 leading-tight ${hideWhenCollapsed}`}
+                                >
+                                    <span className="block text-base font-extrabold tracking-wider text-white">
+                                        MIGO
+                                    </span>
                                     {vehicle ? (
                                         <span className="block text-[8px] leading-snug font-medium tracking-wide text-white/80 uppercase">
                                             {vehicle}
@@ -193,7 +279,10 @@ export default function BikerShell({
                         </div>
                     </div>
 
-                    <nav aria-label="Biker menu" className="relative z-10 flex-1 space-y-0.5 overflow-y-auto px-2.5 pt-3 pb-2">
+                    <nav
+                        aria-label="Biker menu"
+                        className="relative z-10 flex-1 space-y-0.5 overflow-y-auto px-2.5 pt-3 pb-2"
+                    >
                         {NAV.map((n) => {
                             const Icon = n.icon;
                             const locked = n.needsBooking && !canBook;
@@ -205,12 +294,24 @@ export default function BikerShell({
                                         aria-disabled="true"
                                         title="Unlocks after your accreditation is complete"
                                         className={`flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-semibold text-[var(--b-faint)] ${
-                                            collapsed ? 'lg:justify-center lg:px-0' : ''
+                                            collapsed
+                                                ? 'lg:justify-center lg:px-0'
+                                                : ''
                                         }`}
                                     >
-                                        <Icon className="size-4 shrink-0" aria-hidden />
-                                        <span className={`flex-1 ${hideWhenCollapsed}`}>{n.label}</span>
-                                        <Lock className={`size-3 ${hideWhenCollapsed}`} aria-hidden />
+                                        <Icon
+                                            className="size-4 shrink-0"
+                                            aria-hidden
+                                        />
+                                        <span
+                                            className={`flex-1 ${hideWhenCollapsed}`}
+                                        >
+                                            {n.label}
+                                        </span>
+                                        <Lock
+                                            className={`size-3 ${hideWhenCollapsed}`}
+                                            aria-hidden
+                                        />
                                     </span>
                                 );
                             }
@@ -227,37 +328,76 @@ export default function BikerShell({
                                             : 'text-[var(--b-ink)] hover:bg-[var(--b-mint)]/60'
                                     } ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
                                 >
-                                    {isActive && <span className="absolute inset-y-2 -left-2.5 w-1 rounded-r-full bg-[var(--b-forest)]" aria-hidden />}
-                                    <Icon className="size-4 shrink-0" aria-hidden />
-                                    <span className={hideWhenCollapsed}>{n.label}</span>
+                                    {isActive && (
+                                        <span
+                                            className="absolute inset-y-2 -left-2.5 w-1 rounded-r-full bg-[var(--b-forest)]"
+                                            aria-hidden
+                                        />
+                                    )}
+                                    <Icon
+                                        className="size-4 shrink-0"
+                                        aria-hidden
+                                    />
+                                    <span className={hideWhenCollapsed}>
+                                        {n.label}
+                                    </span>
                                 </Link>
                             );
                         })}
                     </nav>
 
                     <div className="relative z-10 space-y-2.5 p-3 dark:bg-gradient-to-t dark:from-[#08100D]/70 dark:to-transparent">
-                        {canBook && <SidebarPlan sub={sub} collapsed={collapsed} />}
+                        {canBook && (
+                            <SidebarPlan sub={sub} collapsed={collapsed} />
+                        )}
 
                         {progress && (
                             <div
                                 className={`rounded-xl bg-gradient-to-br from-m-forest to-m-green p-3 text-white shadow-sm ${
-                                    collapsed ? 'lg:flex lg:justify-center lg:px-0' : ''
+                                    collapsed
+                                        ? 'lg:flex lg:justify-center lg:px-0'
+                                        : ''
                                 }`}
-                                title={canBook ? 'Accredited rider' : `Accreditation ${progress.cleared}/${progress.total} cleared`}
+                                title={
+                                    canBook
+                                        ? 'Accredited rider'
+                                        : `Accreditation ${progress.cleared}/${progress.total} cleared`
+                                }
                             >
                                 {canBook ? (
                                     <p className="flex items-center gap-2 text-[13px] font-semibold">
-                                        <Trophy className="size-4 shrink-0" aria-hidden />
-                                        <span className={hideWhenCollapsed}>Accredited rider</span>
+                                        <Trophy
+                                            className="size-4 shrink-0"
+                                            aria-hidden
+                                        />
+                                        <span className={hideWhenCollapsed}>
+                                            Accredited rider
+                                        </span>
                                     </p>
                                 ) : (
                                     <>
-                                        <p className={`text-[11px] font-medium text-white/80 ${hideWhenCollapsed}`}>Accreditation</p>
-                                        <p className="text-base font-bold">
-                                            {progress.cleared}/{progress.total} <span className={`text-xs font-medium text-white/80 ${hideWhenCollapsed}`}>cleared</span>
+                                        <p
+                                            className={`text-[11px] font-medium text-white/80 ${hideWhenCollapsed}`}
+                                        >
+                                            Accreditation
                                         </p>
-                                        <div className={`mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/25 ${hideWhenCollapsed}`}>
-                                            <div className="h-full rounded-full bg-[#fff]" style={{ width: `${(progress.cleared / progress.total) * 100}%` }} />
+                                        <p className="text-base font-bold">
+                                            {progress.cleared}/{progress.total}{' '}
+                                            <span
+                                                className={`text-xs font-medium text-white/80 ${hideWhenCollapsed}`}
+                                            >
+                                                cleared
+                                            </span>
+                                        </p>
+                                        <div
+                                            className={`mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/25 ${hideWhenCollapsed}`}
+                                        >
+                                            <div
+                                                className="h-full rounded-full bg-[#fff]"
+                                                style={{
+                                                    width: `${(progress.cleared / progress.total) * 100}%`,
+                                                }}
+                                            />
                                         </div>
                                     </>
                                 )}
@@ -267,10 +407,14 @@ export default function BikerShell({
                         <Link
                             href="/biker/profile"
                             onClick={() => setDrawer(false)}
-                            aria-current={active === 'profile' ? 'page' : undefined}
+                            aria-current={
+                                active === 'profile' ? 'page' : undefined
+                            }
                             title={`My profile: ${account.name} (${account.email})`}
                             className={`flex items-center gap-3 rounded-lg p-1 transition-colors hover:bg-[var(--b-mint)]/60 ${ring} ${
-                                active === 'profile' ? 'bg-[var(--b-mint)]/90' : ''
+                                active === 'profile'
+                                    ? 'bg-[var(--b-mint)]/90'
+                                    : ''
                             } ${collapsed ? 'lg:justify-center' : ''}`}
                         >
                             {avatar && !avatarFailed ? (
@@ -281,15 +425,26 @@ export default function BikerShell({
                                     className="size-9 shrink-0 rounded-full object-cover ring-1 ring-[var(--b-line)]"
                                 />
                             ) : (
-                                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-m-solid text-xs font-semibold text-white" aria-hidden>
+                                <span
+                                    className="flex size-9 shrink-0 items-center justify-center rounded-full bg-m-solid text-xs font-semibold text-white"
+                                    aria-hidden
+                                >
                                     {initial}
                                 </span>
                             )}
-                            <span className={`min-w-0 leading-tight ${hideWhenCollapsed}`}>
-                                <span className="block truncate text-[13px] font-bold text-[var(--b-ink)]" title={account.name}>
+                            <span
+                                className={`min-w-0 leading-tight ${hideWhenCollapsed}`}
+                            >
+                                <span
+                                    className="block truncate text-[13px] font-bold text-[var(--b-ink)]"
+                                    title={account.name}
+                                >
                                     {account.name}
                                 </span>
-                                <span className="block truncate text-[11px] text-[var(--b-muted)]" title={account.email}>
+                                <span
+                                    className="block truncate text-[11px] text-[var(--b-muted)]"
+                                    title={account.email}
+                                >
                                     {account.email}
                                 </span>
                             </span>
@@ -307,17 +462,22 @@ export default function BikerShell({
                 </aside>
 
                 {/* Plain background: soft transparent circles */}
-                <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden dark:opacity-60">
+                <div
+                    aria-hidden
+                    className="pointer-events-none fixed inset-0 z-0 overflow-hidden dark:opacity-60"
+                >
                     <span className="absolute top-[8%] left-[28%] size-72 rounded-full bg-m-forest/[0.07]" />
                     <span className="absolute top-[-4rem] right-[8%] size-96 rounded-full bg-[#F28C28]/[0.06]" />
                     <span className="absolute top-[42%] right-[-5rem] size-80 rounded-full bg-m-forest/[0.06]" />
                     <span className="absolute top-[58%] left-[22%] size-56 rounded-full bg-[#F28C28]/[0.05]" />
                     <span className="absolute bottom-[-6rem] left-[40%] size-96 rounded-full bg-m-forest/[0.07]" />
-                    <span className="absolute bottom-[12%] right-[22%] size-40 rounded-full bg-m-forest/[0.05]" />
+                    <span className="absolute right-[22%] bottom-[12%] size-40 rounded-full bg-m-forest/[0.05]" />
                     <span className="absolute top-[24%] left-[58%] size-24 rounded-full bg-[#F28C28]/[0.05]" />
                 </div>
 
-                <div className={`min-w-0 transition-[padding] ${collapsed ? 'lg:pl-16' : 'lg:pl-56'}`}>
+                <div
+                    className={`min-w-0 transition-[padding] ${collapsed ? 'lg:pl-16' : 'lg:pl-56'}`}
+                >
                     <header className="sticky top-0 z-20 border-b border-[var(--b-line)] bg-[var(--b-card)]/95 backdrop-blur">
                         <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6">
                             <div className="flex min-w-0 items-center gap-3">
@@ -330,25 +490,40 @@ export default function BikerShell({
                                 >
                                     <Menu className="size-5" />
                                 </button>
-                                <h1 className="truncate text-base font-bold text-[var(--b-ink)]">{title}</h1>
+                                <h1 className="truncate text-base font-bold text-[var(--b-ink)]">
+                                    {title}
+                                </h1>
                             </div>
                             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
                                 {canBook && <PlanChip sub={sub} />}
                                 <WeatherChip theme="b" />
-                                <span aria-hidden className="hidden h-6 w-px bg-[var(--b-line)] md:block" />
+                                <span
+                                    aria-hidden
+                                    className="hidden h-6 w-px bg-[var(--b-line)] md:block"
+                                />
                                 <span className="hidden items-center gap-2 text-xs font-medium text-[var(--b-body)] md:flex">
-                                    <CalendarDays className="size-4 text-[var(--b-accent)]" aria-hidden />
+                                    <CalendarDays
+                                        className="size-4 text-[var(--b-accent)]"
+                                        aria-hidden
+                                    />
                                     {today}
                                 </span>
-                                <span aria-hidden className="hidden h-6 w-px bg-[var(--b-line)] md:block" />
+                                <span
+                                    aria-hidden
+                                    className="hidden h-6 w-px bg-[var(--b-line)] md:block"
+                                />
                                 <ThemeToggle className="size-8!" />
-                                <NotificationBell notifications={notifications} />
+                                <NotificationBell
+                                    notifications={notifications}
+                                />
                             </div>
                         </div>
                     </header>
 
                     <main className="relative z-10 min-w-0 p-3 pb-20 sm:p-5 sm:pb-24">
-                        <div className="mx-auto w-full max-w-[1400px]">{children}</div>
+                        <div className="mx-auto w-full max-w-[1400px]">
+                            {children}
+                        </div>
                     </main>
                 </div>
             </div>

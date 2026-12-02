@@ -29,7 +29,9 @@ const pill =
     'inline-block whitespace-nowrap rounded px-2 py-0.5 text-xs font-medium capitalize';
 
 export const PassengerStatusBadge = ({ status }: { status: string }) => (
-    <span className={`${pill} ${statusTone[status] ?? 'bg-m-page text-m-muted'}`}>
+    <span
+        className={`${pill} ${statusTone[status] ?? 'bg-m-page text-m-muted'}`}
+    >
         {status}
     </span>
 );
@@ -161,7 +163,9 @@ export function PassengerActionDialog({
                 onStart: () => setBusy(true),
                 onSuccess: () => onClose(),
                 onError: (e) =>
-                    setError(e.reason ?? 'Something went wrong. Please try again.'),
+                    setError(
+                        e.reason ?? 'Something went wrong. Please try again.',
+                    ),
                 onFinish: () => setBusy(false),
             },
         );
@@ -211,7 +215,10 @@ export function PassengerActionDialog({
                             </div>
                         )}
                         {error && (
-                            <p role="alert" className="text-xs font-medium text-m-redtext">
+                            <p
+                                role="alert"
+                                className="text-xs font-medium text-m-redtext"
+                            >
                                 {error}
                             </p>
                         )}
@@ -230,7 +237,12 @@ export function PassengerActionDialog({
                                 disabled={busy}
                                 className={`inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium disabled:opacity-60 ${def.button}`}
                             >
-                                {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
+                                {busy && (
+                                    <Loader2
+                                        className="size-4 animate-spin"
+                                        aria-hidden
+                                    />
+                                )}
                                 {busy ? 'Saving…' : def.confirm}
                             </button>
                         </DialogFooter>

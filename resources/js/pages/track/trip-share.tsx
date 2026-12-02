@@ -288,7 +288,10 @@ function ActiveTrip({ a }: { a: Active }) {
                     className="mt-1 flex items-center gap-2 text-sm font-medium text-m-greentext"
                     aria-live="polite"
                 >
-                    <span className="relative flex size-2.5 shrink-0" aria-hidden>
+                    <span
+                        className="relative flex size-2.5 shrink-0"
+                        aria-hidden
+                    >
                         <span className="absolute inline-flex size-full animate-ping rounded-full bg-m-green opacity-60" />
                         <span className="relative inline-flex size-2.5 rounded-full bg-m-green" />
                     </span>
@@ -308,7 +311,9 @@ function ActiveTrip({ a }: { a: Active }) {
                     <div className="rounded-lg border border-m-line bg-m-card/95 px-3 py-2 shadow-md backdrop-blur">
                         <dt className="flex items-center gap-1 text-[11px] font-medium text-m-muted">
                             <Clock className="size-3" aria-hidden />
-                            {inProgress ? 'Dating sa destination' : 'Dating ng rider'}
+                            {inProgress
+                                ? 'Dating sa destination'
+                                : 'Dating ng rider'}
                         </dt>
                         <dd className="text-lg leading-tight font-bold text-m-ink">
                             {a.eta_minutes != null
@@ -319,7 +324,9 @@ function ActiveTrip({ a }: { a: Active }) {
                     <div className="rounded-lg border border-m-line bg-m-card/95 px-3 py-2 shadow-md backdrop-blur">
                         <dt className="flex items-center gap-1 text-[11px] font-medium text-m-muted">
                             <Navigation className="size-3" aria-hidden />
-                            {inProgress ? 'Layo sa destination' : 'Layo ng rider'}
+                            {inProgress
+                                ? 'Layo sa destination'
+                                : 'Layo ng rider'}
                         </dt>
                         <dd className="text-lg leading-tight font-bold text-m-ink">
                             {a.distance_to_target_m != null
@@ -414,9 +421,9 @@ function ActiveTrip({ a }: { a: Active }) {
                 </section>
 
                 <p className="px-1 text-center text-[11px] leading-relaxed text-m-muted">
-                    Huling update {clock(a.updated_at)} · awtomatikong nag-a-update.
-                    Titigil ang link kapag natapos ang byahe o itinigil ng
-                    nagbahagi.
+                    Huling update {clock(a.updated_at)} · awtomatikong
+                    nag-a-update. Titigil ang link kapag natapos ang byahe o
+                    itinigil ng nagbahagi.
                 </p>
             </aside>
         </div>

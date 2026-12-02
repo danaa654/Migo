@@ -129,7 +129,9 @@ function SummaryChip({
             aria-pressed={active}
             className={`flex w-full cursor-pointer items-center gap-3 rounded-xl border bg-m-card px-4 py-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none ${ring} ${active ? 'border-m-accent ring-2 ring-m-accent/25' : 'border-m-line'}`}
         >
-            <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${tone}`}>
+            <span
+                className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${tone}`}
+            >
                 <Icon className="size-5" aria-hidden />
             </span>
             <span className="text-sm font-semibold text-m-ink">{label}</span>
@@ -140,11 +142,25 @@ function SummaryChip({
     );
 }
 
-export default function ComplaintIndex({ stats, complaints, categories, filters }: Props) {
+export default function ComplaintIndex({
+    stats,
+    complaints,
+    categories,
+    filters,
+}: Props) {
     const [search, setSearch] = useState(filters.search);
-    const [dialog, setDialog] = useState<{ complaint: ComplaintRef; action: ComplaintAction } | null>(null);
+    const [dialog, setDialog] = useState<{
+        complaint: ComplaintRef;
+        action: ComplaintAction;
+    } | null>(null);
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const hasFilter = !!(filters.search || filters.status || filters.type || filters.kind || filters.category);
+    const hasFilter = !!(
+        filters.search ||
+        filters.status ||
+        filters.type ||
+        filters.kind ||
+        filters.category
+    );
 
     /** Filters, sort and page all live in the URL, so refresh and back/forward keep working. */
     const visit = (next: Partial<Filters> & { page?: number }) => {
@@ -179,13 +195,22 @@ export default function ComplaintIndex({ stats, complaints, categories, filters 
 
     const clear = () => {
         setSearch('');
-        visit({ search: '', status: null, type: null, kind: null, category: null });
+        visit({
+            search: '',
+            status: null,
+            type: null,
+            kind: null,
+            category: null,
+        });
     };
-    const toggleStatus = (s: string) => visit({ status: filters.status === s ? null : s });
+    const toggleStatus = (s: string) =>
+        visit({ status: filters.status === s ? null : s });
 
     const pages = (() => {
         const { current_page: c, last_page: l } = complaints;
-        const set = new Set([1, l, c - 1, c, c + 1].filter((p) => p >= 1 && p <= l));
+        const set = new Set(
+            [1, l, c - 1, c, c + 1].filter((p) => p >= 1 && p <= l),
+        );
         return [...set].sort((a, b) => a - b);
     })();
 
@@ -218,10 +243,18 @@ export default function ComplaintIndex({ stats, complaints, categories, filters 
                         const Icon = actionDefs[a].icon;
                         return (
                             <div key={a}>
-                                {a === 'reject' && i > 0 && <DropdownMenuSeparator />}
+                                {a === 'reject' && i > 0 && (
+                                    <DropdownMenuSeparator />
+                                )}
                                 <DropdownMenuItem
                                     onSelect={() =>
-                                        setDialog({ complaint: { id: r.id, status: r.status }, action: a })
+                                        setDialog({
+                                            complaint: {
+                                                id: r.id,
+                                                status: r.status,
+                                            },
+                                            action: a,
+                                        })
                                     }
                                     className={`cursor-pointer gap-2 ${a === 'reject' ? 'text-m-red focus:text-m-red' : ''}`}
                                 >
@@ -239,21 +272,35 @@ export default function ComplaintIndex({ stats, complaints, categories, filters 
     return (
         <AdminLayout title="Support Center">
             <div className="mb-5">
-                <h2 className="text-xl font-extrabold tracking-tight text-m-ink">Support Center</h2>
+                <h2 className="text-xl font-extrabold tracking-tight text-m-ink">
+                    Support Center
+                </h2>
                 <p className="mt-1 max-w-2xl text-sm text-m-muted">
-                    Every report in one inbox: complaints, support requests and incident reports. Each has a type, a status and a staff member who handles it. Incident (safety) reports are listed first.
+                    Every report in one inbox: complaints, support requests and
+                    incident reports. Each has a type, a status and a staff
+                    member who handles it. Incident (safety) reports are listed
+                    first.
                 </p>
             </div>
 
             {stats.open_incidents > 0 && (
-                <div role="status" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-m-red/30 bg-m-red/5 px-4 py-3 text-sm text-m-redtext">
+                <div
+                    role="status"
+                    className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-m-red/30 bg-m-red/5 px-4 py-3 text-sm text-m-redtext"
+                >
                     <ShieldAlert className="size-5 shrink-0" aria-hidden />
                     <p className="font-medium">
-                        {stats.open_incidents} open incident {stats.open_incidents === 1 ? 'report needs' : 'reports need'} attention (safety).
+                        {stats.open_incidents} open incident{' '}
+                        {stats.open_incidents === 1
+                            ? 'report needs'
+                            : 'reports need'}{' '}
+                        attention (safety).
                     </p>
                     <button
                         type="button"
-                        onClick={() => visit({ kind: 'incident', status: null })}
+                        onClick={() =>
+                            visit({ kind: 'incident', status: null })
+                        }
                         className={`ml-auto rounded-md border border-m-red/40 px-3 py-1 text-xs font-medium hover:bg-m-red/10 ${ring}`}
                     >
                         Show them
@@ -262,17 +309,55 @@ export default function ComplaintIndex({ stats, complaints, categories, filters 
             )}
 
             <section className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-                <SummaryChip icon={MessageSquareWarning} label="Total" value={stats.total} tone="bg-m-mint text-m-accent" active={!filters.status} onClick={() => visit({ status: null })} />
-                <SummaryChip icon={Clock} label="Pending" value={stats.pending} tone="bg-[#F59E0B]/10 text-[#F59E0B]" active={filters.status === 'pending'} onClick={() => toggleStatus('pending')} />
-                <SummaryChip icon={SearchCheck} label="Investigating" value={stats.under_investigation} tone="bg-[#7C3AED]/10 text-m-purple" active={filters.status === 'under_investigation'} onClick={() => toggleStatus('under_investigation')} />
-                <SummaryChip icon={CircleCheck} label="Resolved" value={stats.resolved} tone="bg-m-green/10 text-m-green" active={filters.status === 'resolved'} onClick={() => toggleStatus('resolved')} />
-                <SummaryChip icon={XCircle} label="Rejected" value={stats.rejected} tone="bg-m-red/10 text-m-red" active={filters.status === 'rejected'} onClick={() => toggleStatus('rejected')} />
+                <SummaryChip
+                    icon={MessageSquareWarning}
+                    label="Total"
+                    value={stats.total}
+                    tone="bg-m-mint text-m-accent"
+                    active={!filters.status}
+                    onClick={() => visit({ status: null })}
+                />
+                <SummaryChip
+                    icon={Clock}
+                    label="Pending"
+                    value={stats.pending}
+                    tone="bg-[#F59E0B]/10 text-[#F59E0B]"
+                    active={filters.status === 'pending'}
+                    onClick={() => toggleStatus('pending')}
+                />
+                <SummaryChip
+                    icon={SearchCheck}
+                    label="Investigating"
+                    value={stats.under_investigation}
+                    tone="bg-[#7C3AED]/10 text-m-purple"
+                    active={filters.status === 'under_investigation'}
+                    onClick={() => toggleStatus('under_investigation')}
+                />
+                <SummaryChip
+                    icon={CircleCheck}
+                    label="Resolved"
+                    value={stats.resolved}
+                    tone="bg-m-green/10 text-m-green"
+                    active={filters.status === 'resolved'}
+                    onClick={() => toggleStatus('resolved')}
+                />
+                <SummaryChip
+                    icon={XCircle}
+                    label="Rejected"
+                    value={stats.rejected}
+                    tone="bg-m-red/10 text-m-red"
+                    active={filters.status === 'rejected'}
+                    onClick={() => toggleStatus('rejected')}
+                />
             </section>
 
             <section className="rounded-2xl border border-m-line bg-m-card shadow-sm">
                 <div className="grid grid-cols-1 gap-3 border-b border-m-line p-4 md:grid-cols-4 xl:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]">
                     <div className="relative md:col-span-4 xl:col-span-1">
-                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-m-muted" aria-hidden />
+                        <Search
+                            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-m-muted"
+                            aria-hidden
+                        />
                         <input
                             type="search"
                             value={search}
@@ -282,21 +367,50 @@ export default function ComplaintIndex({ stats, complaints, categories, filters 
                             className={`${control} w-full pl-9`}
                         />
                     </div>
-                    <select aria-label="Filter by type" value={filters.kind ?? ''} onChange={(e) => visit({ kind: e.target.value || null })} className={control}>
+                    <select
+                        aria-label="Filter by type"
+                        value={filters.kind ?? ''}
+                        onChange={(e) =>
+                            visit({ kind: e.target.value || null })
+                        }
+                        className={control}
+                    >
                         <option value="">All types</option>
-                        <option value="complaint">Complaints ({stats.complaints})</option>
-                        <option value="support">Support requests ({stats.support})</option>
-                        <option value="incident">Incident reports ({stats.incidents})</option>
+                        <option value="complaint">
+                            Complaints ({stats.complaints})
+                        </option>
+                        <option value="support">
+                            Support requests ({stats.support})
+                        </option>
+                        <option value="incident">
+                            Incident reports ({stats.incidents})
+                        </option>
                     </select>
-                    <select aria-label="Filter by reporter" value={filters.type ?? ''} onChange={(e) => visit({ type: e.target.value || null })} className={control}>
+                    <select
+                        aria-label="Filter by reporter"
+                        value={filters.type ?? ''}
+                        onChange={(e) =>
+                            visit({ type: e.target.value || null })
+                        }
+                        className={control}
+                    >
                         <option value="">Passengers and riders</option>
                         <option value="passenger">Passengers</option>
                         <option value="rider">Riders</option>
                     </select>
-                    <select aria-label="Filter by category" value={filters.category ?? ''} onChange={(e) => visit({ category: e.target.value || null })} className={control}>
+                    <select
+                        aria-label="Filter by category"
+                        value={filters.category ?? ''}
+                        onChange={(e) =>
+                            visit({ category: e.target.value || null })
+                        }
+                        className={control}
+                    >
                         <option value="">All categories</option>
                         {categories.map((c) => (
-                            <option key={c.key} value={c.key}>{c.label}</option>
+                            <option key={c.key} value={c.key}>
+                                {c.label}
+                            </option>
                         ))}
                     </select>
                     <select
@@ -304,12 +418,17 @@ export default function ComplaintIndex({ stats, complaints, categories, filters 
                         value={`${filters.sort}:${filters.direction}`}
                         onChange={(e) => {
                             const [sort, direction] = e.target.value.split(':');
-                            visit({ sort, direction: direction as 'asc' | 'desc' });
+                            visit({
+                                sort,
+                                direction: direction as 'asc' | 'desc',
+                            });
                         }}
                         className={control}
                     >
                         {sortOptions.map(([s, d, l]) => (
-                            <option key={l} value={`${s}:${d}`}>{l}</option>
+                            <option key={l} value={`${s}:${d}`}>
+                                {l}
+                            </option>
                         ))}
                     </select>
                 </div>
@@ -317,10 +436,19 @@ export default function ComplaintIndex({ stats, complaints, categories, filters 
                 {complaints.data.length === 0 ? (
                     <div className="px-4 py-14 text-center">
                         <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-m-mint text-m-accent">
-                            {hasFilter ? <SearchX className="size-7" aria-hidden /> : <MessageSquareWarning className="size-7" aria-hidden />}
+                            {hasFilter ? (
+                                <SearchX className="size-7" aria-hidden />
+                            ) : (
+                                <MessageSquareWarning
+                                    className="size-7"
+                                    aria-hidden
+                                />
+                            )}
                         </span>
                         <h3 className="mt-3 text-base font-semibold">
-                            {hasFilter ? 'No reports match your search' : 'No reports yet'}
+                            {hasFilter
+                                ? 'No reports match your search'
+                                : 'No reports yet'}
                         </h3>
                         <p className="mx-auto mt-1 max-w-sm text-sm text-m-muted">
                             {hasFilter
@@ -328,7 +456,11 @@ export default function ComplaintIndex({ stats, complaints, categories, filters 
                                 : 'Reports appear here once passengers or riders send them.'}
                         </p>
                         {hasFilter && (
-                            <button type="button" onClick={clear} className={`mt-4 rounded-md border border-m-accent px-4 py-2 text-sm font-medium text-m-accent hover:bg-m-mint ${ring}`}>
+                            <button
+                                type="button"
+                                onClick={clear}
+                                className={`mt-4 rounded-md border border-m-accent px-4 py-2 text-sm font-medium text-m-accent hover:bg-m-mint ${ring}`}
+                            >
                                 Clear search and filters
                             </button>
                         )}
@@ -339,18 +471,38 @@ export default function ComplaintIndex({ stats, complaints, categories, filters 
                             <table className="w-full min-w-[980px] text-left text-sm">
                                 <thead className="bg-m-page text-xs text-m-muted">
                                     <tr>
-                                        <th scope="col" className={th}>ID</th>
-                                        <th scope="col" className={th}>Report</th>
-                                        <th scope="col" className={th}>Details</th>
-                                        <th scope="col" className={th}>Filed by</th>
-                                        <th scope="col" className={th}>Filed</th>
-                                        <th scope="col" className={th}>Status</th>
-                                        <th scope="col" className={`${th} text-right`}>Actions</th>
+                                        <th scope="col" className={th}>
+                                            ID
+                                        </th>
+                                        <th scope="col" className={th}>
+                                            Report
+                                        </th>
+                                        <th scope="col" className={th}>
+                                            Details
+                                        </th>
+                                        <th scope="col" className={th}>
+                                            Filed by
+                                        </th>
+                                        <th scope="col" className={th}>
+                                            Filed
+                                        </th>
+                                        <th scope="col" className={th}>
+                                            Status
+                                        </th>
+                                        <th
+                                            scope="col"
+                                            className={`${th} text-right`}
+                                        >
+                                            Actions
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-m-line">
                                     {complaints.data.map((r) => (
-                                        <tr key={r.id} className="transition-colors hover:bg-m-page/60">
+                                        <tr
+                                            key={r.id}
+                                            className="transition-colors hover:bg-m-page/60"
+                                        >
                                             <td
                                                 className={`${td} border-l-[3px] font-mono text-xs text-m-muted ${r.is_safety ? 'border-l-m-red' : 'border-l-transparent'}`}
                                                 title={r.id}
@@ -365,23 +517,56 @@ export default function ComplaintIndex({ stats, complaints, categories, filters 
                                                     {r.category_label}
                                                 </Link>
                                                 <div className="mt-1 flex flex-wrap items-center gap-1">
-                                                    <TypeBadge type={r.report_type} />
-                                                    {r.is_safety && <SafetyBadge />}
+                                                    <TypeBadge
+                                                        type={r.report_type}
+                                                    />
+                                                    {r.is_safety && (
+                                                        <SafetyBadge />
+                                                    )}
                                                 </div>
                                             </td>
                                             <td className={`${td} max-w-sm`}>
-                                                <p className="line-clamp-2">{r.excerpt}</p>
-                                                {r.has_booking && <p className="mt-0.5 text-xs text-m-muted">Linked to a booking</p>}
+                                                <p className="line-clamp-2">
+                                                    {r.excerpt}
+                                                </p>
+                                                {r.has_booking && (
+                                                    <p className="mt-0.5 text-xs text-m-muted">
+                                                        Linked to a booking
+                                                    </p>
+                                                )}
                                             </td>
                                             <td className={td}>
-                                                <p className={`font-medium whitespace-nowrap ${r.reporter_name ? '' : 'text-m-muted italic'}`}>{r.reporter_name ?? 'Unknown'}</p>
-                                                <div className="mt-1"><ReporterBadge type={r.reporter_type} /></div>
+                                                <p
+                                                    className={`font-medium whitespace-nowrap ${r.reporter_name ? '' : 'text-m-muted italic'}`}
+                                                >
+                                                    {r.reporter_name ??
+                                                        'Unknown'}
+                                                </p>
+                                                <div className="mt-1">
+                                                    <ReporterBadge
+                                                        type={r.reporter_type}
+                                                    />
+                                                </div>
                                             </td>
-                                            <td className={`${td} whitespace-nowrap`} title={formatDate(r.created_at, true)}>
-                                                <p>{formatDate(r.created_at)}</p>
-                                                <p className="text-xs text-m-muted">{timeOf(r.created_at)}</p>
+                                            <td
+                                                className={`${td} whitespace-nowrap`}
+                                                title={formatDate(
+                                                    r.created_at,
+                                                    true,
+                                                )}
+                                            >
+                                                <p>
+                                                    {formatDate(r.created_at)}
+                                                </p>
+                                                <p className="text-xs text-m-muted">
+                                                    {timeOf(r.created_at)}
+                                                </p>
                                             </td>
-                                            <td className={td}><ComplaintStatusBadge status={r.status} /></td>
+                                            <td className={td}>
+                                                <ComplaintStatusBadge
+                                                    status={r.status}
+                                                />
+                                            </td>
                                             <td className={td}>
                                                 <div className="flex items-center justify-end gap-1.5">
                                                     {viewBtn(r)}
@@ -396,49 +581,108 @@ export default function ComplaintIndex({ stats, complaints, categories, filters 
 
                         <ul className="divide-y divide-m-line md:hidden">
                             {complaints.data.map((r) => (
-                                <li key={r.id} className={`space-y-2 border-l-[3px] p-4 ${r.is_safety ? 'border-l-m-red' : 'border-l-transparent'}`}>
+                                <li
+                                    key={r.id}
+                                    className={`space-y-2 border-l-[3px] p-4 ${r.is_safety ? 'border-l-m-red' : 'border-l-transparent'}`}
+                                >
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0">
                                             <p className="flex flex-wrap items-center gap-1.5 font-semibold">
-                                                <TypeBadge type={r.report_type} />
+                                                <TypeBadge
+                                                    type={r.report_type}
+                                                />
                                                 {r.is_safety && <SafetyBadge />}
                                                 <span>{r.category_label}</span>
                                             </p>
                                             <p className="text-xs text-m-muted">
-                                                {r.reporter_name ?? 'Unknown'} · <span className="capitalize">{r.reporter_type}</span> · {formatDate(r.created_at)}
+                                                {r.reporter_name ?? 'Unknown'} ·{' '}
+                                                <span className="capitalize">
+                                                    {r.reporter_type}
+                                                </span>{' '}
+                                                · {formatDate(r.created_at)}
                                             </p>
                                         </div>
-                                        <ComplaintStatusBadge status={r.status} />
+                                        <ComplaintStatusBadge
+                                            status={r.status}
+                                        />
                                     </div>
-                                    <p className="line-clamp-3 text-sm">{r.excerpt}</p>
-                                    <div className="flex items-center gap-1.5">{viewBtn(r, true)}{moreMenu(r)}</div>
+                                    <p className="line-clamp-3 text-sm">
+                                        {r.excerpt}
+                                    </p>
+                                    <div className="flex items-center gap-1.5">
+                                        {viewBtn(r, true)}
+                                        {moreMenu(r)}
+                                    </div>
                                 </li>
                             ))}
                         </ul>
 
                         <div className="flex flex-col items-center justify-between gap-3 border-t border-m-line px-4 py-3 text-sm sm:flex-row">
                             <p className="text-m-muted">
-                                Showing {complaints.from}–{complaints.to} of {complaints.total.toLocaleString()} reports
+                                Showing {complaints.from}–{complaints.to} of{' '}
+                                {complaints.total.toLocaleString()} reports
                             </p>
                             {complaints.last_page > 1 && (
-                                <nav aria-label="Pagination" className="flex items-center gap-1">
-                                    <button type="button" disabled={complaints.current_page <= 1} onClick={() => visit({ page: complaints.current_page - 1 })} aria-label="Previous page" className={`rounded-md border border-m-line p-1.5 hover:bg-m-page disabled:opacity-40 ${ring}`}>
+                                <nav
+                                    aria-label="Pagination"
+                                    className="flex items-center gap-1"
+                                >
+                                    <button
+                                        type="button"
+                                        disabled={complaints.current_page <= 1}
+                                        onClick={() =>
+                                            visit({
+                                                page:
+                                                    complaints.current_page - 1,
+                                            })
+                                        }
+                                        aria-label="Previous page"
+                                        className={`rounded-md border border-m-line p-1.5 hover:bg-m-page disabled:opacity-40 ${ring}`}
+                                    >
                                         <ChevronLeft className="size-4" />
                                     </button>
                                     {pages.map((p, i) => (
-                                        <span key={p} className="flex items-center gap-1">
-                                            {i > 0 && p - pages[i - 1] > 1 && <span className="px-1 text-m-muted">…</span>}
+                                        <span
+                                            key={p}
+                                            className="flex items-center gap-1"
+                                        >
+                                            {i > 0 && p - pages[i - 1] > 1 && (
+                                                <span className="px-1 text-m-muted">
+                                                    …
+                                                </span>
+                                            )}
                                             <button
                                                 type="button"
-                                                onClick={() => visit({ page: p })}
-                                                aria-current={p === complaints.current_page ? 'page' : undefined}
+                                                onClick={() =>
+                                                    visit({ page: p })
+                                                }
+                                                aria-current={
+                                                    p ===
+                                                    complaints.current_page
+                                                        ? 'page'
+                                                        : undefined
+                                                }
                                                 className={`min-w-8 rounded-md border px-2 py-1 ${ring} ${p === complaints.current_page ? 'border-m-accent bg-m-forest text-white' : 'border-m-line hover:bg-m-page'}`}
                                             >
                                                 {p}
                                             </button>
                                         </span>
                                     ))}
-                                    <button type="button" disabled={complaints.current_page >= complaints.last_page} onClick={() => visit({ page: complaints.current_page + 1 })} aria-label="Next page" className={`rounded-md border border-m-line p-1.5 hover:bg-m-page disabled:opacity-40 ${ring}`}>
+                                    <button
+                                        type="button"
+                                        disabled={
+                                            complaints.current_page >=
+                                            complaints.last_page
+                                        }
+                                        onClick={() =>
+                                            visit({
+                                                page:
+                                                    complaints.current_page + 1,
+                                            })
+                                        }
+                                        aria-label="Next page"
+                                        className={`rounded-md border border-m-line p-1.5 hover:bg-m-page disabled:opacity-40 ${ring}`}
+                                    >
                                         <ChevronRight className="size-4" />
                                     </button>
                                 </nav>

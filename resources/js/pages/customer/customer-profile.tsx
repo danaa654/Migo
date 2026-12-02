@@ -251,7 +251,8 @@ export default function CustomerProfile({ status, profile }: Props) {
                                 onSuccess: () => {
                                     photo.reset();
                                     pickPhoto(null);
-                                    if (fileInput.current) fileInput.current.value = '';
+                                    if (fileInput.current)
+                                        fileInput.current.value = '';
                                 },
                             });
                         }}
@@ -280,7 +281,9 @@ export default function CustomerProfile({ status, profile }: Props) {
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp"
                                 className="sr-only"
-                                onChange={(e) => pickPhoto(e.target.files?.[0] ?? null)}
+                                onChange={(e) =>
+                                    pickPhoto(e.target.files?.[0] ?? null)
+                                }
                             />
                             <div className="flex flex-wrap gap-2">
                                 <button
@@ -289,11 +292,19 @@ export default function CustomerProfile({ status, profile }: Props) {
                                     onClick={() => fileInput.current?.click()}
                                     disabled={photo.processing}
                                 >
-                                    {profile.avatar_url ? 'Choose a new photo' : 'Choose a photo'}
+                                    {profile.avatar_url
+                                        ? 'Choose a new photo'
+                                        : 'Choose a photo'}
                                 </button>
                                 {photo.data.avatar && (
-                                    <button type="submit" disabled={photo.processing} className={btn}>
-                                        {photo.processing ? 'Saving…' : 'Save photo'}
+                                    <button
+                                        type="submit"
+                                        disabled={photo.processing}
+                                        className={btn}
+                                    >
+                                        {photo.processing
+                                            ? 'Saving…'
+                                            : 'Save photo'}
                                     </button>
                                 )}
                                 {profile.avatar_url && !photo.data.avatar && (
@@ -302,18 +313,26 @@ export default function CustomerProfile({ status, profile }: Props) {
                                         className={btnGhost}
                                         disabled={photo.processing}
                                         onClick={() =>
-                                            router.delete('/customer/profile/photo', {
-                                                preserveScroll: true,
-                                            })
+                                            router.delete(
+                                                '/customer/profile/photo',
+                                                {
+                                                    preserveScroll: true,
+                                                },
+                                            )
                                         }
                                     >
                                         Remove photo
                                     </button>
                                 )}
                             </div>
-                            <p className="mt-2 text-xs text-m-muted">JPG, PNG or WEBP, up to 5 MB.</p>
+                            <p className="mt-2 text-xs text-m-muted">
+                                JPG, PNG or WEBP, up to 5 MB.
+                            </p>
                             {(photoError || photo.errors.avatar) && (
-                                <p role="alert" className="mt-1 text-xs font-medium text-m-redtext">
+                                <p
+                                    role="alert"
+                                    className="mt-1 text-xs font-medium text-m-redtext"
+                                >
                                     {photoError ?? photo.errors.avatar}
                                 </p>
                             )}
@@ -339,10 +358,7 @@ export default function CustomerProfile({ status, profile }: Props) {
                             className="px-6 py-5 sm:px-8"
                             noValidate
                         >
-                            <h3
-                                id="personal-heading"
-                                className="sr-only"
-                            >
+                            <h3 id="personal-heading" className="sr-only">
                                 Personal information
                             </h3>
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
@@ -364,7 +380,8 @@ export default function CustomerProfile({ status, profile }: Props) {
                                     type="submit"
                                     disabled={
                                         info.processing ||
-                                        (!info.isDirty && !profile.needs_profile)
+                                        (!info.isDirty &&
+                                            !profile.needs_profile)
                                     }
                                     className={`${btn} sm:mb-px`}
                                 >
@@ -510,7 +527,9 @@ export default function CustomerProfile({ status, profile }: Props) {
                                                         v,
                                                     )
                                                 }
-                                                error={pw.errors.current_password}
+                                                error={
+                                                    pw.errors.current_password
+                                                }
                                                 autoComplete="current-password"
                                             />
                                         </div>
@@ -527,7 +546,9 @@ export default function CustomerProfile({ status, profile }: Props) {
                                         <PasswordField
                                             id="password_confirmation"
                                             label="Confirm new password"
-                                            value={pw.data.password_confirmation}
+                                            value={
+                                                pw.data.password_confirmation
+                                            }
                                             onChange={(v) =>
                                                 pw.setData(
                                                     'password_confirmation',

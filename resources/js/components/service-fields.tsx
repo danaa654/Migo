@@ -33,15 +33,24 @@ function Field({
 }) {
     return (
         <div>
-            <label htmlFor={id} className="mb-1 block text-sm font-semibold text-m-ink">
+            <label
+                htmlFor={id}
+                className="mb-1 block text-sm font-semibold text-m-ink"
+            >
                 {label}
                 {optional && (
-                    <span className="ml-1 font-normal text-m-muted">(optional)</span>
+                    <span className="ml-1 font-normal text-m-muted">
+                        (optional)
+                    </span>
                 )}
             </label>
             {children}
             {error && (
-                <p id={`${id}-err`} role="alert" className="mt-1 text-xs text-m-redtext">
+                <p
+                    id={`${id}-err`}
+                    role="alert"
+                    className="mt-1 text-xs text-m-redtext"
+                >
                     {error}
                 </p>
             )}
@@ -59,7 +68,10 @@ export default function ServiceFields({
     service: ServiceInfo;
     data: ServiceData;
     errors: Errors;
-    onChange: <K extends keyof ServiceData>(key: K, value: ServiceData[K]) => void;
+    onChange: <K extends keyof ServiceData>(
+        key: K,
+        value: ServiceData[K],
+    ) => void;
 }) {
     const aria = (k: keyof ServiceData) => ({
         'aria-invalid': errors[k] ? true : undefined,
@@ -68,15 +80,33 @@ export default function ServiceFields({
 
     if (service.is_delivery) {
         const large = data.package_size === 'large';
-        const vehicle = large ? 'four_wheel' : data.delivery_vehicle || 'two_wheel';
+        const vehicle = large
+            ? 'four_wheel'
+            : data.delivery_vehicle || 'two_wheel';
         const vehicles = [
-            { key: 'two_wheel', label: 'Motorcycle', hint: 'Small and medium items', Icon: Bike, disabled: large },
-            { key: 'four_wheel', label: 'Car', hint: 'Large or bulky items', Icon: Car, disabled: false },
+            {
+                key: 'two_wheel',
+                label: 'Motorcycle',
+                hint: 'Small and medium items',
+                Icon: Bike,
+                disabled: large,
+            },
+            {
+                key: 'four_wheel',
+                label: 'Car',
+                hint: 'Large or bulky items',
+                Icon: Car,
+                disabled: false,
+            },
         ];
 
         return (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field id="recipient_name" label="Recipient name" error={errors.recipient_name}>
+                <Field
+                    id="recipient_name"
+                    label="Recipient name"
+                    error={errors.recipient_name}
+                >
                     <input
                         id="recipient_name"
                         className={input}
@@ -84,11 +114,17 @@ export default function ServiceFields({
                         maxLength={120}
                         autoComplete="off"
                         placeholder="Who will receive it?"
-                        onChange={(e) => onChange('recipient_name', e.target.value)}
+                        onChange={(e) =>
+                            onChange('recipient_name', e.target.value)
+                        }
                         {...aria('recipient_name')}
                     />
                 </Field>
-                <Field id="recipient_phone" label="Recipient contact number" error={errors.recipient_phone}>
+                <Field
+                    id="recipient_phone"
+                    label="Recipient contact number"
+                    error={errors.recipient_phone}
+                >
                     <input
                         id="recipient_phone"
                         className={input}
@@ -98,12 +134,18 @@ export default function ServiceFields({
                         maxLength={20}
                         autoComplete="off"
                         placeholder="0917 123 4567"
-                        onChange={(e) => onChange('recipient_phone', e.target.value)}
+                        onChange={(e) =>
+                            onChange('recipient_phone', e.target.value)
+                        }
                         {...aria('recipient_phone')}
                     />
                 </Field>
                 <div className="sm:col-span-2">
-                    <Field id="item_description" label="Package / item description" error={errors.item_description}>
+                    <Field
+                        id="item_description"
+                        label="Package / item description"
+                        error={errors.item_description}
+                    >
                         <input
                             id="item_description"
                             className={input}
@@ -111,17 +153,31 @@ export default function ServiceFields({
                             maxLength={255}
                             autoComplete="off"
                             placeholder="e.g. Documents in a brown envelope"
-                            onChange={(e) => onChange('item_description', e.target.value)}
+                            onChange={(e) =>
+                                onChange('item_description', e.target.value)
+                            }
                             {...aria('item_description')}
                         />
                     </Field>
                 </div>
                 <fieldset className="sm:col-span-2">
-                    <legend className="mb-1 text-sm font-semibold text-m-ink">Package size</legend>
-                    <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-describedby={errors.package_size ? 'package_size-err' : undefined}>
-                        {Object.keys(service.package_sizes ?? PACKAGE_SIZE_LABEL).map((k) => {
+                    <legend className="mb-1 text-sm font-semibold text-m-ink">
+                        Package size
+                    </legend>
+                    <div
+                        className="grid grid-cols-3 gap-2"
+                        role="radiogroup"
+                        aria-describedby={
+                            errors.package_size ? 'package_size-err' : undefined
+                        }
+                    >
+                        {Object.keys(
+                            service.package_sizes ?? PACKAGE_SIZE_LABEL,
+                        ).map((k) => {
                             const on = data.package_size === k;
-                            const full = service.package_sizes?.[k] ?? PACKAGE_SIZE_LABEL[k];
+                            const full =
+                                service.package_sizes?.[k] ??
+                                PACKAGE_SIZE_LABEL[k];
 
                             return (
                                 <button
@@ -132,7 +188,11 @@ export default function ServiceFields({
                                     onClick={() => {
                                         onChange('package_size', k);
                                         // A large package does not fit on a motorcycle: switch to a car automatically.
-                                        if (k === 'large') onChange('delivery_vehicle', 'four_wheel');
+                                        if (k === 'large')
+                                            onChange(
+                                                'delivery_vehicle',
+                                                'four_wheel',
+                                            );
                                     }}
                                     className={`rounded-xl border px-3 py-2 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m-accent ${
                                         on
@@ -140,8 +200,12 @@ export default function ServiceFields({
                                             : 'border-m-line2 bg-m-card text-m-body hover:bg-m-mint'
                                     }`}
                                 >
-                                    <span className="block text-sm font-semibold">{PACKAGE_SIZE_LABEL[k] ?? k}</span>
-                                    <span className={`block text-[11px] leading-tight ${on ? 'text-white/80' : 'text-m-muted'}`}>
+                                    <span className="block text-sm font-semibold">
+                                        {PACKAGE_SIZE_LABEL[k] ?? k}
+                                    </span>
+                                    <span
+                                        className={`block text-[11px] leading-tight ${on ? 'text-white/80' : 'text-m-muted'}`}
+                                    >
                                         {full.replace(/^\w+ /, '')}
                                     </span>
                                 </button>
@@ -149,50 +213,79 @@ export default function ServiceFields({
                         })}
                     </div>
                     {errors.package_size && (
-                        <p id="package_size-err" role="alert" className="mt-1 text-xs text-m-redtext">
+                        <p
+                            id="package_size-err"
+                            role="alert"
+                            className="mt-1 text-xs text-m-redtext"
+                        >
                             {errors.package_size}
                         </p>
                     )}
                 </fieldset>
                 <fieldset className="sm:col-span-2">
-                    <legend className="mb-1 text-sm font-semibold text-m-ink">Delivery vehicle</legend>
-                    <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-describedby="delivery_vehicle-hint">
-                        {vehicles.map(({ key, label, hint, Icon, disabled }) => {
-                            const on = vehicle === key;
+                    <legend className="mb-1 text-sm font-semibold text-m-ink">
+                        Delivery vehicle
+                    </legend>
+                    <div
+                        className="grid grid-cols-2 gap-2"
+                        role="radiogroup"
+                        aria-describedby="delivery_vehicle-hint"
+                    >
+                        {vehicles.map(
+                            ({ key, label, hint, Icon, disabled }) => {
+                                const on = vehicle === key;
 
-                            return (
-                                <button
-                                    key={key}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={on}
-                                    disabled={disabled}
-                                    onClick={() => onChange('delivery_vehicle', key)}
-                                    className={`flex items-center gap-3 rounded-xl border px-3 py-2 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m-accent disabled:cursor-not-allowed disabled:opacity-50 ${
-                                        on
-                                            ? 'border-m-forest bg-m-forest text-white'
-                                            : 'border-m-line2 bg-m-card text-m-body hover:bg-m-mint'
-                                    }`}
-                                >
-                                    <Icon className="size-5 shrink-0" aria-hidden />
-                                    <span>
-                                        <span className="block text-sm font-semibold">{label}</span>
-                                        <span className={`block text-[11px] leading-tight ${on ? 'text-white/80' : 'text-m-muted'}`}>
-                                            {hint}
+                                return (
+                                    <button
+                                        key={key}
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={on}
+                                        disabled={disabled}
+                                        onClick={() =>
+                                            onChange('delivery_vehicle', key)
+                                        }
+                                        className={`flex items-center gap-3 rounded-xl border px-3 py-2 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m-accent disabled:cursor-not-allowed disabled:opacity-50 ${
+                                            on
+                                                ? 'border-m-forest bg-m-forest text-white'
+                                                : 'border-m-line2 bg-m-card text-m-body hover:bg-m-mint'
+                                        }`}
+                                    >
+                                        <Icon
+                                            className="size-5 shrink-0"
+                                            aria-hidden
+                                        />
+                                        <span>
+                                            <span className="block text-sm font-semibold">
+                                                {label}
+                                            </span>
+                                            <span
+                                                className={`block text-[11px] leading-tight ${on ? 'text-white/80' : 'text-m-muted'}`}
+                                            >
+                                                {hint}
+                                            </span>
                                         </span>
-                                    </span>
-                                </button>
-                            );
-                        })}
+                                    </button>
+                                );
+                            },
+                        )}
                     </div>
-                    <p id="delivery_vehicle-hint" className="mt-1 text-xs text-m-muted">
+                    <p
+                        id="delivery_vehicle-hint"
+                        className="mt-1 text-xs text-m-muted"
+                    >
                         {large
                             ? 'Large packages are delivered by car, so Car is selected for you.'
                             : 'Your delivery is only offered to riders with the vehicle you choose.'}
                     </p>
                 </fieldset>
                 <div className="sm:col-span-2">
-                    <Field id="notes" label="Delivery notes" optional error={errors.notes}>
+                    <Field
+                        id="notes"
+                        label="Delivery notes"
+                        optional
+                        error={errors.notes}
+                    >
                         <textarea
                             id="notes"
                             className={`${input} min-h-16 resize-y`}
@@ -209,17 +302,24 @@ export default function ServiceFields({
     }
 
     const max = service.max_passengers;
-    const set = (n: number) => onChange('passenger_count', Math.min(max, Math.max(1, n)));
+    const set = (n: number) =>
+        onChange('passenger_count', Math.min(max, Math.max(1, n)));
 
     return (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
             <div>
-                <p id="passenger_count-label" className="mb-1 text-sm font-semibold text-m-ink">
+                <p
+                    id="passenger_count-label"
+                    className="mb-1 text-sm font-semibold text-m-ink"
+                >
                     {max === 1 ? 'Passenger' : 'Number of passengers'}
                 </p>
                 {max === 1 ? (
                     <p className="rounded-xl bg-m-mint px-3.5 py-2.5 text-sm text-m-body2">
-                        1 passenger <span className="text-m-muted">· a motorcycle seats one</span>
+                        1 passenger{' '}
+                        <span className="text-m-muted">
+                            · a motorcycle seats one
+                        </span>
                     </p>
                 ) : (
                     <div
@@ -236,7 +336,10 @@ export default function ServiceFields({
                         >
                             <Minus className="size-4" aria-hidden />
                         </button>
-                        <output className="w-8 text-center text-sm font-bold text-m-ink" aria-live="polite">
+                        <output
+                            className="w-8 text-center text-sm font-bold text-m-ink"
+                            aria-live="polite"
+                        >
                             {data.passenger_count}
                         </output>
                         <button
@@ -254,12 +357,21 @@ export default function ServiceFields({
                     {max === 1 ? 'Capacity: 1' : `Maximum ${max}`}
                 </p>
                 {errors.passenger_count && (
-                    <p id="passenger_count-err" role="alert" className="mt-1 text-xs text-m-redtext">
+                    <p
+                        id="passenger_count-err"
+                        role="alert"
+                        className="mt-1 text-xs text-m-redtext"
+                    >
                         {errors.passenger_count}
                     </p>
                 )}
             </div>
-            <Field id="notes" label="Pickup notes" optional error={errors.notes}>
+            <Field
+                id="notes"
+                label="Pickup notes"
+                optional
+                error={errors.notes}
+            >
                 <textarea
                     id="notes"
                     className={`${input} min-h-16 resize-y`}

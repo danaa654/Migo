@@ -59,7 +59,11 @@ const COLLAPSE_KEY = 'migo.customerSidebarCollapsed';
 
 /** Signed-in customers get the sidebar layout (same look as the Biker and Admin shells); guests keep the simple top bar. */
 export default function CustomerShell(props: ShellProps) {
-    return props.guest ? <TopBarShell {...props} /> : <SidebarShell {...props} />;
+    return props.guest ? (
+        <TopBarShell {...props} />
+    ) : (
+        <SidebarShell {...props} />
+    );
 }
 
 function SidebarShell({ title, status, wide = false, children }: ShellProps) {
@@ -78,7 +82,8 @@ function SidebarShell({ title, status, wide = false, children }: ShellProps) {
     const [drawer, setDrawer] = useState(false);
     useEffect(() => {
         if (!drawer) return;
-        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawer(false);
+        const onKey = (e: KeyboardEvent) =>
+            e.key === 'Escape' && setDrawer(false);
         window.addEventListener('keydown', onKey);
 
         return () => window.removeEventListener('keydown', onKey);
@@ -99,20 +104,25 @@ function SidebarShell({ title, status, wide = false, children }: ShellProps) {
             return !c;
         });
     };
-    const user = (props as unknown as {
-        auth: { user: { name: string; email: string | null } };
-    }).auth.user;
+    const user = (
+        props as unknown as {
+            auth: { user: { name: string; email: string | null } };
+        }
+    ).auth.user;
     const name = user?.name ?? 'Customer';
     const initial = name.trim().charAt(0).toUpperCase() || 'C';
     // Photo the customer chose (HandleInertiaRequests "customerAvatar"); falls back to the initial.
-    const avatar = (props as unknown as { customerAvatar?: string | null }).customerAvatar ?? null;
+    const avatar =
+        (props as unknown as { customerAvatar?: string | null })
+            .customerAvatar ?? null;
     const [avatarFailed, setAvatarFailed] = useState(false);
     useEffect(() => setAvatarFailed(false), [avatar]);
     const photo = avatar && !avatarFailed ? avatar : null;
     const isActive = (n: Item) =>
-        !!n.href && (path === n.href || !!n.also?.some((p) => path.startsWith(p)));
+        !!n.href &&
+        (path === n.href || !!n.also?.some((p) => path.startsWith(p)));
     const heading = nav.find(isActive)?.label ?? title;
-        const today = new Date().toLocaleDateString('en-PH', {
+    const today = new Date().toLocaleDateString('en-PH', {
         weekday: 'long',
         year: 'numeric',
         month: 'long',
@@ -124,9 +134,18 @@ function SidebarShell({ title, status, wide = false, children }: ShellProps) {
             <Head title={title} />
             <div
                 className="min-h-screen overflow-x-clip bg-m-page text-m-body"
-                style={{ fontFamily: 'Inter, Arial, ui-sans-serif, system-ui, sans-serif' }}
+                style={{
+                    fontFamily:
+                        'Inter, Arial, ui-sans-serif, system-ui, sans-serif',
+                }}
             >
-                {drawer && <div className="fixed inset-0 z-30 bg-m-solid/40 lg:hidden" onClick={() => setDrawer(false)} aria-hidden />}
+                {drawer && (
+                    <div
+                        className="fixed inset-0 z-30 bg-m-solid/40 lg:hidden"
+                        onClick={() => setDrawer(false)}
+                        aria-hidden
+                    />
+                )}
 
                 <aside
                     id="customer-sidebar"
@@ -148,7 +167,10 @@ function SidebarShell({ title, status, wide = false, children }: ShellProps) {
                         draggable={false}
                         className={`pointer-events-none absolute inset-0 hidden size-full object-cover object-left-bottom select-none dark:block ${collapsed ? 'lg:hidden' : ''}`}
                     />
-                    <div aria-hidden className={`pointer-events-none absolute inset-0 hidden bg-[#08100D]/35 dark:block ${collapsed ? 'lg:hidden' : ''}`} />
+                    <div
+                        aria-hidden
+                        className={`pointer-events-none absolute inset-0 hidden bg-[#08100D]/35 dark:block ${collapsed ? 'lg:hidden' : ''}`}
+                    />
                     <div className="relative z-10">
                         <button
                             type="button"
@@ -168,7 +190,9 @@ function SidebarShell({ title, status, wide = false, children }: ShellProps) {
                                 alt=""
                                 className="size-10 shrink-0 rounded-lg bg-white object-contain p-0.5 shadow-sm ring-2 ring-white/30"
                             />
-                            <span className={`min-w-0 leading-tight ${collapsed ? 'lg:hidden' : ''}`}>
+                            <span
+                                className={`min-w-0 leading-tight ${collapsed ? 'lg:hidden' : ''}`}
+                            >
                                 <span className="block text-base font-extrabold tracking-wider text-white">
                                     MIGO
                                 </span>
@@ -181,7 +205,10 @@ function SidebarShell({ title, status, wide = false, children }: ShellProps) {
                         </Link>
                     </div>
 
-                    <nav aria-label="Customer menu" className="relative z-10 flex-1 space-y-0.5 overflow-y-auto px-2.5 pt-3 pb-2">
+                    <nav
+                        aria-label="Customer menu"
+                        className="relative z-10 flex-1 space-y-0.5 overflow-y-auto px-2.5 pt-3 pb-2"
+                    >
                         {nav.map((n) => {
                             const Icon = n.icon;
                             if (!n.href) {
@@ -192,9 +219,18 @@ function SidebarShell({ title, status, wide = false, children }: ShellProps) {
                                         title={`${n.label} (coming soon)`}
                                         className={`flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-semibold text-m-faint ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
                                     >
-                                        <Icon className="size-4 shrink-0" aria-hidden />
-                                        <span className={`flex-1 ${collapsed ? 'lg:hidden' : ''}`}>{n.label}</span>
-                                        <span className={`rounded bg-m-soft px-1.5 py-0.5 text-[9px] font-semibold tracking-wide uppercase ${collapsed ? 'lg:hidden' : ''}`}>
+                                        <Icon
+                                            className="size-4 shrink-0"
+                                            aria-hidden
+                                        />
+                                        <span
+                                            className={`flex-1 ${collapsed ? 'lg:hidden' : ''}`}
+                                        >
+                                            {n.label}
+                                        </span>
+                                        <span
+                                            className={`rounded bg-m-soft px-1.5 py-0.5 text-[9px] font-semibold tracking-wide uppercase ${collapsed ? 'lg:hidden' : ''}`}
+                                        >
                                             Soon
                                         </span>
                                     </span>
@@ -215,29 +251,58 @@ function SidebarShell({ title, status, wide = false, children }: ShellProps) {
                                     }`}
                                 >
                                     {on && (
-                                        <span className="absolute inset-y-2 -left-2.5 w-1 rounded-r-full bg-m-forest" aria-hidden />
+                                        <span
+                                            className="absolute inset-y-2 -left-2.5 w-1 rounded-r-full bg-m-forest"
+                                            aria-hidden
+                                        />
                                     )}
-                                    <Icon className="size-4 shrink-0" aria-hidden />
-                                    <span className={collapsed ? 'lg:hidden' : ''}>{n.label}</span>
+                                    <Icon
+                                        className="size-4 shrink-0"
+                                        aria-hidden
+                                    />
+                                    <span
+                                        className={collapsed ? 'lg:hidden' : ''}
+                                    >
+                                        {n.label}
+                                    </span>
                                 </Link>
                             );
                         })}
                     </nav>
 
                     <div className="relative z-10 space-y-2.5 bg-gradient-to-t from-m-page2 via-m-page2/85 to-transparent p-3 pt-8 dark:from-[#08100D]/85 dark:via-[#08100D]/40">
-                        <div className={`flex items-center gap-3 ${collapsed ? 'lg:justify-center' : ''}`} title={collapsed ? name : undefined}>
+                        <div
+                            className={`flex items-center gap-3 ${collapsed ? 'lg:justify-center' : ''}`}
+                            title={collapsed ? name : undefined}
+                        >
                             {photo ? (
-                                <img src={photo} alt="" onError={() => setAvatarFailed(true)} className="size-9 shrink-0 rounded-full object-cover ring-1 ring-m-line" />
+                                <img
+                                    src={photo}
+                                    alt=""
+                                    onError={() => setAvatarFailed(true)}
+                                    className="size-9 shrink-0 rounded-full object-cover ring-1 ring-m-line"
+                                />
                             ) : (
-                                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-m-solid text-xs font-semibold text-white" aria-hidden>
+                                <span
+                                    className="flex size-9 shrink-0 items-center justify-center rounded-full bg-m-solid text-xs font-semibold text-white"
+                                    aria-hidden
+                                >
                                     {initial}
                                 </span>
                             )}
-                            <span className={`min-w-0 leading-tight ${collapsed ? 'lg:hidden' : ''}`}>
-                                <span className="block truncate text-[13px] font-bold text-m-ink" title={name}>
+                            <span
+                                className={`min-w-0 leading-tight ${collapsed ? 'lg:hidden' : ''}`}
+                            >
+                                <span
+                                    className="block truncate text-[13px] font-bold text-m-ink"
+                                    title={name}
+                                >
                                     {name}
                                 </span>
-                                <span className="block truncate text-[11px] text-m-muted" title={user?.email ?? ''}>
+                                <span
+                                    className="block truncate text-[11px] text-m-muted"
+                                    title={user?.email ?? ''}
+                                >
                                     {user?.email ?? 'Customer'}
                                 </span>
                             </span>
@@ -246,22 +311,27 @@ function SidebarShell({ title, status, wide = false, children }: ShellProps) {
                             type="button"
                             onClick={logout}
                             title="Logout"
-                            className={`flex w-full items-center justify-center gap-2 rounded-lg border border-m-red/30 bg-m-page2/90 py-1.5 dark:bg-[#08100D]/70 text-[13px] font-semibold text-m-red shadow-sm transition-colors hover:bg-m-red/5 ${ring}`}
+                            className={`flex w-full items-center justify-center gap-2 rounded-lg border border-m-red/30 bg-m-page2/90 py-1.5 text-[13px] font-semibold text-m-red shadow-sm transition-colors hover:bg-m-red/5 dark:bg-[#08100D]/70 ${ring}`}
                         >
                             <LogOut className="size-3.5" aria-hidden />
-                            <span className={collapsed ? 'lg:hidden' : ''}>Logout</span>
+                            <span className={collapsed ? 'lg:hidden' : ''}>
+                                Logout
+                            </span>
                         </button>
                     </div>
                 </aside>
 
                 {/* Plain background: soft transparent circles */}
-                <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden dark:opacity-60">
+                <div
+                    aria-hidden
+                    className="pointer-events-none fixed inset-0 z-0 overflow-hidden dark:opacity-60"
+                >
                     <span className="absolute top-[8%] left-[28%] size-72 rounded-full bg-m-forest/[0.07]" />
                     <span className="absolute top-[-4rem] right-[8%] size-96 rounded-full bg-[#F28C28]/[0.06]" />
                     <span className="absolute top-[42%] right-[-5rem] size-80 rounded-full bg-m-forest/[0.06]" />
                     <span className="absolute top-[58%] left-[22%] size-56 rounded-full bg-[#F28C28]/[0.05]" />
                     <span className="absolute bottom-[-6rem] left-[40%] size-96 rounded-full bg-m-forest/[0.07]" />
-                    <span className="absolute bottom-[12%] right-[22%] size-40 rounded-full bg-m-forest/[0.05]" />
+                    <span className="absolute right-[22%] bottom-[12%] size-40 rounded-full bg-m-forest/[0.05]" />
                     <span className="absolute top-[24%] left-[58%] size-24 rounded-full bg-[#F28C28]/[0.05]" />
                 </div>
 
@@ -282,25 +352,41 @@ function SidebarShell({ title, status, wide = false, children }: ShellProps) {
                                 >
                                     <Menu className="size-5" aria-hidden />
                                 </button>
-                                <p className="truncate text-base font-bold text-m-ink">{heading}</p>
+                                <p className="truncate text-base font-bold text-m-ink">
+                                    {heading}
+                                </p>
                             </div>
                             <div className="flex items-center gap-2 sm:gap-3">
                                 <WeatherChip />
-                                <span aria-hidden className="hidden h-6 w-px bg-m-line md:block" />
+                                <span
+                                    aria-hidden
+                                    className="hidden h-6 w-px bg-m-line md:block"
+                                />
                                 <span className="hidden items-center gap-2 text-xs font-medium text-m-body md:flex">
-                                    <CalendarDays className="size-4 text-m-accent" aria-hidden />
+                                    <CalendarDays
+                                        className="size-4 text-m-accent"
+                                        aria-hidden
+                                    />
                                     {today}
                                 </span>
-                                <span aria-hidden className="hidden h-6 w-px bg-m-line md:block" />
+                                <span
+                                    aria-hidden
+                                    className="hidden h-6 w-px bg-m-line md:block"
+                                />
                                 <ThemeToggle className="size-8!" />
                             </div>
                         </div>
                     </header>
 
                     <main className="relative z-10 min-w-0 p-3 pb-6 sm:p-5 sm:pb-8">
-                        <div className={`mx-auto w-full space-y-4 ${wide ? 'max-w-[1700px]' : 'max-w-[1500px]'}`}>
+                        <div
+                            className={`mx-auto w-full space-y-4 ${wide ? 'max-w-[1700px]' : 'max-w-[1500px]'}`}
+                        >
                             {status && (
-                                <p role="status" className="rounded-md border border-m-green/30 bg-m-green/5 px-4 py-3 text-sm text-m-greentext">
+                                <p
+                                    role="status"
+                                    className="rounded-md border border-m-green/30 bg-m-green/5 px-4 py-3 text-sm text-m-greentext"
+                                >
                                     {status}
                                 </p>
                             )}

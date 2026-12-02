@@ -1,5 +1,13 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Award, CalendarClock, Crown, Gift, Medal, Sparkles, TriangleAlert } from 'lucide-react';
+import {
+    Award,
+    CalendarClock,
+    Crown,
+    Gift,
+    Medal,
+    Sparkles,
+    TriangleAlert,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { colorFor, planStyle } from '@/lib/plan-color';
 
@@ -17,11 +25,15 @@ export type BikerSubscription = {
 export function useBikerSubscription(): BikerSubscription | null {
     const { props } = usePage();
 
-    return (props as unknown as { bikerSubscription?: BikerSubscription | null }).bikerSubscription ?? null;
+    return (
+        (props as unknown as { bikerSubscription?: BikerSubscription | null })
+            .bikerSubscription ?? null
+    );
 }
 
 /** Yellow gold used for the rider's chosen plan. Dark brown text keeps it readable in light and dark mode. */
-export const GOLD = 'bg-gradient-to-br from-[#FCE38A] via-[#F5C542] to-[#D9A116] text-[#4A3300]';
+export const GOLD =
+    'bg-gradient-to-br from-[#FCE38A] via-[#F5C542] to-[#D9A116] text-[#4A3300]';
 
 /** Card colours follow the plan's own colour (set by the admin); without one: Basic yellow, Standard blue, Premium black. */
 export function planTheme(plan: string | null, color?: string | null) {
@@ -39,17 +51,25 @@ export function planIcon(plan: string | null): LucideIcon {
 }
 
 export const fmtDate = (iso: string) =>
-    new Date(iso).toLocaleDateString('en-PH', { timeZone: 'Asia/Manila', year: 'numeric', month: 'short', day: 'numeric' });
+    new Date(iso).toLocaleDateString('en-PH', {
+        timeZone: 'Asia/Manila',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+    });
 
 /** Whole days left (rounded up). 0 when ended. */
-export const daysLeft = (iso: string) => Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
+export const daysLeft = (iso: string) =>
+    Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
 
 export const leftLabel = (iso: string) => {
     const ms = new Date(iso).getTime() - Date.now();
     if (ms <= 0) return 'Ended';
     const h = Math.floor(ms / 3_600_000);
 
-    return h >= 48 ? `${Math.floor(h / 24)} days left` : `${Math.max(1, h)} hours left`;
+    return h >= 48
+        ? `${Math.floor(h / 24)} days left`
+        : `${Math.max(1, h)} hours left`;
 };
 
 /** 0-100: how much of the period has already passed. */
@@ -62,7 +82,13 @@ export function elapsedPct(startIso: string, endIso: string) {
 }
 
 /** Sidebar block. Expanded: gold card with plan name and end date. Collapsed (desktop): a small icon tile. */
-export function SidebarPlan({ sub, collapsed = false }: { sub: BikerSubscription | null; collapsed?: boolean }) {
+export function SidebarPlan({
+    sub,
+    collapsed = false,
+}: {
+    sub: BikerSubscription | null;
+    collapsed?: boolean;
+}) {
     if (!sub || !sub.required) return null;
     const paid = sub.kind === 'paid';
     const Icon = planIcon(sub.kind ? sub.plan : null);
@@ -83,7 +109,9 @@ export function SidebarPlan({ sub, collapsed = false }: { sub: BikerSubscription
                     aria-label={label}
                     style={paid ? t.card : undefined}
                     className={`mx-auto hidden size-10 items-center justify-center rounded-xl shadow-sm lg:flex ${
-                        paid ? '' : 'border border-dashed border-[#D9A116] bg-[#FFF8DC] text-[#6B4A00]'
+                        paid
+                            ? ''
+                            : 'border border-dashed border-[#D9A116] bg-[#FFF8DC] text-[#6B4A00]'
                     }`}
                 >
                     <Icon className="size-5" aria-hidden />
@@ -109,8 +137,12 @@ function SidebarPlanFull({ sub }: { sub: BikerSubscription | null }) {
                 <p className="flex items-center gap-2 text-[13px] font-extrabold">
                     <Icon className="size-4" aria-hidden /> {sub.plan}
                 </p>
-                <p className="mt-0.5 text-[11px] font-semibold opacity-80">Expires {fmtDate(sub.expires_at)}</p>
-                <p className="text-[11px] font-medium opacity-70">{leftLabel(sub.expires_at)}</p>
+                <p className="mt-0.5 text-[11px] font-semibold opacity-80">
+                    Expires {fmtDate(sub.expires_at)}
+                </p>
+                <p className="text-[11px] font-medium opacity-70">
+                    {leftLabel(sub.expires_at)}
+                </p>
             </Link>
         );
     }
@@ -124,7 +156,9 @@ function SidebarPlanFull({ sub }: { sub: BikerSubscription | null }) {
                 <p className="flex items-center gap-2 text-[13px] font-bold">
                     <Gift className="size-4" aria-hidden /> Free Trial
                 </p>
-                <p className="mt-0.5 text-[11px] opacity-80">{leftLabel(sub.expires_at)}</p>
+                <p className="mt-0.5 text-[11px] opacity-80">
+                    {leftLabel(sub.expires_at)}
+                </p>
             </Link>
         );
     }
@@ -153,10 +187,13 @@ export function PlanChip({ sub }: { sub: BikerSubscription | null }) {
             href="/biker/subscription"
             style={paid ? planTheme(sub.plan, sub.color).card : undefined}
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold lg:hidden ${
-                paid ? '' : 'border border-[var(--b-line)] bg-[var(--b-card)] text-[var(--b-ink)]'
+                paid
+                    ? ''
+                    : 'border border-[var(--b-line)] bg-[var(--b-card)] text-[var(--b-ink)]'
             }`}
         >
-            <Icon className="size-3" aria-hidden /> {sub.kind ? sub.plan : 'Subscribe'}
+            <Icon className="size-3" aria-hidden />{' '}
+            {sub.kind ? sub.plan : 'Subscribe'}
         </Link>
     );
 }
@@ -172,15 +209,29 @@ export function DashboardSubscriptionCard({ sub }: { sub: BikerSubscription }) {
 
     return (
         <section className="relative overflow-hidden rounded-xl border border-[var(--b-line)] bg-[var(--b-card)] p-4 shadow-sm">
-            {paid && <span aria-hidden className="absolute inset-y-0 left-0 w-1.5" style={{ background: t.solid }} />}
+            {paid && (
+                <span
+                    aria-hidden
+                    className="absolute inset-y-0 left-0 w-1.5"
+                    style={{ background: t.solid }}
+                />
+            )}
             <div className="flex flex-wrap items-center gap-4">
                 <span
                     style={paid ? t.card : undefined}
                     className={`flex size-12 shrink-0 items-center justify-center rounded-xl shadow-sm ${
-                        paid ? '' : active ? 'bg-sky-100 text-sky-800' : 'bg-[#FFF1BD] text-[#6B4A00]'
+                        paid
+                            ? ''
+                            : active
+                              ? 'bg-sky-100 text-sky-800'
+                              : 'bg-[#FFF1BD] text-[#6B4A00]'
                     }`}
                 >
-                    {active ? <Icon className="size-6" aria-hidden /> : <CalendarClock className="size-6" aria-hidden />}
+                    {active ? (
+                        <Icon className="size-6" aria-hidden />
+                    ) : (
+                        <CalendarClock className="size-6" aria-hidden />
+                    )}
                 </span>
 
                 <div className="min-w-0 flex-1">
@@ -188,7 +239,9 @@ export function DashboardSubscriptionCard({ sub }: { sub: BikerSubscription }) {
                         <>
                             <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-[var(--b-ink)]">
                                 {paid ? `${sub.plan} plan` : 'Free Trial'}
-                                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">Active</span>
+                                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                                    Active
+                                </span>
                                 {soon && (
                                     <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
                                         {paid ? 'Renew soon' : 'Ends soon'}
@@ -196,7 +249,11 @@ export function DashboardSubscriptionCard({ sub }: { sub: BikerSubscription }) {
                                 )}
                             </p>
                             <p className="mt-0.5 text-sm text-[var(--b-body)]">
-                                Expires <span className="font-semibold">{fmtDate(sub.expires_at)}</span> · {leftLabel(sub.expires_at)}
+                                Expires{' '}
+                                <span className="font-semibold">
+                                    {fmtDate(sub.expires_at)}
+                                </span>{' '}
+                                · {leftLabel(sub.expires_at)}
                             </p>
                             <div
                                 className="mt-2 h-2 max-w-md overflow-hidden rounded-full bg-[var(--b-line)]"
@@ -204,18 +261,30 @@ export function DashboardSubscriptionCard({ sub }: { sub: BikerSubscription }) {
                                 aria-label="Subscription time used"
                                 aria-valuemin={0}
                                 aria-valuemax={100}
-                                aria-valuenow={Math.round(elapsedPct(sub.starts_at, sub.expires_at))}
+                                aria-valuenow={Math.round(
+                                    elapsedPct(sub.starts_at, sub.expires_at),
+                                )}
                             >
                                 <div
                                     className={`h-full rounded-full ${paid ? '' : 'bg-sky-500'}`}
-                                    style={{ width: `${elapsedPct(sub.starts_at, sub.expires_at)}%`, ...(paid ? { background: t.solid } : {}) }}
+                                    style={{
+                                        width: `${elapsedPct(sub.starts_at, sub.expires_at)}%`,
+                                        ...(paid
+                                            ? { background: t.solid }
+                                            : {}),
+                                    }}
                                 />
                             </div>
                         </>
                     ) : (
                         <>
-                            <p className="text-sm font-bold text-[var(--b-ink)]">No active subscription</p>
-                            <p className="mt-0.5 text-sm text-[var(--b-body)]">Subscribe to a plan to keep receiving passenger bookings.</p>
+                            <p className="text-sm font-bold text-[var(--b-ink)]">
+                                No active subscription
+                            </p>
+                            <p className="mt-0.5 text-sm text-[var(--b-body)]">
+                                Subscribe to a plan to keep receiving passenger
+                                bookings.
+                            </p>
                         </>
                     )}
                 </div>
@@ -224,7 +293,11 @@ export function DashboardSubscriptionCard({ sub }: { sub: BikerSubscription }) {
                     href="/biker/subscription"
                     className="inline-flex items-center rounded-full border border-m-forest bg-m-card/70 px-4 py-1.5 text-xs font-bold text-m-forest transition hover:bg-m-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m-accent dark:text-m-ink"
                 >
-                    {active ? (paid ? 'Manage / Renew' : 'Choose a plan') : 'Subscribe'}
+                    {active
+                        ? paid
+                            ? 'Manage / Renew'
+                            : 'Choose a plan'
+                        : 'Subscribe'}
                 </Link>
             </div>
         </section>

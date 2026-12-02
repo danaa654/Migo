@@ -80,21 +80,49 @@ const themes = {
 
 const MAX_LEN = 2000;
 
-const statusInfo: Record<string, { label: string; tone: string; icon: typeof Clock }> = {
-    pending: { label: 'Received', tone: 'bg-[#F59E0B]/10 text-m-amber', icon: Clock },
-    under_investigation: { label: 'In review', tone: 'bg-[#7C3AED]/10 text-m-purple', icon: Search },
-    resolved: { label: 'Resolved', tone: 'bg-m-green/10 text-m-green', icon: CheckCircle2 },
-    rejected: { label: 'Not accepted', tone: 'bg-m-red/10 text-m-red', icon: XCircle },
+const statusInfo: Record<
+    string,
+    { label: string; tone: string; icon: typeof Clock }
+> = {
+    pending: {
+        label: 'Received',
+        tone: 'bg-[#F59E0B]/10 text-m-amber',
+        icon: Clock,
+    },
+    under_investigation: {
+        label: 'In review',
+        tone: 'bg-[#7C3AED]/10 text-m-purple',
+        icon: Search,
+    },
+    resolved: {
+        label: 'Resolved',
+        tone: 'bg-m-green/10 text-m-green',
+        icon: CheckCircle2,
+    },
+    rejected: {
+        label: 'Not accepted',
+        tone: 'bg-m-red/10 text-m-red',
+        icon: XCircle,
+    },
 };
 const typeTone: Record<string, string> = {
     complaint: 'bg-[#F59E0B]/10 text-m-amber',
     support: 'bg-[#2563EB]/10 text-[#2563EB]',
     incident: 'bg-m-red/10 text-m-red',
 };
-const typeIcon = { complaint: MessageSquareWarning, support: LifeBuoy, incident: TriangleAlert } as const;
+const typeIcon = {
+    complaint: MessageSquareWarning,
+    support: LifeBuoy,
+    incident: TriangleAlert,
+} as const;
 
 const when = (s: string | null) =>
-    s ? new Date(s).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    s
+        ? new Date(s).toLocaleString('en-PH', {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+          })
+        : '';
 
 /** Value for <input type="datetime-local"> in the visitor's own time zone. */
 const localNow = () => {
@@ -159,7 +187,10 @@ export default function SupportCenter({
 
     const err = (k: string) =>
         errors[k] ? (
-            <p role="alert" className="mt-1.5 text-xs font-medium text-m-redtext">
+            <p
+                role="alert"
+                className="mt-1.5 text-xs font-medium text-m-redtext"
+            >
                 {errors[k]}
             </p>
         ) : null;
@@ -171,50 +202,70 @@ export default function SupportCenter({
             <section className={t.card}>
                 <h2 className={`text-lg font-bold ${t.ink}`}>Support Center</h2>
                 <p className={`mt-0.5 text-sm ${t.muted}`}>
-                    One place for everything: report a problem with a {partyLabel.toLowerCase()}, ask for help, or
-                    report an accident or safety concern. Our support team reviews every report and you will see
-                    the result here.
+                    One place for everything: report a problem with a{' '}
+                    {partyLabel.toLowerCase()}, ask for help, or report an
+                    accident or safety concern. Our support team reviews every
+                    report and you will see the result here.
                 </p>
             </section>
 
             {openCount >= maxOpen && (
-                <p role="status" className={`rounded-lg border px-4 py-3 text-sm ${t.notice}`}>
-                    You have {openCount} reports waiting for review. You can send another complaint or support
-                    request once the support team responds to one of them. Incident reports are never blocked.
+                <p
+                    role="status"
+                    className={`rounded-lg border px-4 py-3 text-sm ${t.notice}`}
+                >
+                    You have {openCount} reports waiting for review. You can
+                    send another complaint or support request once the support
+                    team responds to one of them. Incident reports are never
+                    blocked.
                 </p>
             )}
 
             <form onSubmit={submit} className={t.card} noValidate>
-                <h3 className={`text-base font-semibold ${t.ink}`}>New report</h3>
+                <h3 className={`text-base font-semibold ${t.ink}`}>
+                    New report
+                </h3>
 
                 <fieldset className="mt-4">
                     <legend className={label}>
-                        What do you want to send? <span className="text-m-red">*</span>
+                        What do you want to send?{' '}
+                        <span className="text-m-red">*</span>
                     </legend>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                         {types.map((o) => {
-                            const Icon = typeIcon[o.key as keyof typeof typeIcon];
+                            const Icon =
+                                typeIcon[o.key as keyof typeof typeIcon];
                             const on = type === o.key;
                             return (
                                 <label
                                     key={o.key}
                                     className={`flex cursor-pointer flex-col rounded-md border px-3 py-2.5 text-sm ${on ? t.pick : t.line}`}
                                 >
-                                    <span className={`flex items-center gap-2 font-medium ${t.ink}`}>
+                                    <span
+                                        className={`flex items-center gap-2 font-medium ${t.ink}`}
+                                    >
                                         <input
                                             type="radio"
                                             name="report-type"
                                             value={o.key}
                                             checked={on}
                                             onChange={() => {
-                                                form.setData((d) => ({ ...d, type: o.key, category: '' }));
+                                                form.setData((d) => ({
+                                                    ...d,
+                                                    type: o.key,
+                                                    category: '',
+                                                }));
                                                 form.clearErrors();
                                             }}
                                         />
                                         <Icon className="size-4" aria-hidden />
                                         {o.label}
                                     </span>
-                                    <span className={`mt-0.5 text-xs ${t.muted}`}>{o.hint}</span>
+                                    <span
+                                        className={`mt-0.5 text-xs ${t.muted}`}
+                                    >
+                                        {o.hint}
+                                    </span>
                                 </label>
                             );
                         })}
@@ -225,22 +276,33 @@ export default function SupportCenter({
                 {type && (
                     <>
                         {isIncident && (
-                            <p role="note" className="mt-4 rounded-md border border-m-red/30 bg-m-red/5 px-3 py-2 text-sm text-m-redtext">
-                                If someone is in immediate danger, call 911 first. Then tell us what happened so
-                                our team can follow up.
+                            <p
+                                role="note"
+                                className="mt-4 rounded-md border border-m-red/30 bg-m-red/5 px-3 py-2 text-sm text-m-redtext"
+                            >
+                                If someone is in immediate danger, call 911
+                                first. Then tell us what happened so our team
+                                can follow up.
                             </p>
                         )}
 
                         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                             <div>
-                                <label htmlFor="report-category" className={label}>
-                                    {type === 'support' ? 'What do you need help with?' : 'What happened?'}{' '}
+                                <label
+                                    htmlFor="report-category"
+                                    className={label}
+                                >
+                                    {type === 'support'
+                                        ? 'What do you need help with?'
+                                        : 'What happened?'}{' '}
                                     <span className="text-m-red">*</span>
                                 </label>
                                 <select
                                     id="report-category"
                                     value={form.data.category}
-                                    onChange={(e) => form.setData('category', e.target.value)}
+                                    onChange={(e) =>
+                                        form.setData('category', e.target.value)
+                                    }
                                     aria-invalid={!!errors.category}
                                     className={`${t.control} ${border('category')}`}
                                 >
@@ -255,28 +317,49 @@ export default function SupportCenter({
                             </div>
 
                             <div>
-                                <label htmlFor="report-booking" className={label}>
+                                <label
+                                    htmlFor="report-booking"
+                                    className={label}
+                                >
                                     Which trip?{' '}
                                     {tripRequired ? (
                                         <span className="text-m-red">*</span>
                                     ) : (
-                                        <span className={`font-normal ${t.muted}`}>(optional)</span>
+                                        <span
+                                            className={`font-normal ${t.muted}`}
+                                        >
+                                            (optional)
+                                        </span>
                                     )}
                                 </label>
                                 <select
                                     id="report-booking"
                                     value={form.data.booking_id}
-                                    onChange={(e) => form.setData('booking_id', e.target.value)}
+                                    onChange={(e) =>
+                                        form.setData(
+                                            'booking_id',
+                                            e.target.value,
+                                        )
+                                    }
                                     aria-invalid={!!errors.booking_id}
                                     className={`${t.control} ${border('booking_id')}`}
                                 >
-                                    <option value="">{tripRequired ? 'Choose a trip…' : 'Not about a specific trip'}</option>
+                                    <option value="">
+                                        {tripRequired
+                                            ? 'Choose a trip…'
+                                            : 'Not about a specific trip'}
+                                    </option>
                                     {bookings.map((b) => (
                                         <option key={b.id} value={b.id}>
                                             {[
-                                                when(b.created_at).split(',').slice(0, 2).join(','),
+                                                when(b.created_at)
+                                                    .split(',')
+                                                    .slice(0, 2)
+                                                    .join(','),
                                                 b.service,
-                                                b.party ? `${partyLabel} ${b.party}` : null,
+                                                b.party
+                                                    ? `${partyLabel} ${b.party}`
+                                                    : null,
                                             ]
                                                 .filter(Boolean)
                                                 .join(' · ')}
@@ -300,31 +383,51 @@ export default function SupportCenter({
                         {isIncident && (
                             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                                 <div>
-                                    <label htmlFor="report-when" className={label}>
-                                        When did it happen? <span className="text-m-red">*</span>
+                                    <label
+                                        htmlFor="report-when"
+                                        className={label}
+                                    >
+                                        When did it happen?{' '}
+                                        <span className="text-m-red">*</span>
                                     </label>
                                     <input
                                         id="report-when"
                                         type="datetime-local"
                                         max={maxLocal}
                                         value={form.data.occurred_at}
-                                        onChange={(e) => form.setData('occurred_at', e.target.value)}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'occurred_at',
+                                                e.target.value,
+                                            )
+                                        }
                                         aria-invalid={!!errors.occurred_at}
                                         className={`${t.control} ${border('occurred_at')}`}
                                     />
                                     {err('occurred_at')}
                                 </div>
                                 <div>
-                                    <label htmlFor="report-where" className={label}>
-                                        Where did it happen? <span className="text-m-red">*</span>
+                                    <label
+                                        htmlFor="report-where"
+                                        className={label}
+                                    >
+                                        Where did it happen?{' '}
+                                        <span className="text-m-red">*</span>
                                     </label>
                                     <input
                                         id="report-where"
                                         type="text"
                                         maxLength={255}
                                         value={form.data.incident_location}
-                                        onChange={(e) => form.setData('incident_location', e.target.value)}
-                                        aria-invalid={!!errors.incident_location}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'incident_location',
+                                                e.target.value,
+                                            )
+                                        }
+                                        aria-invalid={
+                                            !!errors.incident_location
+                                        }
                                         placeholder="Street, landmark or barangay"
                                         className={`${t.control} ${border('incident_location')}`}
                                     />
@@ -334,8 +437,13 @@ export default function SupportCenter({
                         )}
 
                         <div className="mt-4">
-                            <label htmlFor="report-description" className={label}>
-                                {type === 'support' ? 'Tell us how we can help' : 'Tell us what happened'}{' '}
+                            <label
+                                htmlFor="report-description"
+                                className={label}
+                            >
+                                {type === 'support'
+                                    ? 'Tell us how we can help'
+                                    : 'Tell us what happened'}{' '}
                                 <span className="text-m-red">*</span>
                             </label>
                             <textarea
@@ -343,13 +451,19 @@ export default function SupportCenter({
                                 rows={5}
                                 maxLength={MAX_LEN}
                                 value={form.data.description}
-                                onChange={(e) => form.setData('description', e.target.value)}
+                                onChange={(e) =>
+                                    form.setData('description', e.target.value)
+                                }
                                 aria-invalid={!!errors.description}
                                 placeholder="Describe it with as much detail as you can. The more detail, the faster we can help."
                                 className={`${t.control} ${border('description')}`}
                             />
                             <div className="mt-1.5 flex items-start justify-between gap-3">
-                                {errors.description ? err('description') : <span />}
+                                {errors.description ? (
+                                    err('description')
+                                ) : (
+                                    <span />
+                                )}
                                 <span className={`shrink-0 text-xs ${t.muted}`}>
                                     {form.data.description.length}/{MAX_LEN}
                                 </span>
@@ -357,12 +471,19 @@ export default function SupportCenter({
                         </div>
 
                         {errors.limit && (
-                            <p role="alert" className="mt-3 text-sm font-medium text-m-redtext">
+                            <p
+                                role="alert"
+                                className="mt-3 text-sm font-medium text-m-redtext"
+                            >
                                 {errors.limit}
                             </p>
                         )}
 
-                        <button type="submit" disabled={form.processing || atLimit} className={`${t.btn} mt-5`}>
+                        <button
+                            type="submit"
+                            disabled={form.processing || atLimit}
+                            className={`${t.btn} mt-5`}
+                        >
                             {form.processing ? 'Sending…' : 'Send report'}
                         </button>
                     </>
@@ -370,58 +491,105 @@ export default function SupportCenter({
             </form>
 
             <section aria-labelledby="my-reports" className={t.card}>
-                <h3 id="my-reports" className={`text-base font-semibold ${t.ink}`}>
+                <h3
+                    id="my-reports"
+                    className={`text-base font-semibold ${t.ink}`}
+                >
                     My reports
                 </h3>
 
                 {reports.length === 0 ? (
                     <div className="py-8 text-center">
-                        <span className={`mx-auto flex size-12 items-center justify-center rounded-2xl ${t.mintIcon}`}>
+                        <span
+                            className={`mx-auto flex size-12 items-center justify-center rounded-2xl ${t.mintIcon}`}
+                        >
                             <LifeBuoy className="size-6" aria-hidden />
                         </span>
-                        <p className={`mt-3 text-sm font-medium ${t.ink}`}>No reports yet</p>
-                        <p className={`mt-1 text-sm ${t.muted}`}>Reports you send will be listed here.</p>
+                        <p className={`mt-3 text-sm font-medium ${t.ink}`}>
+                            No reports yet
+                        </p>
+                        <p className={`mt-1 text-sm ${t.muted}`}>
+                            Reports you send will be listed here.
+                        </p>
                     </div>
                 ) : (
                     <ul className={`mt-4 divide-y ${t.divide}`}>
                         {reports.map((r) => {
-                            const s = statusInfo[r.status] ?? statusInfo.pending;
+                            const s =
+                                statusInfo[r.status] ?? statusInfo.pending;
                             const Icon = s.icon;
                             return (
-                                <li key={r.id} className="space-y-2 py-4 first:pt-0 last:pb-0">
+                                <li
+                                    key={r.id}
+                                    className="space-y-2 py-4 first:pt-0 last:pb-0"
+                                >
                                     <div className="flex flex-wrap items-start justify-between gap-2">
                                         <div className="min-w-0">
                                             <p className="flex flex-wrap items-center gap-2">
-                                                <span className={`rounded px-2 py-0.5 text-xs font-medium ${typeTone[r.type]}`}>
+                                                <span
+                                                    className={`rounded px-2 py-0.5 text-xs font-medium ${typeTone[r.type]}`}
+                                                >
                                                     {r.type_label}
                                                 </span>
-                                                <span className={`font-semibold ${t.ink}`}>{r.category}</span>
+                                                <span
+                                                    className={`font-semibold ${t.ink}`}
+                                                >
+                                                    {r.category}
+                                                </span>
                                             </p>
-                                            <p className={`mt-1 text-xs ${t.muted}`}>
+                                            <p
+                                                className={`mt-1 text-xs ${t.muted}`}
+                                            >
                                                 Sent {when(r.created_at)}
-                                                {r.trip?.party ? ` · ${partyLabel} ${r.trip.party}` : ''}
-                                                {r.trip?.reference ? ` · Trip ${r.trip.reference}` : ''}
+                                                {r.trip?.party
+                                                    ? ` · ${partyLabel} ${r.trip.party}`
+                                                    : ''}
+                                                {r.trip?.reference
+                                                    ? ` · Trip ${r.trip.reference}`
+                                                    : ''}
                                             </p>
                                             {r.type === 'incident' && (
-                                                <p className={`text-xs ${t.muted}`}>
-                                                    Happened {when(r.occurred_at)}
-                                                    {r.location ? ` · ${r.location}` : ''}
+                                                <p
+                                                    className={`text-xs ${t.muted}`}
+                                                >
+                                                    Happened{' '}
+                                                    {when(r.occurred_at)}
+                                                    {r.location
+                                                        ? ` · ${r.location}`
+                                                        : ''}
                                                 </p>
                                             )}
                                         </div>
-                                        <span className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium whitespace-nowrap ${s.tone}`}>
-                                            <Icon className="size-3.5" aria-hidden />
+                                        <span
+                                            className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium whitespace-nowrap ${s.tone}`}
+                                        >
+                                            <Icon
+                                                className="size-3.5"
+                                                aria-hidden
+                                            />
                                             {s.label}
                                         </span>
                                     </div>
-                                    <p className="text-sm leading-relaxed whitespace-pre-line">{r.description}</p>
+                                    <p className="text-sm leading-relaxed whitespace-pre-line">
+                                        {r.description}
+                                    </p>
                                     {r.response && (
-                                        <div className={`rounded-md border px-3 py-2.5 text-sm ${t.inner}`}>
-                                            <p className={`text-xs font-semibold ${t.muted}`}>
-                                                {r.status === 'resolved' ? 'Response from support' : 'Why it was not accepted'}
-                                                {r.resolved_at ? ` · ${when(r.resolved_at)}` : ''}
+                                        <div
+                                            className={`rounded-md border px-3 py-2.5 text-sm ${t.inner}`}
+                                        >
+                                            <p
+                                                className={`text-xs font-semibold ${t.muted}`}
+                                            >
+                                                {r.status === 'resolved'
+                                                    ? 'Response from support'
+                                                    : 'Why it was not accepted'}
+                                                {r.resolved_at
+                                                    ? ` · ${when(r.resolved_at)}`
+                                                    : ''}
                                             </p>
-                                            <p className="mt-1 whitespace-pre-line">{r.response}</p>
+                                            <p className="mt-1 whitespace-pre-line">
+                                                {r.response}
+                                            </p>
                                         </div>
                                     )}
                                 </li>

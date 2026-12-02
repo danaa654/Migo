@@ -8,6 +8,7 @@ import {
     Bike,
     CalendarDays,
     ChartBar,
+    CloudRain,
     CreditCard,
     LayoutDashboard,
     LogOut,
@@ -47,17 +48,78 @@ type Shared = {
 
 /** Each item belongs to an area; the server decides which areas a staff role has (AdminProfile::AREAS). */
 const nav: { label: string; href: string; icon: LucideIcon; area: string }[] = [
-    { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard, area: 'dashboard' },
-    { label: 'Dashboard', href: '/admin/support/dashboard', icon: LayoutDashboard, area: 'support_dashboard' },
-    { label: 'Rider Management', href: '/admin/riders', icon: Bike, area: 'riders' },
-    { label: 'Subscription Management', href: '/admin/subscriptions', icon: CreditCard, area: 'subscriptions' },
-    { label: 'Passenger Management', href: '/admin/passengers', icon: Users, area: 'passengers' },
-    { label: 'Booking Management', href: '/admin/bookings', icon: Map, area: 'bookings' },
-    { label: 'Support Center', href: '/admin/complaints', icon: MessageSquareWarning, area: 'support' },
-    { label: 'Reports and Analytics', href: '/admin/reports', icon: ChartBar, area: 'reports' },
-    { label: 'Notifications', href: '/admin/notifications', icon: Bell, area: 'notifications' },
-    { label: 'Staff Accounts', href: '/admin/staff', icon: UserCog, area: 'staff' },
-    { label: 'Admin Settings', href: '/admin/settings', icon: Settings, area: 'settings' },
+    {
+        label: 'Dashboard',
+        href: '/admin/dashboard',
+        icon: LayoutDashboard,
+        area: 'dashboard',
+    },
+    {
+        label: 'Dashboard',
+        href: '/admin/support/dashboard',
+        icon: LayoutDashboard,
+        area: 'support_dashboard',
+    },
+    {
+        label: 'Rider Management',
+        href: '/admin/riders',
+        icon: Bike,
+        area: 'riders',
+    },
+    {
+        label: 'Subscription Management',
+        href: '/admin/subscriptions',
+        icon: CreditCard,
+        area: 'subscriptions',
+    },
+    {
+        label: 'Passenger Management',
+        href: '/admin/passengers',
+        icon: Users,
+        area: 'passengers',
+    },
+    {
+        label: 'Booking Management',
+        href: '/admin/bookings',
+        icon: Map,
+        area: 'bookings',
+    },
+    {
+        label: 'Support Center',
+        href: '/admin/complaints',
+        icon: MessageSquareWarning,
+        area: 'support',
+    },
+    {
+        label: 'UlanAlert',
+        href: '/admin/weather',
+        icon: CloudRain,
+        area: 'weather',
+    },
+    {
+        label: 'Reports and Analytics',
+        href: '/admin/reports',
+        icon: ChartBar,
+        area: 'reports',
+    },
+    {
+        label: 'Notifications',
+        href: '/admin/notifications',
+        icon: Bell,
+        area: 'notifications',
+    },
+    {
+        label: 'Staff Accounts',
+        href: '/admin/staff',
+        icon: UserCog,
+        area: 'staff',
+    },
+    {
+        label: 'Admin Settings',
+        href: '/admin/settings',
+        icon: Settings,
+        area: 'settings',
+    },
     // Every staff role has its own profile (change password, profile photo): shown to everyone.
     { label: 'Profile', href: '/admin/profile', icon: UserRound, area: '*' },
 ];
@@ -269,7 +331,9 @@ export default function AdminLayout({
                         <Link
                             href="/admin/profile"
                             title="My Profile"
-                            aria-current={path === '/admin/profile' ? 'page' : undefined}
+                            aria-current={
+                                path === '/admin/profile' ? 'page' : undefined
+                            }
                             onClick={() => setDrawer(false)}
                             className={`-m-1 flex items-center gap-3 rounded-lg p-1 transition-colors hover:bg-m-mint/60 ${ring} ${path === '/admin/profile' ? 'bg-m-mint/90' : ''} ${collapsed ? 'lg:justify-center' : ''}`}
                         >
@@ -310,13 +374,16 @@ export default function AdminLayout({
                 </aside>
 
                 {/* Plain background: soft transparent circles */}
-                <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden dark:opacity-60">
+                <div
+                    aria-hidden
+                    className="pointer-events-none fixed inset-0 z-0 overflow-hidden dark:opacity-60"
+                >
                     <span className="absolute top-[8%] left-[28%] size-72 rounded-full bg-m-forest/[0.07]" />
                     <span className="absolute top-[-4rem] right-[8%] size-96 rounded-full bg-[#F28C28]/[0.06]" />
                     <span className="absolute top-[42%] right-[-5rem] size-80 rounded-full bg-m-forest/[0.06]" />
                     <span className="absolute top-[58%] left-[22%] size-56 rounded-full bg-[#F28C28]/[0.05]" />
                     <span className="absolute bottom-[-6rem] left-[40%] size-96 rounded-full bg-m-forest/[0.07]" />
-                    <span className="absolute bottom-[12%] right-[22%] size-40 rounded-full bg-m-forest/[0.05]" />
+                    <span className="absolute right-[22%] bottom-[12%] size-40 rounded-full bg-m-forest/[0.05]" />
                     <span className="absolute top-[24%] left-[58%] size-24 rounded-full bg-[#F28C28]/[0.05]" />
                 </div>
 
@@ -333,11 +400,16 @@ export default function AdminLayout({
                             >
                                 <Menu className="size-5" />
                             </button>
-                            <h1 className="text-base font-bold text-m-ink">{title}</h1>
+                            <h1 className="text-base font-bold text-m-ink">
+                                {title}
+                            </h1>
                         </div>
                         <div className="flex items-center gap-2 sm:gap-3">
                             <WeatherChip />
-                            <span aria-hidden className="hidden h-6 w-px bg-m-line md:block" />
+                            <span
+                                aria-hidden
+                                className="hidden h-6 w-px bg-m-line md:block"
+                            />
                             <span className="hidden items-center gap-2 text-xs font-medium text-m-body md:flex">
                                 <CalendarDays className="size-4 text-m-accent" />
                                 {today}
@@ -442,7 +514,7 @@ export default function AdminLayout({
                         </div>
                     </header>
                     {admin?.areas?.includes('support') && <SosAlarm />}
-                    <main className="relative z-10 mx-auto min-w-0 max-w-[1400px] p-3 pb-20 sm:p-5 sm:pb-24">
+                    <main className="relative z-10 mx-auto max-w-[1400px] min-w-0 p-3 pb-20 sm:p-5 sm:pb-24">
                         {children}
                     </main>
                 </div>

@@ -166,8 +166,8 @@ export default function BikerServiceRequests({
                 <section className="overflow-hidden rounded-xl border border-[var(--b-line)] bg-[var(--b-card)] shadow-sm">
                     {requests === null ? (
                         <p className="p-6 text-sm text-[var(--b-muted)]">
-                            Service request data is not yet available. Please try
-                            again in a moment.
+                            Service request data is not yet available. Please
+                            try again in a moment.
                         </p>
                     ) : requests.data.length === 0 ? (
                         <div className="flex flex-col items-center px-6 py-12 text-center">
@@ -227,7 +227,8 @@ export default function BikerServiceRequests({
                                                 <span>{when(t.date)}</span>
                                                 {t.distance != null && (
                                                     <span>
-                                                        {t.distance.toFixed(1)} km
+                                                        {t.distance.toFixed(1)}{' '}
+                                                        km
                                                     </span>
                                                 )}
                                                 {t.passenger && (
@@ -250,7 +251,10 @@ export default function BikerServiceRequests({
                                                     href={`/biker/complaints?booking=${t.id}`}
                                                     className={`inline-flex items-center gap-1 rounded-md border border-[var(--b-line)] px-2.5 py-1 text-xs font-medium text-[var(--b-body)] transition hover:bg-[var(--b-page)] ${ring}`}
                                                 >
-                                                    <Flag className="size-3" aria-hidden />
+                                                    <Flag
+                                                        className="size-3"
+                                                        aria-hidden
+                                                    />
                                                     Report passenger
                                                 </Link>
                                             )}
@@ -279,7 +283,8 @@ export default function BikerServiceRequests({
                             className="flex items-center justify-between gap-3 border-t border-[var(--b-line)] px-5 py-3 text-sm"
                         >
                             <span className="text-[var(--b-muted)]">
-                                {requests.from}–{requests.to} of {requests.total}
+                                {requests.from}–{requests.to} of{' '}
+                                {requests.total}
                             </span>
                             <span className="flex gap-2">
                                 <button
@@ -290,13 +295,17 @@ export default function BikerServiceRequests({
                                     }
                                     className={`inline-flex items-center gap-1 rounded-md border border-[var(--b-line)] px-3 py-1.5 font-semibold transition hover:bg-[var(--b-page)] disabled:opacity-40 ${ring}`}
                                 >
-                                    <ChevronLeft className="size-4" aria-hidden />{' '}
+                                    <ChevronLeft
+                                        className="size-4"
+                                        aria-hidden
+                                    />{' '}
                                     Prev
                                 </button>
                                 <button
                                     type="button"
                                     disabled={
-                                        requests.current_page >= requests.last_page
+                                        requests.current_page >=
+                                        requests.last_page
                                     }
                                     onClick={() =>
                                         go(filter, requests.current_page + 1)
@@ -304,7 +313,10 @@ export default function BikerServiceRequests({
                                     className={`inline-flex items-center gap-1 rounded-md border border-[var(--b-line)] px-3 py-1.5 font-semibold transition hover:bg-[var(--b-page)] disabled:opacity-40 ${ring}`}
                                 >
                                     Next{' '}
-                                    <ChevronRight className="size-4" aria-hidden />
+                                    <ChevronRight
+                                        className="size-4"
+                                        aria-hidden
+                                    />
                                 </button>
                             </span>
                         </nav>

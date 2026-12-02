@@ -173,9 +173,7 @@ export function FileField({
                         *
                     </span>
                 ) : (
-                    <span className="font-normal text-m-muted">
-                        (optional)
-                    </span>
+                    <span className="font-normal text-m-muted">(optional)</span>
                 )}
             </label>
             <input

@@ -47,7 +47,8 @@ export function useNearbyRiders(
                     headers: { Accept: 'application/json' },
                     signal: ctrl.signal,
                 });
-                if (res.ok && !stopped) setData((await res.json()) as NearbyRiders);
+                if (res.ok && !stopped)
+                    setData((await res.json()) as NearbyRiders);
             } catch {
                 /* offline or aborted: keep showing the last answer */
             }

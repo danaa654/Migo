@@ -368,10 +368,7 @@ export default function RiderShow({
                 <Card
                     title="Application and Account History"
                     right={
-                        <History
-                            className="size-4 text-m-muted"
-                            aria-hidden
-                        />
+                        <History className="size-4 text-m-muted" aria-hidden />
                     }
                 >
                     {history.length === 0 ? (

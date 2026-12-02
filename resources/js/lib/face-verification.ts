@@ -20,9 +20,18 @@ export type RuleId =
 
 export type RuleStatus = 'pass' | 'fail' | 'pending';
 
-export type RuleResult = { id: RuleId; label: string; status: RuleStatus; message: string };
+export type RuleResult = {
+    id: RuleId;
+    label: string;
+    status: RuleStatus;
+    message: string;
+};
 
-export type FaceCheck = { ok: boolean; rules: RuleResult[]; debug: Record<string, number | string> };
+export type FaceCheck = {
+    ok: boolean;
+    rules: RuleResult[];
+    debug: Record<string, number | string>;
+};
 
 /** Tunable thresholds. Set localStorage "faceDebug" to "1" to see the live scores on the camera screen. */
 export const T = {
@@ -57,7 +66,16 @@ const LABELS: Record<RuleId, string> = {
     light: 'Good lighting, sharp image',
 };
 
-const ORDER: RuleId[] = ['face', 'single', 'framing', 'pose', 'eyes', 'glasses', 'real', 'light'];
+const ORDER: RuleId[] = [
+    'face',
+    'single',
+    'framing',
+    'pose',
+    'eyes',
+    'glasses',
+    'real',
+    'light',
+];
 
 export type Verifier = {
     /** Analyse one frame (a canvas the caller has drawn the current video frame onto). */
@@ -122,13 +140,24 @@ type Pt = number[];
 const dist = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 /** Gray image + mean absolute gradient helper. */
-function grayOf(canvas: HTMLCanvasElement): { g: Float32Array; w: number; h: number } {
+function grayOf(canvas: HTMLCanvasElement): {
+    g: Float32Array;
+    w: number;
+    h: number;
+} {
     const w = canvas.width;
     const h = canvas.height;
-    const { data } = (canvas.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D).getImageData(0, 0, w, h);
+    const { data } = (
+        canvas.getContext('2d', {
+            willReadFrequently: true,
+        }) as CanvasRenderingContext2D
+    ).getImageData(0, 0, w, h);
     const g = new Float32Array(w * h);
     for (let i = 0; i < g.length; i++)
-        g[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
+        g[i] =
+            0.299 * data[i * 4] +
+            0.587 * data[i * 4 + 1] +
+            0.114 * data[i * 4 + 2];
 
     return { g, w, h };
 }
@@ -145,7 +174,13 @@ function clampRect(img: Gray, x0: number, y0: number, x1: number, y1: number) {
 }
 
 /** Mean luminance of a rectangle. */
-function meanLum(img: Gray, x0: number, y0: number, x1: number, y1: number): number {
+function meanLum(
+    img: Gray,
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+): number {
     const r = clampRect(img, x0, y0, x1, y1);
     let s = 0;
     let n = 0;
@@ -159,13 +194,21 @@ function meanLum(img: Gray, x0: number, y0: number, x1: number, y1: number): num
 }
 
 /** Mean |vertical gradient| (horizontal edges: frame rims, bridge) of a rectangle. */
-function meanGy(img: Gray, x0: number, y0: number, x1: number, y1: number): number {
+function meanGy(
+    img: Gray,
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+): number {
     const r = clampRect(img, x0, y0, x1, y1);
     let s = 0;
     let n = 0;
     for (let y = r.y0; y <= r.y1; y++)
         for (let x = r.x0; x <= r.x1; x++) {
-            s += Math.abs(img.g[(y + 1) * img.w + x] - img.g[(y - 1) * img.w + x]);
+            s += Math.abs(
+                img.g[(y + 1) * img.w + x] - img.g[(y - 1) * img.w + x],
+            );
             n++;
         }
 
@@ -173,7 +216,13 @@ function meanGy(img: Gray, x0: number, y0: number, x1: number, y1: number): numb
 }
 
 /** Variance of the Laplacian inside a rectangle: low = blurry. */
-function sharpness(img: Gray, x0: number, y0: number, x1: number, y1: number): number {
+function sharpness(
+    img: Gray,
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+): number {
     const r = clampRect(img, x0, y0, x1, y1);
     let s = 0;
     let q = 0;
@@ -181,7 +230,12 @@ function sharpness(img: Gray, x0: number, y0: number, x1: number, y1: number): n
     for (let y = r.y0; y <= r.y1; y++)
         for (let x = r.x0; x <= r.x1; x++) {
             const i = y * img.w + x;
-            const l = img.g[i - 1] + img.g[i + 1] + img.g[i - img.w] + img.g[i + img.w] - 4 * img.g[i];
+            const l =
+                img.g[i - 1] +
+                img.g[i + 1] +
+                img.g[i - img.w] +
+                img.g[i + img.w] -
+                4 * img.g[i];
             s += l;
             q += l * l;
             n++;
@@ -197,35 +251,78 @@ function glassesScores(img: Gray, m: Pt[]) {
         { outer: m[33], inner: m[133] },
         { outer: m[263], inner: m[362] },
     ];
-    const ew = (dist(eyes[0].outer, eyes[0].inner) + dist(eyes[1].outer, eyes[1].inner)) / 2;
-    const centers = eyes.map((e) => [(e.outer[0] + e.inner[0]) / 2, (e.outer[1] + e.inner[1]) / 2]);
+    const ew =
+        (dist(eyes[0].outer, eyes[0].inner) +
+            dist(eyes[1].outer, eyes[1].inner)) /
+        2;
+    const centers = eyes.map((e) => [
+        (e.outer[0] + e.inner[0]) / 2,
+        (e.outer[1] + e.inner[1]) / 2,
+    ]);
 
     let rim = 0;
     let dark = 1;
     let skin = 0;
     for (const c of centers) {
-        const lower = meanGy(img, c[0] - 0.9 * ew, c[1] + 0.45 * ew, c[0] + 0.9 * ew, c[1] + 0.8 * ew);
-        const cheek = meanGy(img, c[0] - 0.9 * ew, c[1] + 1.2 * ew, c[0] + 0.9 * ew, c[1] + 1.55 * ew);
+        const lower = meanGy(
+            img,
+            c[0] - 0.9 * ew,
+            c[1] + 0.45 * ew,
+            c[0] + 0.9 * ew,
+            c[1] + 0.8 * ew,
+        );
+        const cheek = meanGy(
+            img,
+            c[0] - 0.9 * ew,
+            c[1] + 1.2 * ew,
+            c[0] + 0.9 * ew,
+            c[1] + 1.55 * ew,
+        );
         rim = Math.max(rim, (lower + 1) / (cheek + 1));
         skin += cheek / 2;
-        const eyeBox = meanLum(img, c[0] - 0.6 * ew, c[1] - 0.2 * ew, c[0] + 0.6 * ew, c[1] + 0.2 * ew);
-        const cheekLum = meanLum(img, c[0] - 0.6 * ew, c[1] + 1.2 * ew, c[0] + 0.6 * ew, c[1] + 1.5 * ew);
+        const eyeBox = meanLum(
+            img,
+            c[0] - 0.6 * ew,
+            c[1] - 0.2 * ew,
+            c[0] + 0.6 * ew,
+            c[1] + 0.2 * ew,
+        );
+        const cheekLum = meanLum(
+            img,
+            c[0] - 0.6 * ew,
+            c[1] + 1.2 * ew,
+            c[0] + 0.6 * ew,
+            c[1] + 1.5 * ew,
+        );
         dark = Math.min(dark, eyeBox / Math.max(1, cheekLum));
     }
-    const mid = [(centers[0][0] + centers[1][0]) / 2, (centers[0][1] + centers[1][1]) / 2];
-    const bridgeGy = meanGy(img, mid[0] - 0.22 * ew, mid[1] - 0.25 * ew, mid[0] + 0.22 * ew, mid[1] + 0.25 * ew);
+    const mid = [
+        (centers[0][0] + centers[1][0]) / 2,
+        (centers[0][1] + centers[1][1]) / 2,
+    ];
+    const bridgeGy = meanGy(
+        img,
+        mid[0] - 0.22 * ew,
+        mid[1] - 0.25 * ew,
+        mid[0] + 0.22 * ew,
+        mid[1] + 0.25 * ew,
+    );
 
     return { rim, dark, bridge: (bridgeGy + 1) / (skin + 1) };
 }
 
-async function analyse(human: Human, frame: HTMLCanvasElement): Promise<FaceCheck> {
+async function analyse(
+    human: Human,
+    frame: HTMLCanvasElement,
+): Promise<FaceCheck> {
     const res = await human.detect(frame);
     const faces = res.face as FaceResult[];
     const debug: Record<string, number | string> = { faces: faces.length };
 
     const status = (): Record<RuleId, RuleResult> => {
         const o = {} as Record<RuleId, RuleResult>;
-        for (const id of ORDER) o[id] = { id, label: LABELS[id], status: 'pending', message: '' };
+        for (const id of ORDER)
+            o[id] = { id, label: LABELS[id], status: 'pending', message: '' };
 
         return o;
     };
@@ -244,9 +341,14 @@ async function analyse(human: Human, frame: HTMLCanvasElement): Promise<FaceChec
     };
 
     // Rule 1: a human face must be detected.
-    const strong = faces.filter((f) => (f.faceScore ?? f.score ?? 0) >= T.minFaceConfidence);
+    const strong = faces.filter(
+        (f) => (f.faceScore ?? f.score ?? 0) >= T.minFaceConfidence,
+    );
     if (strong.length === 0) {
-        fail('face', 'No human face detected. Your face must be visible in the frame.');
+        fail(
+            'face',
+            'No human face detected. Your face must be visible in the frame.',
+        );
 
         return done();
     }
@@ -254,7 +356,10 @@ async function analyse(human: Human, frame: HTMLCanvasElement): Promise<FaceChec
 
     // Rule 2: only one person.
     if (faces.length > 1) {
-        fail('single', 'More than one face detected. Only you may be in the photo.');
+        fail(
+            'single',
+            'More than one face detected. Only you may be in the photo.',
+        );
 
         return done();
     }
@@ -272,16 +377,32 @@ async function analyse(human: Human, frame: HTMLCanvasElement): Promise<FaceChec
 
     // Rule 3: whole face inside the frame, big enough and centred.
     if (bx < 0 || by < 0 || bx + bw > W || by + bh > H)
-        fail('framing', 'Your face is cut off. Keep your whole face (forehead to chin) inside the frame.');
-    else if (share < T.minFaceShare) fail('framing', 'Your face is too far away. Move closer to the camera.');
-    else if (share > T.maxFaceShare) fail('framing', 'Your face is too close. Move back a little.');
-    else if (cx < T.centerX[0] || cx > T.centerX[1] || cy < T.centerY[0] || cy > T.centerY[1])
+        fail(
+            'framing',
+            'Your face is cut off. Keep your whole face (forehead to chin) inside the frame.',
+        );
+    else if (share < T.minFaceShare)
+        fail(
+            'framing',
+            'Your face is too far away. Move closer to the camera.',
+        );
+    else if (share > T.maxFaceShare)
+        fail('framing', 'Your face is too close. Move back a little.');
+    else if (
+        cx < T.centerX[0] ||
+        cx > T.centerX[1] ||
+        cy < T.centerY[0] ||
+        cy > T.centerY[1]
+    )
         fail('framing', 'Center your face inside the oval guide.');
     else pass('framing');
 
     const m = (f.mesh ?? []) as Pt[];
     if (m.length < 468) {
-        fail('pose', 'Face landmarks could not be read. Face the camera in good light.');
+        fail(
+            'pose',
+            'Face landmarks could not be read. Face the camera in good light.',
+        );
 
         return done();
     }
@@ -290,14 +411,26 @@ async function analyse(human: Human, frame: HTMLCanvasElement): Promise<FaceChec
     const ang = f.rotation?.angle;
     debug.yaw = +(ang?.yaw ?? 0).toFixed(2);
     debug.pitch = +(ang?.pitch ?? 0).toFixed(2);
-    if (ang && (Math.abs(ang.yaw) > T.maxYaw || Math.abs(ang.pitch) > T.maxPitch || Math.abs(ang.roll) > T.maxRoll))
-        fail('pose', 'Look straight at the camera. Do not turn or tilt your head.');
+    if (
+        ang &&
+        (Math.abs(ang.yaw) > T.maxYaw ||
+            Math.abs(ang.pitch) > T.maxPitch ||
+            Math.abs(ang.roll) > T.maxRoll)
+    )
+        fail(
+            'pose',
+            'Look straight at the camera. Do not turn or tilt your head.',
+        );
     else pass('pose');
 
     // Rule 5: eyes open (eye aspect ratio from the mesh).
-    const ear = (dist(m[159], m[145]) / dist(m[33], m[133]) + dist(m[386], m[374]) / dist(m[263], m[362])) / 2;
+    const ear =
+        (dist(m[159], m[145]) / dist(m[33], m[133]) +
+            dist(m[386], m[374]) / dist(m[263], m[362])) /
+        2;
     debug.eyeOpen = +ear.toFixed(2);
-    if (ear < T.minEyeOpen) fail('eyes', 'Your eyes must be open and clearly visible.');
+    if (ear < T.minEyeOpen)
+        fail('eyes', 'Your eyes must be open and clearly visible.');
     else pass('eyes');
 
     // Rule 6: no glasses or sunglasses.
@@ -306,8 +439,13 @@ async function analyse(human: Human, frame: HTMLCanvasElement): Promise<FaceChec
     debug.rim = +gl.rim.toFixed(2);
     debug.bridge = +gl.bridge.toFixed(2);
     debug.eyeDark = +gl.dark.toFixed(2);
-    if (gl.dark < T.eyeDarkRatio) fail('glasses', 'Sunglasses or covered eyes detected. Remove them and show your eyes.');
-    else if (gl.rim > T.rimRatio || gl.bridge > T.bridgeRatio) fail('glasses', 'Glasses detected. Please remove your eyeglasses.');
+    if (gl.dark < T.eyeDarkRatio)
+        fail(
+            'glasses',
+            'Sunglasses or covered eyes detected. Remove them and show your eyes.',
+        );
+    else if (gl.rim > T.rimRatio || gl.bridge > T.bridgeRatio)
+        fail('glasses', 'Glasses detected. Please remove your eyeglasses.');
     else pass('glasses');
 
     // Rule 7: a real, live face, not a picture on a phone/tablet/screen or on paper.
@@ -316,7 +454,10 @@ async function analyse(human: Human, frame: HTMLCanvasElement): Promise<FaceChec
     debug.real = +real.toFixed(2);
     debug.live = +live.toFixed(2);
     if (real < T.minRealScore || live < T.minLiveScore)
-        fail('real', 'A photo of a picture was detected. Show your real face, not a photo on a screen or paper.');
+        fail(
+            'real',
+            'A photo of a picture was detected. Show your real face, not a photo on a screen or paper.',
+        );
     else pass('real');
 
     // Rule 8: lighting and sharpness measured on the face itself.
@@ -324,9 +465,15 @@ async function analyse(human: Human, frame: HTMLCanvasElement): Promise<FaceChec
     const sharp = sharpness(img, bx, by, bx + bw, by + bh);
     debug.bright = Math.round(bright);
     debug.sharp = +sharp.toFixed(1);
-    if (bright < T.minBrightness) fail('light', 'Too dark. Move to a well-lit area.');
-    else if (bright > T.maxBrightness) fail('light', 'Too bright. Avoid strong light directly on your face.');
-    else if (sharp < T.minSharpness) fail('light', 'The image is blurry. Hold still and keep the camera steady.');
+    if (bright < T.minBrightness)
+        fail('light', 'Too dark. Move to a well-lit area.');
+    else if (bright > T.maxBrightness)
+        fail('light', 'Too bright. Avoid strong light directly on your face.');
+    else if (sharp < T.minSharpness)
+        fail(
+            'light',
+            'The image is blurry. Hold still and keep the camera steady.',
+        );
     else pass('light');
 
     return done();

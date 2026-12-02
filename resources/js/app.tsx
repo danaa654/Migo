@@ -1,10 +1,37 @@
 import { createInertiaApp } from '@inertiajs/react';
+import { useEffect } from 'react';
+import type { ReactNode } from 'react';
+import LoginSplash from '@/components/login-splash';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+
+// Hides the boot skeleton from app.blade.php once React has mounted, so the
+// first open cross-fades from skeleton to the real page.
+function BootGate({ children }: { children: ReactNode }) {
+    useEffect(() => {
+        (
+            window as unknown as { __bootProgress?: (n: number) => void }
+        ).__bootProgress?.(100);
+
+        const timer = window.setTimeout(() => {
+            document.documentElement.classList.add('app-ready');
+            const skeleton = document.getElementById('boot-skeleton');
+
+            if (skeleton) {
+                skeleton.classList.add('is-done');
+                window.setTimeout(() => skeleton.remove(), 600);
+            }
+        }, 150); // let the bar visibly reach 100% first
+
+        return () => window.clearTimeout(timer);
+    }, []);
+
+    return <>{children}</>;
+}
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -37,10 +64,13 @@ void createInertiaApp({
     strictMode: true,
     withApp(app) {
         return (
-            <TooltipProvider delayDuration={0}>
-                {app}
-                <Toaster />
-            </TooltipProvider>
+            <BootGate>
+                <TooltipProvider delayDuration={0}>
+                    {app}
+                    <Toaster />
+                    <LoginSplash />
+                </TooltipProvider>
+            </BootGate>
         );
     },
     progress: {

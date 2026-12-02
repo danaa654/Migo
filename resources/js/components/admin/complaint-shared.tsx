@@ -36,7 +36,9 @@ const pill =
     'inline-block whitespace-nowrap rounded px-2 py-0.5 text-xs font-medium capitalize';
 
 export const ComplaintStatusBadge = ({ status }: { status: string }) => (
-    <span className={`${pill} ${statusTone[status] ?? 'bg-m-page text-m-muted'}`}>
+    <span
+        className={`${pill} ${statusTone[status] ?? 'bg-m-page text-m-muted'}`}
+    >
         {pretty(status)}
     </span>
 );
@@ -54,7 +56,9 @@ const kindLabel: Record<string, string> = {
 
 /** The report type: Complaint, Support request or Incident. */
 export const TypeBadge = ({ type }: { type: string }) => (
-    <span className={`${pill} ${kindTone[type] ?? 'bg-m-page text-m-muted'}`}>{kindLabel[type] ?? type}</span>
+    <span className={`${pill} ${kindTone[type] ?? 'bg-m-page text-m-muted'}`}>
+        {kindLabel[type] ?? type}
+    </span>
 );
 
 /** Incident reports are safety reports: flagged and listed first. */
@@ -193,7 +197,10 @@ export function ComplaintActionDialog({
     // A support request is simply answered: no finding, no points.
     const resolving = action === 'resolve' && !!penalty && !isSupport;
     const upheld = resolving && finding === 'upheld';
-    const after = upheld && penalty?.points ? (penalty.active_points ?? 0) + (penalty.points[severity] ?? 0) : 0;
+    const after =
+        upheld && penalty?.points
+            ? (penalty.active_points ?? 0) + (penalty.points[severity] ?? 0)
+            : 0;
 
     function submit() {
         if (!complaint || !action || !def || busy) return;
@@ -205,7 +212,9 @@ export function ComplaintActionDialog({
             setError('Please write at least 5 characters.');
             return;
         }
-        const body: Record<string, string> = def.reasonLabel ? { reason: reason.trim() } : {};
+        const body: Record<string, string> = def.reasonLabel
+            ? { reason: reason.trim() }
+            : {};
         if (action === 'resolve' && isSupport) body.finding = 'not_upheld';
         if (resolving) {
             body.finding = finding;
@@ -214,24 +223,20 @@ export function ComplaintActionDialog({
                 body.action = penaltyAction;
             }
         }
-        router.post(
-            `/admin/complaints/${complaint.id}/${action}`,
-            body,
-            {
-                preserveScroll: true,
-                onStart: () => setBusy(true),
-                onSuccess: () => onClose(),
-                onError: (e) =>
-                    setError(
-                        e.reason ??
-                            e.finding ??
-                            e.severity ??
-                            e.action ??
-                            'Something went wrong. Please try again.',
-                    ),
-                onFinish: () => setBusy(false),
-            },
-        );
+        router.post(`/admin/complaints/${complaint.id}/${action}`, body, {
+            preserveScroll: true,
+            onStart: () => setBusy(true),
+            onSuccess: () => onClose(),
+            onError: (e) =>
+                setError(
+                    e.reason ??
+                        e.finding ??
+                        e.severity ??
+                        e.action ??
+                        'Something went wrong. Please try again.',
+                ),
+            onFinish: () => setBusy(false),
+        });
     }
 
     return (
@@ -255,20 +260,30 @@ export function ComplaintActionDialog({
                         </DialogHeader>
                         {resolving && !penalty?.can_uphold && (
                             <p className="rounded-md border border-m-line bg-m-page px-3 py-2 text-xs text-m-muted">
-                                This report has no one recorded as the person it is against, so it can only be
-                                closed with no violation found.
+                                This report has no one recorded as the person it
+                                is against, so it can only be closed with no
+                                violation found.
                             </p>
                         )}
                         {resolving && (
                             <fieldset className="space-y-3">
                                 <legend className="mb-1.5 text-sm font-medium">
-                                    Finding <span className="text-m-red">*</span>
+                                    Finding{' '}
+                                    <span className="text-m-red">*</span>
                                 </legend>
                                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                     {(
                                         [
-                                            ['upheld', 'Upheld', 'A violation happened. Penalty points are added.'],
-                                            ['not_upheld', 'Not upheld', 'No violation found. No points are added.'],
+                                            [
+                                                'upheld',
+                                                'Upheld',
+                                                'A violation happened. Penalty points are added.',
+                                            ],
+                                            [
+                                                'not_upheld',
+                                                'Not upheld',
+                                                'No violation found. No points are added.',
+                                            ],
                                         ] as const
                                     ).map(([value, label, hint]) => (
                                         <label
@@ -281,7 +296,11 @@ export function ComplaintActionDialog({
                                                     name="complaint-finding"
                                                     value={value}
                                                     checked={finding === value}
-                                                    disabled={busy || (value === 'upheld' && !penalty?.can_uphold)}
+                                                    disabled={
+                                                        busy ||
+                                                        (value === 'upheld' &&
+                                                            !penalty?.can_uphold)
+                                                    }
                                                     onChange={() => {
                                                         setFinding(value);
                                                         setError(null);
@@ -289,7 +308,9 @@ export function ComplaintActionDialog({
                                                 />
                                                 {label}
                                             </span>
-                                            <span className="mt-0.5 text-xs text-m-muted">{hint}</span>
+                                            <span className="mt-0.5 text-xs text-m-muted">
+                                                {hint}
+                                            </span>
                                         </label>
                                     ))}
                                 </div>
@@ -298,7 +319,10 @@ export function ComplaintActionDialog({
                                     <div className="space-y-3 rounded-md border border-m-line bg-m-page p-3">
                                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                             <div>
-                                                <label htmlFor="penalty-severity" className="mb-1 block text-xs font-medium">
+                                                <label
+                                                    htmlFor="penalty-severity"
+                                                    className="mb-1 block text-xs font-medium"
+                                                >
                                                     How serious?
                                                 </label>
                                                 <select
@@ -306,39 +330,81 @@ export function ComplaintActionDialog({
                                                     value={severity}
                                                     disabled={busy}
                                                     onChange={(e) => {
-                                                        setSeverity(e.target.value);
-                                                        setPenaltyAction(penalty.suggestions?.[e.target.value] ?? 'none');
+                                                        setSeverity(
+                                                            e.target.value,
+                                                        );
+                                                        setPenaltyAction(
+                                                            penalty
+                                                                .suggestions?.[
+                                                                e.target.value
+                                                            ] ?? 'none',
+                                                        );
                                                     }}
                                                     className="w-full rounded-md border border-m-line bg-m-card px-2.5 py-2 text-sm outline-none focus:border-m-accent"
                                                 >
-                                                    <option value="minor">Minor (+{penalty.points?.minor ?? 1} point)</option>
-                                                    <option value="serious">Serious (+{penalty.points?.serious ?? 3} points)</option>
+                                                    <option value="minor">
+                                                        Minor (+
+                                                        {penalty.points
+                                                            ?.minor ?? 1}{' '}
+                                                        point)
+                                                    </option>
+                                                    <option value="serious">
+                                                        Serious (+
+                                                        {penalty.points
+                                                            ?.serious ?? 3}{' '}
+                                                        points)
+                                                    </option>
                                                 </select>
                                             </div>
                                             <div>
-                                                <label htmlFor="penalty-action" className="mb-1 block text-xs font-medium">
+                                                <label
+                                                    htmlFor="penalty-action"
+                                                    className="mb-1 block text-xs font-medium"
+                                                >
                                                     Action
                                                 </label>
                                                 <select
                                                     id="penalty-action"
                                                     value={penaltyAction}
                                                     disabled={busy}
-                                                    onChange={(e) => setPenaltyAction(e.target.value)}
+                                                    onChange={(e) =>
+                                                        setPenaltyAction(
+                                                            e.target.value,
+                                                        )
+                                                    }
                                                     className="w-full rounded-md border border-m-line bg-m-card px-2.5 py-2 text-sm outline-none focus:border-m-accent"
                                                 >
-                                                    {penalty.actions?.map((a) => (
-                                                        <option key={a.key} value={a.key}>
-                                                            {a.label}
-                                                            {penalty.suggestions?.[severity] === a.key ? ' (suggested)' : ''}
-                                                        </option>
-                                                    ))}
+                                                    {penalty.actions?.map(
+                                                        (a) => (
+                                                            <option
+                                                                key={a.key}
+                                                                value={a.key}
+                                                            >
+                                                                {a.label}
+                                                                {penalty
+                                                                    .suggestions?.[
+                                                                    severity
+                                                                ] === a.key
+                                                                    ? ' (suggested)'
+                                                                    : ''}
+                                                            </option>
+                                                        ),
+                                                    )}
                                                 </select>
                                             </div>
                                         </div>
                                         <p className="text-xs text-m-muted">
-                                            Active points now: <strong>{penalty.active_points ?? 0}</strong>. After this:{' '}
-                                            <strong>{after}</strong>. Points expire after {penalty.expiry_days ?? 90} days. The
-                                            person is told the outcome, but never who reported them or what was written.
+                                            Active points now:{' '}
+                                            <strong>
+                                                {penalty.active_points ?? 0}
+                                            </strong>
+                                            . After this:{' '}
+                                            <strong>{after}</strong>. Points
+                                            expire after{' '}
+                                            {penalty.expiry_days ?? 90} days.
+                                            The person is told the outcome, but
+                                            never who reported them or what was
+                                            written.
                                         </p>
                                     </div>
                                 )}
@@ -350,7 +416,8 @@ export function ComplaintActionDialog({
                                     htmlFor="complaint-action-reason"
                                     className="mb-1.5 block text-sm font-medium"
                                 >
-                                    {def.reasonLabel} <span className="text-m-red">*</span>
+                                    {def.reasonLabel}{' '}
+                                    <span className="text-m-red">*</span>
                                 </label>
                                 <textarea
                                     id="complaint-action-reason"
@@ -369,7 +436,10 @@ export function ComplaintActionDialog({
                             </div>
                         )}
                         {error && (
-                            <p role="alert" className="text-xs font-medium text-m-redtext">
+                            <p
+                                role="alert"
+                                className="text-xs font-medium text-m-redtext"
+                            >
                                 {error}
                             </p>
                         )}
@@ -388,7 +458,12 @@ export function ComplaintActionDialog({
                                 disabled={busy}
                                 className={`inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium disabled:opacity-60 ${def.button}`}
                             >
-                                {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
+                                {busy && (
+                                    <Loader2
+                                        className="size-4 animate-spin"
+                                        aria-hidden
+                                    />
+                                )}
                                 {busy ? 'Saving…' : def.confirm}
                             </button>
                         </DialogFooter>

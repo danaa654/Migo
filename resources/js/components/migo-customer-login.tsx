@@ -61,11 +61,14 @@ export function OrDivider() {
 type Method = 'phone' | 'email' | 'password';
 
 // The emailed code has no tab of its own: it opens from "Forgot password?" and the Password tab stays highlighted.
-const methods: { key: 'phone' | 'password'; label: string; icon: LucideIcon }[] =
-    [
-        { key: 'phone', label: 'Phone number', icon: Smartphone },
-        { key: 'password', label: 'Email & password', icon: Lock },
-    ];
+const methods: {
+    key: 'phone' | 'password';
+    label: string;
+    icon: LucideIcon;
+}[] = [
+    { key: 'phone', label: 'Phone number', icon: Smartphone },
+    { key: 'password', label: 'Email & password', icon: Lock },
+];
 
 /**
  * Terms note shared by the customer and rider tabs. Riders cannot sign up here (they apply first),

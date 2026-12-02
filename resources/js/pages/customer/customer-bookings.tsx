@@ -68,7 +68,12 @@ const TABS: { key: Filter; label: string; test: (s: string) => boolean }[] = [
         key: 'cancelled',
         label: 'Cancelled',
         test: (s) =>
-            ['cancelled_by_passenger', 'cancelled_by_rider', 'no_rider_found', 'expired'].includes(s),
+            [
+                'cancelled_by_passenger',
+                'cancelled_by_rider',
+                'no_rider_found',
+                'expired',
+            ].includes(s),
     },
 ];
 
@@ -80,7 +85,9 @@ const infoLine = (b: Booking): string =>
         ? [
               b.recipient_name ? `To ${b.recipient_name}` : null,
               b.item_description,
-              b.package_size ? `${PACKAGE_SIZE_LABEL[b.package_size] ?? b.package_size} package` : null,
+              b.package_size
+                  ? `${PACKAGE_SIZE_LABEL[b.package_size] ?? b.package_size} package`
+                  : null,
           ]
               .filter(Boolean)
               .join(' · ')
@@ -107,7 +114,9 @@ function Row({ k, v }: { k: string; v?: string | null }) {
     return v ? (
         <div className="flex justify-between gap-4">
             <dt className="shrink-0 text-m-body2">{k}</dt>
-            <dd className="text-right font-semibold break-words text-m-ink">{v}</dd>
+            <dd className="text-right font-semibold break-words text-m-ink">
+                {v}
+            </dd>
         </div>
     ) : null;
 }
@@ -121,7 +130,9 @@ export default function CustomerBookings({ status, bookings }: Props) {
     const tab = TABS.find((t) => t.key === filter)!;
     const shown = bookings.filter((b) => tab.test(b.booking_status));
     const count = (k: Filter) =>
-        bookings.filter((b) => TABS.find((t) => t.key === k)!.test(b.booking_status)).length;
+        bookings.filter((b) =>
+            TABS.find((t) => t.key === k)!.test(b.booking_status),
+        ).length;
 
     const confirmCancel = () => {
         if (!toCancel) return;
@@ -142,45 +153,53 @@ export default function CustomerBookings({ status, bookings }: Props) {
     return (
         <CustomerShell title="My Bookings" status={status}>
             <div className="space-y-4 rounded-3xl border border-m-line bg-m-card p-4 shadow-sm sm:p-5">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <h1 className="text-2xl font-semibold text-m-ink">
-                        My Bookings
-                    </h1>
-                    <p className="mt-1 text-sm text-m-muted">
-                        Your rides and deliveries, and their status.
-                    </p>
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <h1 className="text-2xl font-semibold text-m-ink">
+                            My Bookings
+                        </h1>
+                        <p className="mt-1 text-sm text-m-muted">
+                            Your rides and deliveries, and their status.
+                        </p>
+                    </div>
+                    <Link
+                        href="/customer/book"
+                        className={`rounded-full bg-m-forest px-5 py-2 text-sm font-bold text-white transition hover:bg-m-forest-hover ${ring}`}
+                    >
+                        Book a ride
+                    </Link>
                 </div>
-                <Link
-                    href="/customer/book"
-                    className={`rounded-full bg-m-forest px-5 py-2 text-sm font-bold text-white transition hover:bg-m-forest-hover ${ring}`}
-                >
-                    Book a ride
-                </Link>
-            </div>
 
-            <div role="tablist" aria-label="Filter bookings" className="flex gap-1 overflow-x-auto">
-                {TABS.map((t) => {
-                    const on = filter === t.key;
-                    return (
-                        <button
-                            key={t.key}
-                            type="button"
-                            role="tab"
-                            aria-selected={on}
-                            onClick={() => setFilter(t.key)}
-                            className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${ring} ${
-                                on ? 'bg-m-forest text-white' : 'text-m-body hover:bg-m-mint'
-                            }`}
-                        >
-                            {t.label}
-                            <span className={`rounded-full px-1.5 text-xs ${on ? 'bg-white/20' : 'bg-m-soft text-m-muted'}`}>
-                                {count(t.key)}
-                            </span>
-                        </button>
-                    );
-                })}
-            </div>
+                <div
+                    role="tablist"
+                    aria-label="Filter bookings"
+                    className="flex gap-1 overflow-x-auto"
+                >
+                    {TABS.map((t) => {
+                        const on = filter === t.key;
+                        return (
+                            <button
+                                key={t.key}
+                                type="button"
+                                role="tab"
+                                aria-selected={on}
+                                onClick={() => setFilter(t.key)}
+                                className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${ring} ${
+                                    on
+                                        ? 'bg-m-forest text-white'
+                                        : 'text-m-body hover:bg-m-mint'
+                                }`}
+                            >
+                                {t.label}
+                                <span
+                                    className={`rounded-full px-1.5 text-xs ${on ? 'bg-white/20' : 'bg-m-soft text-m-muted'}`}
+                                >
+                                    {count(t.key)}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
             </div>
 
             <section className="relative isolate overflow-hidden rounded-3xl border border-m-line bg-m-card shadow-sm">
@@ -195,25 +214,31 @@ export default function CustomerBookings({ status, bookings }: Props) {
                     className={`absolute inset-0 -z-10 ${shown.length === 0 ? 'bg-m-card/20' : 'bg-m-card/85'}`}
                 />
                 {shown.length === 0 ? (
-                    <div className="flex min-h-[26rem] flex-col items-center justify-center px-6 py-10 text-center sm:min-h-[32rem]"><div className="flex max-w-md flex-col items-center rounded-2xl bg-m-card/70 px-6 py-5 backdrop-blur-sm">
-                        <p className="text-xl font-bold text-m-forest dark:text-m-ink">
-                            {bookings.length === 0 ? 'No bookings yet' : 'Nothing in this tab'}
-                        </p>
-                        <p className="mt-1 max-w-sm text-sm text-m-muted">
-                            {bookings.length === 0
-                                ? 'Book your first ride or delivery and it will show up here with its live status.'
-                                : 'Try another filter to see your other bookings.'}
-                        </p>
-                        {bookings.length === 0 && (
-                            <Link
-                                href="/customer/book"
-                                className={`mt-5 inline-flex items-center gap-2 rounded-full bg-m-forest px-6 py-2.5 text-sm font-bold text-white shadow-md hover:bg-m-forest-hover ${ring}`}
-                            >
-                                <Car className="size-4" aria-hidden />
-                                Book a ride
-                                <ArrowRight className="size-4" aria-hidden />
-                            </Link>
-                        )}
+                    <div className="flex min-h-[26rem] flex-col items-center justify-center px-6 py-10 text-center sm:min-h-[32rem]">
+                        <div className="flex max-w-md flex-col items-center rounded-2xl bg-m-card/70 px-6 py-5 backdrop-blur-sm">
+                            <p className="text-xl font-bold text-m-forest dark:text-m-ink">
+                                {bookings.length === 0
+                                    ? 'No bookings yet'
+                                    : 'Nothing in this tab'}
+                            </p>
+                            <p className="mt-1 max-w-sm text-sm text-m-muted">
+                                {bookings.length === 0
+                                    ? 'Book your first ride or delivery and it will show up here with its live status.'
+                                    : 'Try another filter to see your other bookings.'}
+                            </p>
+                            {bookings.length === 0 && (
+                                <Link
+                                    href="/customer/book"
+                                    className={`mt-5 inline-flex items-center gap-2 rounded-full bg-m-forest px-6 py-2.5 text-sm font-bold text-white shadow-md hover:bg-m-forest-hover ${ring}`}
+                                >
+                                    <Car className="size-4" aria-hidden />
+                                    Book a ride
+                                    <ArrowRight
+                                        className="size-4"
+                                        aria-hidden
+                                    />
+                                </Link>
+                            )}
                         </div>
                     </div>
                 ) : (
@@ -221,11 +246,18 @@ export default function CustomerBookings({ status, bookings }: Props) {
                         {shown.map((b) => {
                             const st = statusOf(b.booking_status);
                             return (
-                                <li key={b.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
+                                <li
+                                    key={b.id}
+                                    className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start sm:justify-between"
+                                >
                                     <div className="min-w-0 flex-1 space-y-1.5">
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <ServiceChip type={b.service_type} />
-                                            <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${st.tone}`}>
+                                            <ServiceChip
+                                                type={b.service_type}
+                                            />
+                                            <span
+                                                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${st.tone}`}
+                                            >
                                                 {st.label}
                                             </span>
                                             {b.booking_reference && (
@@ -233,14 +265,22 @@ export default function CustomerBookings({ status, bookings }: Props) {
                                                     {b.booking_reference}
                                                 </span>
                                             )}
-                                            <span className="text-xs text-m-muted">{when(b)}</span>
+                                            <span className="text-xs text-m-muted">
+                                                {when(b)}
+                                            </span>
                                         </div>
                                         <p className="flex items-start gap-1.5 text-sm">
-                                            <MapPin className="mt-0.5 size-4 shrink-0 text-m-green" aria-hidden />
+                                            <MapPin
+                                                className="mt-0.5 size-4 shrink-0 text-m-green"
+                                                aria-hidden
+                                            />
                                             <span>{b.pickup_location}</span>
                                         </p>
                                         <p className="flex items-start gap-1.5 text-sm">
-                                            <MapPin className="mt-0.5 size-4 shrink-0 text-m-red" aria-hidden />
+                                            <MapPin
+                                                className="mt-0.5 size-4 shrink-0 text-m-red"
+                                                aria-hidden
+                                            />
                                             <span>{b.destination}</span>
                                         </p>
                                         <p className="pl-5.5 text-xs text-m-muted">
@@ -249,7 +289,10 @@ export default function CustomerBookings({ status, bookings }: Props) {
                                     </div>
                                     <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end">
                                         <span className="mr-auto text-base font-bold text-m-ink sm:mr-0">
-                                            {peso(b.final_fare ?? b.estimated_fare)}
+                                            {peso(
+                                                b.final_fare ??
+                                                    b.estimated_fare,
+                                            )}
                                         </span>
                                         <div className="flex gap-2">
                                             <button
@@ -259,7 +302,9 @@ export default function CustomerBookings({ status, bookings }: Props) {
                                             >
                                                 View
                                             </button>
-                                            {TRACKABLE.includes(b.booking_status) && (
+                                            {TRACKABLE.includes(
+                                                b.booking_status,
+                                            ) && (
                                                 <Link
                                                     href={`/customer/ride/${b.id}`}
                                                     className={`rounded-md bg-m-forest px-3 py-1.5 text-xs font-medium text-white transition hover:bg-m-forest-hover ${ring}`}
@@ -272,14 +317,21 @@ export default function CustomerBookings({ status, bookings }: Props) {
                                                     href={`/customer/complaints?booking=${b.id}`}
                                                     className={`inline-flex items-center gap-1 rounded-md border border-m-line px-3 py-1.5 text-xs font-medium text-m-body transition hover:bg-m-page ${ring}`}
                                                 >
-                                                    <Flag className="size-3" aria-hidden />
+                                                    <Flag
+                                                        className="size-3"
+                                                        aria-hidden
+                                                    />
                                                     Report rider
                                                 </Link>
                                             )}
-                                            {CANCELLABLE.includes(b.booking_status) && (
+                                            {CANCELLABLE.includes(
+                                                b.booking_status,
+                                            ) && (
                                                 <button
                                                     type="button"
-                                                    onClick={() => setToCancel(b)}
+                                                    onClick={() =>
+                                                        setToCancel(b)
+                                                    }
                                                     className={`rounded-md border border-m-line px-3 py-1.5 text-xs font-medium text-m-red transition hover:bg-m-red/5 ${ring}`}
                                                 >
                                                     Cancel
@@ -322,7 +374,10 @@ export default function CustomerBookings({ status, bookings }: Props) {
                                 <DialogTitle className="flex items-center gap-2">
                                     {serviceMeta(selected.service_type).name}
                                     <span className="text-sm font-normal text-m-muted">
-                                        {isDelivery(selected) ? 'delivery' : 'ride'} details
+                                        {isDelivery(selected)
+                                            ? 'delivery'
+                                            : 'ride'}{' '}
+                                        details
                                     </span>
                                 </DialogTitle>
                                 <DialogDescription className="text-sm text-m-muted">
@@ -351,8 +406,12 @@ export default function CustomerBookings({ status, bookings }: Props) {
                                 <div className="flex items-baseline justify-between gap-3">
                                     <dt className="font-bold text-m-ink">
                                         {selected.final_fare != null
-                                            ? isDelivery(selected) ? 'Final delivery fare' : 'Final fare'
-                                            : isDelivery(selected) ? 'Delivery fare estimate' : 'Estimated fare'}
+                                            ? isDelivery(selected)
+                                                ? 'Final delivery fare'
+                                                : 'Final fare'
+                                            : isDelivery(selected)
+                                              ? 'Delivery fare estimate'
+                                              : 'Estimated fare'}
                                     </dt>
                                     <dd className="text-2xl font-bold text-m-accent">
                                         {peso(
@@ -365,24 +424,53 @@ export default function CustomerBookings({ status, bookings }: Props) {
                             <dl className="space-y-1.5 rounded-xl border border-m-line px-4 py-3 text-sm">
                                 {isDelivery(selected) ? (
                                     <>
-                                        <Row k="Recipient" v={selected.recipient_name} />
-                                        <Row k="Contact number" v={selected.recipient_phone} />
-                                        <Row k="Item" v={selected.item_description} />
+                                        <Row
+                                            k="Recipient"
+                                            v={selected.recipient_name}
+                                        />
+                                        <Row
+                                            k="Contact number"
+                                            v={selected.recipient_phone}
+                                        />
+                                        <Row
+                                            k="Item"
+                                            v={selected.item_description}
+                                        />
                                         <Row
                                             k="Package size"
-                                            v={selected.package_size ? PACKAGE_SIZE_LABEL[selected.package_size] ?? selected.package_size : null}
+                                            v={
+                                                selected.package_size
+                                                    ? (PACKAGE_SIZE_LABEL[
+                                                          selected.package_size
+                                                      ] ??
+                                                      selected.package_size)
+                                                    : null
+                                            }
                                         />
                                     </>
                                 ) : (
-                                    <Row k="Passengers" v={String(selected.passenger_count ?? 1)} />
+                                    <Row
+                                        k="Passengers"
+                                        v={String(
+                                            selected.passenger_count ?? 1,
+                                        )}
+                                    />
                                 )}
                                 <Row
-                                    k={isDelivery(selected) ? 'Delivery notes' : 'Pickup notes'}
+                                    k={
+                                        isDelivery(selected)
+                                            ? 'Delivery notes'
+                                            : 'Pickup notes'
+                                    }
                                     v={selected.notes}
                                 />
                             </dl>
                             <BookingDetails
-                                destinationLabel={isDelivery(selected) ? 'Delivery destination' : 'Destination'}
+                                destinationLabel={
+                                    isDelivery(selected)
+                                        ? 'Delivery destination'
+                                        : 'Destination'
+                                }
                                 pickupText={selected.pickup_location}
                                 destinationText={selected.destination}
                                 pickup={point(

@@ -1,12 +1,15 @@
 import {
     BadgeCheck,
+    ChevronDown,
     CloudRain,
     Clock,
     HelpCircle,
     MapPin,
     OctagonAlert,
     TriangleAlert,
+    X,
 } from 'lucide-react';
+import { useState } from 'react';
 import type { UlanAssessment, UlanSaferPickup } from '@/hooks/use-ulan-alert';
 
 type Props = {
@@ -31,8 +34,8 @@ const STYLE = {
         title: 'Abangan ang panahon',
     },
     warning: {
-        box: 'border-m-amber/60 bg-m-amber/10',
-        icon: 'text-m-amber',
+        box: 'border-m-red/50 bg-m-red/5',
+        icon: 'text-m-redtext',
         Icon: TriangleAlert,
         title: 'Posibleng matagalan ang biyahe',
     },
@@ -43,6 +46,53 @@ const STYLE = {
         title: 'Delikado ang daan',
     },
 } as const;
+
+const RANK = { watch: 1, warning: 2, danger: 3 } as const;
+const HIDE_KEY = 'ulan-banner-hidden';
+
+/** Remembers (for this browser tab only) the highest level the user hid. A worse level shows the banner again. */
+function readHidden(): number {
+    try {
+        return Number(sessionStorage.getItem(HIDE_KEY) ?? 0);
+    } catch {
+        return 0;
+    }
+}
+function writeHidden(rank: number | null) {
+    try {
+        if (rank === null) sessionStorage.removeItem(HIDE_KEY);
+        else sessionStorage.setItem(HIDE_KEY, String(rank));
+    } catch {
+        // storage can be blocked; the banner then simply comes back on reload
+    }
+}
+
+const SEEN_KEY = 'ulan-banner-seen';
+
+function readSeen(): string {
+    try {
+        return sessionStorage.getItem(SEEN_KEY) ?? '';
+    } catch {
+        return '';
+    }
+}
+function writeSeen(sig: string | null) {
+    try {
+        if (sig === null) sessionStorage.removeItem(SEEN_KEY);
+        else sessionStorage.setItem(SEEN_KEY, sig);
+    } catch {
+        // storage can be blocked; the glow then simply shows again on reload
+    }
+}
+
+/** Identifies "what the user is being warned about", so a NEW advisory or road report glows again. */
+function signatureOf(d: UlanAssessment): string {
+    return [
+        d.level,
+        d.advisories.map((a) => a.id).join(','),
+        d.reports.map((r) => r.id).join(','),
+    ].join('|');
+}
 
 /** One small label that says whether an item is verified or not. Nothing is ever shown without it. */
 function Tag({ verified, text }: { verified: boolean; text: string }) {
@@ -71,11 +121,51 @@ export default function UlanAlertBanner({
     onUseSaferPickup,
     className = '',
 }: Props) {
+    // Minimized by default: one slim line. Click it to read the details. The X hides it until the level gets worse.
+    const [open, setOpen] = useState(false);
+    const [hiddenRank, setHiddenRank] = useState(readHidden);
+    const [seen, setSeen] = useState(readSeen);
+    const level = data?.level ?? 'none';
+
+    // Back to "no concern": forget the hidden choice, so the next alert shows again.
+    if (level === 'none' && hiddenRank !== 0) {
+        writeHidden(null);
+        setHiddenRank(0);
+    }
+    if (level === 'none' && seen !== '') {
+        writeSeen(null);
+        setSeen('');
+    }
+
     if (!data || data.level === 'none') {
         return null;
     }
 
     const s = STYLE[data.level];
+    const rank = RANK[data.level];
+    const alert = data.level !== 'watch';
+    const sig = signatureOf(data);
+    // Anything NEW the user has not opened yet glows red so it cannot be missed: a serious level, or any advisory /
+    // road report posted by staff or riders (even an "info" advisory). The forecast-only card never glows.
+    const hasNews = data.advisories.length > 0 || data.reports.length > 0;
+    const glow = (alert || hasNews) && seen !== sig;
+
+    if (hiddenRank >= rank) {
+        return (
+            <button
+                type="button"
+                onClick={() => {
+                    writeHidden(null);
+                    setHiddenRank(0);
+                }}
+                className={`inline-flex items-center gap-2 self-start rounded-full border px-3 py-1 text-xs font-semibold text-m-ink ${s.box} ${className}`}
+            >
+                <s.Icon className={`size-3.5 ${s.icon}`} aria-hidden />
+                Ipakita ang UlanAlert
+            </button>
+        );
+    }
+
     const { eta, forecast } = data;
     const rainy =
         forecast && forecast.category !== 'none'
@@ -84,22 +174,64 @@ export default function UlanAlertBanner({
 
     return (
         <section
-            role="status"
+            role={alert ? 'alert' : 'status'}
             aria-live="polite"
-            className={`space-y-3 rounded-2xl border px-4 py-3 text-sm text-m-body ${s.box} ${className}`}
+            className={`rounded-2xl border text-sm text-m-body ${s.box} ${glow ? 'ulan-glow' : ''} ${className}`}
         >
-            <div className="flex items-start gap-3">
-                <s.Icon
-                    className={`mt-0.5 size-5 shrink-0 ${s.icon}`}
-                    aria-hidden
-                />
-                <div className="min-w-0">
-                    <p className="font-semibold text-m-ink">
-                        UlanAlert · {s.title}
-                    </p>
-                    <p className="mt-0.5">{data.summary}</p>
-                </div>
+            <div className="flex items-center gap-1 pr-2">
+                <button
+                    type="button"
+                    onClick={() => {
+                        if (glow) {
+                            writeSeen(sig);
+                            setSeen(sig);
+                        }
+                        setOpen(!open);
+                    }}
+                    aria-expanded={open}
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-4 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m-accent"
+                >
+                    <s.Icon
+                        className={`size-5 shrink-0 ${s.icon} ${alert ? 'motion-safe:animate-pulse' : ''}`}
+                        aria-hidden
+                    />
+                    <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold text-m-ink">
+                            UlanAlert · {s.title}
+                            {glow && (
+                                <span className="ml-2 rounded-full bg-m-red px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase">
+                                    Bago
+                                </span>
+                            )}
+                        </span>
+                        {!open && (
+                            <span className="block truncate text-xs">
+                                {data.summary}
+                            </span>
+                        )}
+                    </span>
+                    <ChevronDown
+                        className={`size-4 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+                        aria-hidden
+                    />
+                </button>
+                <button
+                    type="button"
+                    onClick={() => {
+                        writeHidden(rank);
+                        setHiddenRank(rank);
+                    }}
+                    aria-label="Itago ang UlanAlert"
+                    title="Itago"
+                    className="rounded-full p-1.5 text-m-muted hover:bg-m-soft focus-visible:outline-2 focus-visible:outline-m-accent"
+                >
+                    <X className="size-4" aria-hidden />
+                </button>
             </div>
+
+            {open && (
+                <div className="space-y-3 border-t border-m-line/60 px-4 py-3">
+                    <p>{data.summary}</p>
 
             {eta.extra_minutes ? (
                 <p className="flex items-center gap-2 font-medium text-m-ink">
@@ -184,6 +316,8 @@ export default function UlanAlertBanner({
                             )}
                         </div>
                     ))}
+                </div>
+            )}
                 </div>
             )}
         </section>

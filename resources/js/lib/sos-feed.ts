@@ -41,7 +41,11 @@ const subscribe = (cb: () => void) => {
 
 /** The latest live feed, or `initial` (the server-rendered data) until the first poll answers. */
 export function useSosFeed(initial: SosFeed | null): SosFeed | null {
-    const live = useSyncExternalStore(subscribe, () => current, () => null);
+    const live = useSyncExternalStore(
+        subscribe,
+        () => current,
+        () => null,
+    );
 
     return live ?? initial;
 }
