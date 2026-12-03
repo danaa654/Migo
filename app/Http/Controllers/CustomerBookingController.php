@@ -7,6 +7,7 @@ use App\Http\Requests\Customer\StoreBookingRequest;
 use App\Models\Booking;
 use App\Services\Dispatch\DispatchException;
 use App\Services\Dispatch\DispatchService;
+use App\Services\Dispatch\RouteService;
 use App\Services\Dispatch\TripService;
 use App\Support\BookingResume;
 use Illuminate\Http\JsonResponse;
@@ -150,6 +151,18 @@ class CustomerBookingController extends Controller
     public function live(Request $request, string $booking, TripService $trips): JsonResponse
     {
         return response()->json($trips->live($this->own($request, $booking)));
+    }
+
+    /**
+     * Road route for the passenger's live map (rider -> pickup while the rider is coming, pickup -> destination during the trip).
+     * Only for the passenger's OWN booking, and only while a rider is assigned and the trip is active.
+     */
+    public function route(Request $request, string $booking, RouteService $routes): JsonResponse
+    {
+        $b = $this->own($request, $booking);
+        abort_unless($b->rider_id && in_array($b->booking_status, ['rider_assigned', 'rider_arrived', 'in_progress'], true), 404);
+
+        return response()->json($routes->forBooking($b, $request->query('leg') === 'trip' ? 'trip' : 'pickup'));
     }
 
     /** A customer may cancel their own booking until the trip starts. Offers are invalidated by the dispatch service. */

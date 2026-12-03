@@ -91,9 +91,12 @@ function useHold(onDone: () => void, disabled: boolean) {
 export default function SosButton({
     bookingId,
     role = 'passenger',
+    compact = false,
 }: {
     bookingId: string;
     role?: 'passenger' | 'rider';
+    /** Slightly smaller button (still a comfortable tap size) for tight layouts such as the booking ticket. */
+    compact?: boolean;
 }) {
     const isRider = role === 'rider';
     const base = isRider
@@ -295,7 +298,11 @@ export default function SosButton({
                 }}
                 onBlur={cancel}
                 className={`relative inline-flex touch-none items-center gap-2 overflow-hidden rounded-md border-2 border-m-red font-bold text-m-redtext transition select-none hover:bg-m-red/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m-red disabled:opacity-60 ${
-                    isRider ? 'px-5 py-3 text-base' : 'px-4 py-2 text-sm'
+                    isRider && !compact
+                        ? 'px-5 py-3 text-base'
+                        : compact
+                          ? 'px-4 py-2.5 text-sm'
+                          : 'px-4 py-2 text-sm'
                 }`}
             >
                 <span

@@ -9,6 +9,7 @@ use App\Models\RiderBookingOffer;
 use App\Models\RiderLocation;
 use App\Services\Dispatch\DispatchService;
 use App\Services\Dispatch\RiderPresenceService;
+use App\Services\Dispatch\RouteService;
 use App\Services\Dispatch\TripService;
 use App\Support\BikerShellData;
 use Illuminate\Http\JsonResponse;
@@ -92,6 +93,40 @@ class RiderDispatchController extends Controller
                 'passenger_photo_url' => $active->passenger?->avatar_path ? '/storage/'.ltrim($active->passenger->avatar_path, '/') : null,
             ] : null,
         ]);
+    }
+
+    /**
+     * Road route for the live map. leg=pickup: rider -> pickup (before the trip starts). leg=trip: pickup -> destination.
+     * Only the assigned rider can ask, and only while the booking is active. Returns {route: null} when no route is available.
+     */
+    public function route(Request $request, string $booking, RouteService $routes): JsonResponse
+    {
+        $rider = $request->user()->rider;
+        $b = Booking::where('id', $booking)->where('rider_id', $rider->id)
+            ->whereIn('booking_status', ['rider_assigned', 'rider_arrived', 'in_progress'])->firstOrFail();
+
+        $leg = $request->query('leg') === 'trip' ? 'trip' : 'pickup';
+
+        if ($leg === 'trip') {
+            if ($b->pickup_lat === null || $b->destination_lat === null) {
+                return response()->json(['route' => null, 'error' => 'no_coords']);
+            }
+            $from = ['lat' => $b->pickup_lat, 'lng' => $b->pickup_lng];
+            $to = ['lat' => $b->destination_lat, 'lng' => $b->destination_lng];
+            $ttl = 3600; // the trip leg never changes, so keep it for an hour
+        } else {
+            $loc = RiderLocation::where('rider_id', $rider->id)->first();
+            if (! $loc || $b->pickup_lat === null) {
+                return response()->json(['route' => null, 'error' => $loc ? 'no_coords' : 'no_gps']);
+            }
+            $from = ['lat' => (float) $loc->latitude, 'lng' => (float) $loc->longitude];
+            $to = ['lat' => $b->pickup_lat, 'lng' => $b->pickup_lng];
+            $ttl = 60;
+        }
+
+        $route = $routes->route($from, $to, $ttl);
+
+        return response()->json(['route' => $route, 'leg' => $leg, 'error' => $route ? null : ($routes->error ?? 'unavailable')]);
     }
 
     public function location(UpdateRiderLocationRequest $request, RiderPresenceService $presence): JsonResponse

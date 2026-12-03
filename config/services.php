@@ -25,6 +25,13 @@ return [
         'key' => env('GOOGLE_MAPS_API_KEY'),
     ],
 
+    // OpenRouteService: road route line on the rider's live map. Key stays on the server (never sent to the browser).
+    'ors' => [
+        'key' => env('ORS_API_KEY'),
+        'base_url' => env('ORS_BASE_URL', 'https://api.heigit.org/openrouteservice'),
+        'profile' => env('ORS_PROFILE', 'driving-car'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

@@ -18,10 +18,15 @@ import BikerShell from '@/components/biker-shell';
 import type { Notifications } from '@/components/biker-notifications';
 import ConfirmDialog from '@/components/confirm-dialog';
 import LiveRideMap from '@/components/live-ride-map';
+import NavigationOverlay from '@/components/navigation-overlay';
 import SosButton from '@/components/sos-button';
 import UlanAlertBanner from '@/components/ulan-alert-banner';
 import TripChatPanel from '@/components/trip-chat-panel';
+import { useLivePosition } from '@/hooks/use-live-position';
+import { useNavigation } from '@/hooks/use-navigation';
+import { useRoute } from '@/hooks/use-route';
 import { useUlanAlert } from '@/hooks/use-ulan-alert';
+import { useWakeLock } from '@/hooks/use-wake-lock';
 
 type Offer = {
     id: number;
@@ -122,6 +127,37 @@ async function api(method: 'GET' | 'POST', path: string, body?: unknown) {
             >,
         };
     }
+}
+
+// Ticket look for the active booking: real half-circle notches cut into the card edges (a CSS mask, so whatever is behind the card
+// shows through), with a dashed tear line between the route part and the details part.
+const notchMask = (y: '0' | '100%') =>
+    `radial-gradient(circle 9px at 0 ${y}, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% ${y}, #0000 97%, #000) right / 51% 100% no-repeat`;
+const ticketTopStyle = {
+    WebkitMask: notchMask('100%'),
+    mask: notchMask('100%'),
+} as const;
+const ticketStubStyle = { WebkitMask: notchMask('0'), mask: notchMask('0') } as const;
+
+/** Plain-language reason shown when the route could not be loaded (codes come from RouteService / the route endpoint). */
+function routeProblem(code: string): string {
+    if (code === 'no_key')
+        return 'The routing key is not set on the server. Add ORS_API_KEY to .env, then run php artisan config:clear.';
+    if (code === 'http_401' || code === 'http_403')
+        return 'The routing service rejected the key, or today’s free limit was reached. Check ORS_API_KEY and your OpenRouteService quota.';
+    if (code === 'http_404')
+        return 'The routing address is wrong. Check ORS_BASE_URL in .env against the API Playground in your HeiGIT dashboard.';
+    if (code === 'http_429')
+        return 'Too many route requests this minute. Try again in a moment.';
+    if (code === 'http_400' || code === 'http_422')
+        return 'No road was found near the pickup or destination. Check that the booking pins are on a road.';
+    if (code === 'no_gps')
+        return 'Your location has not reached the server yet. Make sure GPS is on and you are online.';
+    if (code === 'no_coords')
+        return 'This booking has no saved pickup or destination coordinates.';
+    if (code === 'network')
+        return 'Network problem. Check your connection and try again.';
+    return 'The route could not be loaded. Check storage/logs/laravel.log for “ORS directions”.';
 }
 
 const metres = (m: number) =>
@@ -420,6 +456,8 @@ export default function BikerDispatch({ account, notifications }: Props) {
     );
     const btn =
         'rounded-md px-4 py-2 text-sm font-semibold transition disabled:opacity-50';
+    const btnSm =
+        'rounded-md px-3 py-1.5 text-[13px] font-semibold transition disabled:opacity-50';
     const card =
         'rounded-xl border border-[var(--b-line)] bg-[var(--b-card)] shadow-sm';
 
@@ -432,6 +470,46 @@ export default function BikerDispatch({ account, notifications }: Props) {
 
     const a = state?.active ?? null;
     const showMap = online || !!a;
+
+    // Road route on the map (rider -> pickup, then pickup -> destination) and a screen that stays on while a trip is active.
+    // In-app navigation: while on, the phone's own GPS drives the marker (the server copy lags a few seconds).
+    const [navOn, setNavOn] = useState(false);
+    const [voiceOn, setVoiceOn] = useState(true);
+    const live = useLivePosition(navOn);
+    const riderPos = navOn && live ? live : (state?.location ?? null);
+    const {
+        route,
+        leg,
+        error: routeError,
+        reload: reloadRoute,
+    } = useRoute({
+        baseUrl: BASE,
+        bookingId: a?.id ?? null,
+        status: a?.status ?? null,
+        rider: riderPos,
+    });
+    const nav = useNavigation({
+        route,
+        position: riderPos,
+        active: navOn,
+        voice: voiceOn,
+    });
+    useEffect(() => {
+        if (!a) setNavOn(false); // trip finished or cancelled
+    }, [a]);
+    // Navigation starts by itself once the route for this booking/leg is ready; the rider can end it with the X.
+    // (Voice may stay silent until the rider taps once on the page; the banner and arrows work regardless.)
+    const autoNav = useRef<string | null>(null);
+    useEffect(() => {
+        const k = a ? `${a.id}:${leg}` : null;
+        if (k && route?.steps?.length && autoNav.current !== k) {
+            autoNav.current = k;
+            setNavOn(true);
+        }
+        if (!k) autoNav.current = null;
+    }, [a?.id, leg, route]); // eslint-disable-line react-hooks/exhaustive-deps
+    useWakeLock(!!a);
+    const routeMin = route ? Math.max(1, Math.round(route.duration / 60)) : null;
 
     return (
         <BikerShell
@@ -552,39 +630,110 @@ export default function BikerDispatch({ account, notifications }: Props) {
 
                 {a && (
                     <section
-                        className="rounded-xl border border-m-accent/40 bg-m-forest/5 p-5 shadow-sm"
+                        className="drop-shadow-sm"
                         aria-labelledby="active-booking"
                     >
-                        <h2
-                            id="active-booking"
-                            className="flex items-center gap-2 text-base font-semibold text-[var(--b-ink)]"
+                        {/* Top of the ticket: header + route */}
+                        <div
+                            className="overflow-hidden rounded-t-2xl border border-b-0 border-[var(--b-line)] bg-[var(--b-card)]"
+                            style={ticketTopStyle}
                         >
-                            <Navigation className="size-4" aria-hidden /> Your
-                            active booking{' '}
-                            {a.reference && (
-                                <span className="text-xs font-normal text-[var(--b-muted)]">
-                                    ({a.reference})
+                            <div className="flex items-center justify-between gap-2 bg-m-forest px-4 py-2.5 text-white">
+                                <div className="min-w-0">
+                                    <h2
+                                        id="active-booking"
+                                        className="flex items-center gap-2 text-sm font-semibold"
+                                    >
+                                        <Navigation
+                                            className="size-4 shrink-0"
+                                            aria-hidden
+                                        />
+                                        <span className="truncate">
+                                            Active booking
+                                        </span>
+                                    </h2>
+                                    {a.reference && (
+                                        <p className="truncate text-[11px] tracking-wide opacity-80">
+                                            #{a.reference}
+                                        </p>
+                                    )}
+                                </div>
+                                <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[11px] leading-none font-semibold">
+                                    {a.status === 'in_progress'
+                                        ? 'Trip in progress'
+                                        : a.status === 'rider_arrived'
+                                          ? 'Waiting for passenger'
+                                          : 'Head to pickup'}
                                 </span>
-                            )}
-                        </h2>
-                        <p className="mt-1 text-sm font-medium text-[var(--b-accent)]">
-                            {statusLabel[a.status] ?? a.status}
-                        </p>
-                        <dl className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-                            <div>
-                                <dt className="text-xs text-[var(--b-muted)]">
-                                    Pickup
-                                </dt>
-                                <dd>{a.pickup_location}</dd>
                             </div>
-                            <div>
-                                <dt className="text-xs text-[var(--b-muted)]">
-                                    Destination
+                            <ol className="space-y-0 px-4 pt-3 pb-4 text-sm">
+                                <li className="flex items-stretch gap-3">
+                                    <span className="flex flex-col items-center pt-1">
+                                        <span className="size-3 shrink-0 rounded-full border-[3px] border-[#16A36A] bg-white" />
+                                        <span className="my-1 min-h-5 flex-1 border-l-2 border-dashed border-[var(--b-line)]" />
+                                    </span>
+                                    <div className="min-w-0 pb-2">
+                                        <p className="text-[11px] tracking-wide text-[var(--b-muted)] uppercase">
+                                            Pickup
+                                        </p>
+                                        <p
+                                            className="line-clamp-2 font-medium text-[var(--b-ink)]"
+                                            title={a.pickup_location}
+                                        >
+                                            {a.pickup_location}
+                                        </p>
+                                    </div>
+                                </li>
+                                <li className="flex items-stretch gap-3">
+                                    <span className="flex flex-col items-center pt-0.5">
+                                        <MapPin
+                                            className="size-4 shrink-0 text-m-red"
+                                            aria-hidden
+                                        />
+                                    </span>
+                                    <div className="min-w-0">
+                                        <p className="text-[11px] tracking-wide text-[var(--b-muted)] uppercase">
+                                            Drop-off
+                                        </p>
+                                        <p
+                                            className="line-clamp-2 font-medium text-[var(--b-ink)]"
+                                            title={a.destination}
+                                        >
+                                            {a.destination}
+                                        </p>
+                                    </div>
+                                </li>
+                            </ol>
+                        </div>
+
+                        {/* Bottom of the ticket (the stub): details + actions */}
+                        <div
+                            className="overflow-hidden rounded-b-2xl border border-t-0 border-[var(--b-line)] bg-[var(--b-card)] px-4 pb-3"
+                            style={ticketStubStyle}
+                        >
+                            <div className="mx-2 border-t-2 border-dashed border-[var(--b-line)]" />
+                        <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm sm:grid-cols-3">
+                            <div className="min-w-0">
+                                <dt className="text-[11px] text-[var(--b-muted)]">
+                                    {a.service_type === 'MIGODALA'
+                                        ? 'Sender'
+                                        : 'Passenger'}
                                 </dt>
-                                <dd>{a.destination}</dd>
+                                <dd className="flex items-center gap-1.5 font-medium">
+                                    {a.passenger_photo_url && (
+                                        <img
+                                            src={a.passenger_photo_url}
+                                            alt=""
+                                            className="size-6 rounded-full object-cover ring-1 ring-[var(--b-line)]"
+                                        />
+                                    )}
+                                    <span className="truncate">
+                                        {a.passenger_name ?? '—'}
+                                    </span>
+                                </dd>
                             </div>
-                            <div>
-                                <dt className="text-xs text-[var(--b-muted)]">
+                            <div className="min-w-0">
+                                <dt className="text-[11px] text-[var(--b-muted)]">
                                     Service
                                 </dt>
                                 <dd className="font-medium">
@@ -595,27 +744,23 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                         : ''}
                                 </dd>
                             </div>
-                            <div>
-                                <dt className="text-xs text-[var(--b-muted)]">
-                                    {a.service_type === 'MIGODALA'
-                                        ? 'Sender'
-                                        : 'Passenger'}
+                            <div className="col-span-2 sm:col-span-1">
+                                <dt className="text-[11px] text-[var(--b-muted)]">
+                                    Estimated fare
                                 </dt>
-                                <dd className="flex items-center gap-2">
-                                    {a.passenger_photo_url && (
-                                        <img
-                                            src={a.passenger_photo_url}
-                                            alt=""
-                                            className="size-8 rounded-full object-cover ring-1 ring-[var(--b-line)]"
-                                        />
+                                <dd className="text-base font-bold text-m-forest">
+                                    {peso(a.estimated_fare)}
+                                    {a.estimated_distance && (
+                                        <span className="ml-1 text-xs font-medium text-[var(--b-muted)]">
+                                            · {a.estimated_distance} km
+                                        </span>
                                     )}
-                                    {a.passenger_name ?? '—'}
                                 </dd>
                             </div>
                             {a.service_type === 'MIGODALA' && (
                                 <>
-                                    <div>
-                                        <dt className="text-xs text-[var(--b-muted)]">
+                                    <div className="col-span-2 sm:col-span-1">
+                                        <dt className="text-[11px] text-[var(--b-muted)]">
                                             Recipient
                                         </dt>
                                         <dd>
@@ -625,8 +770,8 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                                 : ''}
                                         </dd>
                                     </div>
-                                    <div>
-                                        <dt className="text-xs text-[var(--b-muted)]">
+                                    <div className="col-span-2">
+                                        <dt className="text-[11px] text-[var(--b-muted)]">
                                             Package
                                         </dt>
                                         <dd>
@@ -642,31 +787,20 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                 </>
                             )}
                             {a.notes && (
-                                <div>
-                                    <dt className="text-xs text-[var(--b-muted)]">
+                                <div className="col-span-full">
+                                    <dt className="text-[11px] text-[var(--b-muted)]">
                                         Notes
                                     </dt>
                                     <dd>{a.notes}</dd>
                                 </div>
                             )}
-                            <div>
-                                <dt className="text-xs text-[var(--b-muted)]">
-                                    Estimated fare
-                                </dt>
-                                <dd>
-                                    {peso(a.estimated_fare)}
-                                    {a.estimated_distance
-                                        ? ` · ${a.estimated_distance} km`
-                                        : ''}
-                                </dd>
-                            </div>
                         </dl>
-                        <div className="mt-4 flex flex-wrap gap-2">
-                            <SosButton bookingId={a.id} role="rider" />
+                        <div className="mt-3 flex flex-wrap gap-2">
+                            <SosButton bookingId={a.id} role="rider" compact />
                             {a.passenger_phone && (
                                 <a
                                     href={`tel:${a.passenger_phone}`}
-                                    className={`${btn} inline-flex items-center gap-2 bg-m-forest text-white hover:bg-m-forest-hover ${ring}`}
+                                    className={`${btnSm} inline-flex items-center gap-2 bg-m-forest text-white hover:bg-m-forest-hover ${ring}`}
                                 >
                                     <Phone className="size-4" aria-hidden />{' '}
                                     {a.service_type === 'MIGODALA'
@@ -678,7 +812,7 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                 a.recipient_phone && (
                                     <a
                                         href={`tel:${a.recipient_phone}`}
-                                        className={`${btn} inline-flex items-center gap-2 border border-m-forest text-m-forest hover:bg-m-forest/5 ${ring}`}
+                                        className={`${btnSm} inline-flex items-center gap-2 border border-m-forest text-m-forest hover:bg-m-forest/5 ${ring}`}
                                     >
                                         <Phone className="size-4" aria-hidden />{' '}
                                         Call recipient
@@ -691,9 +825,9 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                     onClick={() =>
                                         act(`bookings/${a.id}/arrived`)
                                     }
-                                    className={`${btn} bg-[#16A36A] text-white hover:bg-[#117A50] ${ring}`}
+                                    className={`${btnSm} bg-[#16A36A] text-white hover:bg-[#117A50] ${ring}`}
                                 >
-                                    I've Arrived
+                                    Arrived at Pickup
                                 </button>
                             )}
                             {a.status === 'rider_arrived' && (
@@ -703,7 +837,7 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                     onClick={() =>
                                         act(`bookings/${a.id}/start`)
                                     }
-                                    className={`${btn} bg-[#16A36A] text-white hover:bg-[#117A50] ${ring}`}
+                                    className={`${btnSm} bg-[#16A36A] text-white hover:bg-[#117A50] ${ring}`}
                                 >
                                     Start Trip
                                 </button>
@@ -713,7 +847,7 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                     type="button"
                                     disabled={busy}
                                     onClick={() => setConfirm('complete')}
-                                    className={`${btn} bg-m-forest text-white hover:bg-m-forest-hover ${ring}`}
+                                    className={`${btnSm} bg-m-forest text-white hover:bg-m-forest-hover ${ring}`}
                                 >
                                     Complete Trip
                                 </button>
@@ -723,10 +857,59 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                     type="button"
                                     disabled={busy}
                                     onClick={() => setConfirm('cancel')}
-                                    className={`${btn} border border-[var(--b-line)] text-m-red hover:bg-m-red/5 ${ring}`}
+                                    className={`${btnSm} border border-[var(--b-line)] text-m-red hover:bg-m-red/5 ${ring}`}
                                 >
                                     Cancel booking
                                 </button>
+                            )}
+                        </div>
+                        <div className="mt-3">
+                            {route?.steps?.length ? (
+                                !navOn && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            // Speech needs a tap to be allowed, so unlock it here.
+                                            if ('speechSynthesis' in window)
+                                                window.speechSynthesis.speak(
+                                                    new SpeechSynthesisUtterance(
+                                                        '',
+                                                    ),
+                                                );
+                                            setNavOn(true);
+                                        }}
+                                        className={`${btnSm} inline-flex items-center gap-2 bg-[#1D5FD8] text-white hover:bg-[#174BB0] ${ring}`}
+                                    >
+                                        <Navigation
+                                            className="size-4"
+                                            aria-hidden
+                                        />{' '}
+                                        Start navigation
+                                    </button>
+                                )
+                            ) : routeError ? (
+                                <div
+                                    role="alert"
+                                    className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+                                >
+                                    <p className="font-semibold">
+                                        Navigation is not available right now
+                                    </p>
+                                    <p className="mt-1">
+                                        {routeProblem(routeError)}
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={reloadRoute}
+                                        className="mt-2 rounded-md border border-amber-400 px-3 py-1 text-xs font-semibold hover:bg-amber-100"
+                                    >
+                                        Try again
+                                    </button>
+                                </div>
+                            ) : (
+                                <p className="text-sm text-[var(--b-muted)]">
+                                    Finding the best route…
+                                </p>
                             )}
                         </div>
                         <TripChatPanel
@@ -737,11 +920,24 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                     : 'passenger'
                             }
                         />
+                        </div>
                     </section>
                 )}
 
                 {showMap && (
                     <section className={`${card} overflow-hidden p-3`}>
+                        {route && !navOn && (
+                            <p className="mb-2 flex flex-wrap items-center gap-x-3 text-sm font-semibold text-[var(--b-ink)]">
+                                <span>
+                                    {leg === 'trip'
+                                        ? 'Pickup to drop-off'
+                                        : 'To pickup'}
+                                </span>
+                                <span>{metres(route.distance)}</span>
+                                <span>≈ {routeMin} min</span>
+                            </p>
+                        )}
+                        <div className="relative">
                         <LiveRideMap
                             pickup={
                                 a?.pickup_lat != null && a.pickup_lng != null
@@ -757,9 +953,40 @@ export default function BikerDispatch({ account, notifications }: Props) {
                                       }
                                     : null
                             }
-                            rider={state?.location ?? null}
+                            rider={riderPos}
+                            route={
+                                navOn && nav && route
+                                    ? route.coords.slice(nav.idx)
+                                    : (route?.coords ?? null)
+                            }
+                            softTiles
+                            heading={live?.heading ?? null}
+                            navTarget={
+                                a?.status === 'in_progress'
+                                    ? 'destination'
+                                    : 'pickup'
+                            }
+                            routeKey={a ? `${a.id}:${leg}` : null}
+                            routeIsTrip={leg === 'trip'}
+                            follow={navOn}
+                            zoomPosition="topright"
+                            className={
+                                navOn
+                                    ? 'h-[72dvh] max-h-[48rem] min-h-[22rem] w-full'
+                                    : 'h-72 w-full'
+                            }
                             wheelZoom
                         />
+                        {nav && (
+                            <NavigationOverlay
+                                nav={nav}
+                                voice={voiceOn}
+                                onToggleVoice={() => setVoiceOn((v) => !v)}
+                                onStop={() => setNavOn(false)}
+                                speedKmh={live?.speedKmh}
+                            />
+                        )}
+                        </div>
                     </section>
                 )}
 

@@ -141,6 +141,7 @@ Route::middleware(['auth', 'role:customer'])->prefix('customer')->group(function
         // Ride status page (searching -> rider found -> live tracking -> completed). Always scoped to the signed-in customer.
         Route::get('ride/{booking}', [CustomerBookingController::class, 'show'])->name('customer.ride');
         Route::get('ride/{booking}/live', [CustomerBookingController::class, 'live'])->middleware('throttle:route-90')->name('customer.ride.live');
+        Route::get('ride/{booking}/route', [CustomerBookingController::class, 'route'])->middleware('throttle:route-30')->name('customer.ride.route');
         Route::post('bookings/{booking}/retry', [CustomerBookingController::class, 'retry'])->middleware('throttle:route-10')->name('customer.bookings.retry');
         Route::post('bookings/{booking}/rate', [CustomerBookingController::class, 'rate'])->middleware('throttle:route-10')->name('customer.bookings.rate');
 
@@ -220,6 +221,7 @@ Route::middleware(['auth', 'role:biker'])->prefix('biker')->group(function () {
         Route::post('offline', [RiderDispatchController::class, 'offline'])->middleware('throttle:route-20')->name('offline');
         Route::post('offers/{offer}/accept', [RiderDispatchController::class, 'accept'])->whereNumber('offer')->middleware('throttle:route-30')->name('offers.accept');
         Route::post('offers/{offer}/decline', [RiderDispatchController::class, 'decline'])->whereNumber('offer')->middleware('throttle:route-30')->name('offers.decline');
+        Route::get('bookings/{booking}/route', [RiderDispatchController::class, 'route'])->middleware('throttle:route-30')->name('bookings.route');
         Route::post('bookings/{booking}/cancel', [RiderDispatchController::class, 'cancel'])->middleware('throttle:route-10')->name('bookings.cancel');
         Route::post('bookings/{booking}/arrived', [RiderDispatchController::class, 'arrived'])->middleware('throttle:route-20')->name('bookings.arrived');
         Route::post('bookings/{booking}/start', [RiderDispatchController::class, 'start'])->middleware('throttle:route-20')->name('bookings.start');

@@ -3,10 +3,13 @@ import { CircleCheck, Loader2, Phone, Star, TriangleAlert } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import CustomerShell from '@/components/customer-shell';
 import LiveRideMap from '@/components/live-ride-map';
+import NavigationOverlay from '@/components/navigation-overlay';
 import ShareTripPanel from '@/components/share-trip-panel';
 import SosButton from '@/components/sos-button';
 import TripChatPanel from '@/components/trip-chat-panel';
 import UlanAlertBanner from '@/components/ulan-alert-banner';
+import { useNavigation } from '@/hooks/use-navigation';
+import { useRoute } from '@/hooks/use-route';
 import { useUlanAlert } from '@/hooks/use-ulan-alert';
 
 type Pt = { lat: number; lng: number };
@@ -162,6 +165,21 @@ export default function CustomerRide({
     );
     const btn =
         'rounded-md px-4 py-2 text-sm font-semibold transition disabled:opacity-60';
+
+    // Road route for the live map: rider -> pickup while the rider is coming, then pickup -> destination during the trip.
+    // The server gives the passenger only the route line and ETA, never the rider's turn-by-turn controls.
+    const { route } = useRoute({
+        urlFor: (leg) => `/customer/ride/${bookingId}/route?leg=${leg}`,
+        bookingId: assigned ? bookingId : null,
+        status: s,
+        rider: live?.rider_location ?? null,
+    });
+    const nav = useNavigation({
+        route,
+        position: live?.rider_location ?? null,
+        active: !!route,
+        voice: false, // voice guidance is for the rider only
+    });
 
     return (
         <CustomerShell title="Your Ride" status={status}>
@@ -389,9 +407,11 @@ export default function CustomerRide({
                                     : 'Estimated arrival'}
                             </dt>
                             <dd className="font-semibold text-m-ink">
-                                {live.eta_minutes != null
-                                    ? `${live.eta_minutes} min`
-                                    : 'Waiting for GPS'}
+                                {nav
+                                    ? `${Math.max(1, Math.round(nav.remainingSec / 60))} min`
+                                    : live.eta_minutes != null
+                                      ? `${live.eta_minutes} min`
+                                      : 'Waiting for GPS'}
                             </dd>
                         </div>
                         <div className="rounded-md bg-m-mint p-3">
@@ -401,9 +421,11 @@ export default function CustomerRide({
                                     : 'Rider distance'}
                             </dt>
                             <dd className="font-semibold text-m-ink">
-                                {live.distance_to_target_m != null
-                                    ? metres(live.distance_to_target_m)
-                                    : '—'}
+                                {nav
+                                    ? metres(nav.remainingM)
+                                    : live.distance_to_target_m != null
+                                      ? metres(live.distance_to_target_m)
+                                      : '—'}
                             </dd>
                         </div>
                         <div className="rounded-md bg-m-mint p-3">
@@ -416,11 +438,28 @@ export default function CustomerRide({
                         </div>
                     </dl>
 
-                    <LiveRideMap
-                        pickup={live.pickup}
-                        destination={live.dest}
-                        rider={live.rider_location}
-                    />
+                    <div className="relative">
+                        <LiveRideMap
+                            pickup={live.pickup}
+                            destination={live.dest}
+                            rider={live.rider_location}
+                            route={
+                                nav && route
+                                    ? route.coords.slice(nav.idx)
+                                    : (route?.coords ?? null)
+                            }
+                            routeKey={route ? `${live.id}:${s === 'in_progress' ? 'trip' : 'pickup'}` : null}
+                            routeIsTrip={s === 'in_progress'}
+                            navStyle
+                            softTiles
+                            heading={live.rider_location?.heading ?? null}
+                            navTarget={
+                                s === 'in_progress' ? 'destination' : 'pickup'
+                            }
+                            className="h-80 w-full sm:h-96"
+                        />
+                        {nav && <NavigationOverlay nav={nav} variant="passenger" />}
+                    </div>
 
                     <TripChatPanel
                         baseUrl={`/customer/ride/${bookingId}/chat`}
