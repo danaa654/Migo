@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Rider;
 
+use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Rider;
 use App\Services\Dispatch\SosService;

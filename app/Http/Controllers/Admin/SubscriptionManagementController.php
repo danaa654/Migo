@@ -9,6 +9,7 @@ use App\Models\SubscriptionPlan;
 use App\Services\Subscriptions\SubscriptionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -142,7 +143,7 @@ class SubscriptionManagementController extends Controller
             ->map(fn ($x) => [
                 'rider' => $x->full_name, 'plan' => $x->plan_name_snapshot, 'amount' => (float) $x->amount,
                 'method' => SubscriptionPayment::METHODS[$x->payment_method] ?? $x->payment_method,
-                'at' => $x->verified_at ? \Illuminate\Support\Carbon::parse($x->verified_at)->toIso8601String() : null,
+                'at' => $x->verified_at ? Carbon::parse($x->verified_at)->toIso8601String() : null,
             ])->all();
 
         return [
@@ -179,15 +180,15 @@ class SubscriptionManagementController extends Controller
             ->orderByDesc('s.starts_at')->orderByDesc('s.id')
             ->paginate(self::PER_PAGE)->withQueryString()
             ->through(function ($s) {
-                $ends = \Illuminate\Support\Carbon::parse($s->expires_at);
-                $state = $ends->lte(now()) ? 'expired' : (\Illuminate\Support\Carbon::parse($s->starts_at)->gt(now()) ? 'scheduled'
+                $ends = Carbon::parse($s->expires_at);
+                $state = $ends->lte(now()) ? 'expired' : (Carbon::parse($s->starts_at)->gt(now()) ? 'scheduled'
                     : ($s->subscription_type === 'paid' && $ends->lte(now()->addDays(7)) ? 'expiring' : 'active'));
 
                 return [
                     'id' => $s->id, 'rider_id' => $s->rider_id, 'rider' => $s->full_name, 'email' => $s->email,
                     'plan' => $s->plan_name_snapshot, 'duration' => $s->duration_snapshot, 'price' => (float) $s->price_snapshot,
                     'type' => $s->subscription_type, 'state' => $state,
-                    'starts_at' => \Illuminate\Support\Carbon::parse($s->starts_at)->toIso8601String(), 'expires_at' => $ends->toIso8601String(),
+                    'starts_at' => Carbon::parse($s->starts_at)->toIso8601String(), 'expires_at' => $ends->toIso8601String(),
                 ];
             });
     }
@@ -216,8 +217,8 @@ class SubscriptionManagementController extends Controller
                 'amount' => (float) $p->amount, 'method' => SubscriptionPayment::METHODS[$p->payment_method] ?? $p->payment_method,
                 'reference' => $p->provider_payment_id, 'status' => $p->status,
                 'rejection_reason' => $p->rejection_reason, 'reviewer' => $p->reviewer,
-                'verified_at' => $p->verified_at ? \Illuminate\Support\Carbon::parse($p->verified_at)->toIso8601String() : null,
-                'created_at' => \Illuminate\Support\Carbon::parse($p->created_at)->toIso8601String(),
+                'verified_at' => $p->verified_at ? Carbon::parse($p->verified_at)->toIso8601String() : null,
+                'created_at' => Carbon::parse($p->created_at)->toIso8601String(),
             ]);
     }
 

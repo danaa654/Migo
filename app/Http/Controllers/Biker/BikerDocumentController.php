@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Biker;
 
+use App\Http\Controllers\Controller;
 use App\Support\RiderDocuments;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;

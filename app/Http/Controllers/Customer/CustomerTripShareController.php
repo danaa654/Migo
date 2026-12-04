@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Customer;
 
+use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Services\Dispatch\TripShareService;
 use Illuminate\Http\JsonResponse;

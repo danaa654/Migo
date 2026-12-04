@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Customer;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Customer\SetCustomerPasswordRequest;
 use App\Http\Requests\Customer\UpdateCustomerPasswordRequest;
 use App\Http\Requests\Customer\UpdateCustomerPhotoRequest;

@@ -1,48 +1,55 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\ComplaintManagementController;
 use App\Http\Controllers\Admin\DispatchMonitorController;
 use App\Http\Controllers\Admin\DispatchSettingsController;
+use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\PassengerManagementController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\RiderAccreditationController;
 use App\Http\Controllers\Admin\RiderManagementController;
 use App\Http\Controllers\Admin\SosFeedController;
 use App\Http\Controllers\Admin\StaffAccountController;
+use App\Http\Controllers\Admin\SubscriptionManagementController;
 use App\Http\Controllers\Admin\SupportDashboardController;
 use App\Http\Controllers\Admin\WeatherAlertController;
-use App\Http\Controllers\CustomerWeatherController;
-use App\Http\Controllers\AdminDashboardController;
-use App\Http\Controllers\BikerAccreditationController;
-use App\Http\Controllers\BikerComplaintController;
-use App\Http\Controllers\BikerDashboardController;
-use App\Http\Controllers\BikerDocumentController;
-use App\Http\Controllers\BikerProfileController;
-use App\Http\Controllers\BikerServiceRequestController;
+use App\Http\Controllers\Biker\BikerAccreditationController;
+use App\Http\Controllers\Biker\BikerComplaintController;
+use App\Http\Controllers\Biker\BikerDashboardController;
+use App\Http\Controllers\Biker\BikerDocumentController;
+use App\Http\Controllers\Biker\BikerProfileController;
+use App\Http\Controllers\Biker\BikerServiceRequestController;
+use App\Http\Controllers\Biker\BikerSubscriptionController;
+use App\Http\Controllers\Customer\CustomerBookingController;
+use App\Http\Controllers\Customer\CustomerComplaintController;
+use App\Http\Controllers\Customer\CustomerDashboardController;
+use App\Http\Controllers\Customer\CustomerProfileController;
+use App\Http\Controllers\Customer\CustomerSosController;
+use App\Http\Controllers\Customer\CustomerTripShareController;
+use App\Http\Controllers\Customer\CustomerWeatherController;
+use App\Http\Controllers\Customer\NearbyRidersController;
 use App\Http\Controllers\CustomerAuth\CustomerPhoneController;
 use App\Http\Controllers\CustomerAuth\EmailOtpController;
 use App\Http\Controllers\CustomerAuth\GoogleController;
 use App\Http\Controllers\CustomerAuth\PhoneOtpController;
-use App\Http\Controllers\CustomerBookingController;
-use App\Http\Controllers\CustomerComplaintController;
-use App\Http\Controllers\CustomerDashboardController;
-use App\Http\Controllers\CustomerProfileController;
-use App\Http\Controllers\CustomerSosController;
-use App\Http\Controllers\CustomerTripShareController;
-use App\Http\Controllers\NearbyRidersController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Registration\BikerRegistrationController;
 use App\Http\Controllers\Registration\RiderEmailOtpController;
-use App\Http\Controllers\RiderDispatchController;
-use App\Http\Controllers\RiderRoadReportController;
-use App\Http\Controllers\RiderSosController;
+use App\Http\Controllers\Rider\RiderDispatchController;
+use App\Http\Controllers\Rider\RiderRoadReportController;
+use App\Http\Controllers\Rider\RiderSosController;
 use App\Http\Controllers\Teams\TeamInvitationController;
-use App\Http\Controllers\TripChatController;
-use App\Http\Controllers\TripTrackingController;
-use App\Http\Controllers\MigoWeatherAlertController;
+use App\Http\Controllers\Trip\TripChatController;
+use App\Http\Controllers\Trip\TripTrackingController;
+use App\Http\Controllers\Weather\MigoWeatherAlertController;
+use App\Http\Controllers\Webhooks\PayMongoWebhookController;
+use App\Http\Controllers\Webhooks\XenditWebhookController;
 use App\Http\Middleware\EnsureActiveAdmin;
 use App\Http\Middleware\EnsureTeamMembership;
 use App\Http\Middleware\NoIndexTracking;
+use App\Support\RiderDocuments;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -55,8 +62,8 @@ Route::inertia('terms', 'legal', ['page' => 'terms'])->name('legal.terms');
 
 // Payment provider -> MIGO confirmations (Xendit default, PayMongo optional). Public (no session), protected by the
 // provider's token / signature check in each controller; excluded from CSRF in bootstrap/app.php.
-Route::post('webhooks/paymongo', \App\Http\Controllers\PayMongoWebhookController::class)->middleware('throttle:route-120')->name('webhooks.paymongo');
-Route::post('webhooks/xendit', \App\Http\Controllers\XenditWebhookController::class)->middleware('throttle:route-120')->name('webhooks.xendit');
+Route::post('webhooks/paymongo', PayMongoWebhookController::class)->middleware('throttle:route-120')->name('webhooks.paymongo');
+Route::post('webhooks/xendit', XenditWebhookController::class)->middleware('throttle:route-120')->name('webhooks.xendit');
 
 // Public login. GET /login (Customer: Google / phone OTP, Rider: email + password) and POST /login are served by Fortify.
 // The account type is never chosen by the user: it comes from users.role, and the response redirects
@@ -198,7 +205,7 @@ Route::middleware(['auth', 'role:biker'])->prefix('biker')->group(function () {
     Route::delete('profile/photo', [BikerProfileController::class, 'removePhoto'])->middleware('throttle:route-10')->name('biker.profile.photo.remove');
 
     // The rider's own submitted documents (view only). No rider id in the URL: it is always the signed-in rider's files.
-    Route::get('documents/{type}', BikerDocumentController::class)->whereIn('type', array_keys(\App\Support\RiderDocuments::TYPES))->middleware('throttle:route-60')->name('biker.documents');
+    Route::get('documents/{type}', BikerDocumentController::class)->whereIn('type', array_keys(RiderDocuments::TYPES))->middleware('throttle:route-60')->name('biker.documents');
 
     // Restricted biker function: only bikers whose application an administrator has approved.
     Route::get('service-requests', BikerServiceRequestController::class)->middleware('biker.approved')->name('biker.service-requests');
@@ -207,8 +214,8 @@ Route::middleware(['auth', 'role:biker'])->prefix('biker')->group(function () {
     // Support Center for riders: complaints about passengers, support requests and incident reports (accredited riders only,
     // same as the trip history they pick the trip from).
     // Subscription / free trial: accredited riders only. An expired rider stays accredited, so this page stays open for renewal.
-    Route::get('subscription', [\App\Http\Controllers\BikerSubscriptionController::class, 'index'])->middleware('biker.approved')->name('biker.subscription');
-    Route::post('subscription/payments', [\App\Http\Controllers\BikerSubscriptionController::class, 'store'])->middleware(['biker.approved', 'throttle:route-10'])->name('biker.subscription.pay');
+    Route::get('subscription', [BikerSubscriptionController::class, 'index'])->middleware('biker.approved')->name('biker.subscription');
+    Route::post('subscription/payments', [BikerSubscriptionController::class, 'store'])->middleware(['biker.approved', 'throttle:route-10'])->name('biker.subscription.pay');
 
     Route::get('complaints', [BikerComplaintController::class, 'index'])->middleware('biker.approved')->name('biker.complaints');
     Route::post('complaints', [BikerComplaintController::class, 'store'])->middleware(['biker.approved', 'throttle:route-10'])->name('biker.complaints.store');
@@ -345,25 +352,25 @@ Route::middleware(['auth', EnsureActiveAdmin::class])->prefix('admin')->group(fu
     Route::put('settings', [DispatchSettingsController::class, 'update'])->middleware(['admin.area:settings', 'throttle:route-20'])->name('admin.settings.update');
 
     // Reports and Analytics: Administrator only (the "reports" area).
-    Route::get('reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])
+    Route::get('reports', [ReportController::class, 'index'])
         ->middleware(['admin.area:reports', 'throttle:route-60'])
         ->name('admin.reports');
 
     // Notifications: the admin feed (rows with no user_id), limited to the types the staff role can act on.
     Route::prefix('notifications')->middleware('admin.area:notifications')->name('admin.notifications.')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Admin\NotificationController::class, 'index'])->name('index');
+        Route::get('/', [NotificationController::class, 'index'])->name('index');
         Route::middleware('throttle:route-60')->group(function () {
-            Route::post('read-all', [\App\Http\Controllers\Admin\NotificationController::class, 'readAll'])->name('read-all');
-            Route::post('{id}/open', [\App\Http\Controllers\Admin\NotificationController::class, 'open'])->name('open');
-            Route::post('{id}/read', [\App\Http\Controllers\Admin\NotificationController::class, 'read'])->name('read');
-            Route::post('{id}/unread', [\App\Http\Controllers\Admin\NotificationController::class, 'unread'])->name('unread');
+            Route::post('read-all', [NotificationController::class, 'readAll'])->name('read-all');
+            Route::post('{id}/open', [NotificationController::class, 'open'])->name('open');
+            Route::post('{id}/read', [NotificationController::class, 'read'])->name('read');
+            Route::post('{id}/unread', [NotificationController::class, 'unread'])->name('unread');
         });
     });
 
     // Subscription Management. Read: "subscriptions" area; plans: "subscriptions_manage" (Administrator).
     // Payments are confirmed by the PayMongo webhook, so admins can only view them. Enforced here, not in React.
     Route::prefix('subscriptions')->middleware('admin.area:subscriptions')->name('admin.subscriptions.')->group(function () {
-        $c = \App\Http\Controllers\Admin\SubscriptionManagementController::class;
+        $c = SubscriptionManagementController::class;
         Route::get('/', [$c, 'index'])->name('index');
         Route::middleware(['admin.area:subscriptions_manage', 'throttle:route-20'])->group(function () use ($c) {
             Route::post('plans', [$c, 'storePlan'])->name('plans.store');

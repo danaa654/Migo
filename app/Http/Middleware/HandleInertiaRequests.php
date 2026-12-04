@@ -2,8 +2,13 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\Admin\NotificationController;
+use App\Models\AdminProfile;
+use App\Models\RiderSubscription;
+use App\Models\SubscriptionPlan;
+use App\Models\User;
+use App\Services\Subscriptions\SubscriptionService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -64,7 +69,7 @@ class HandleInertiaRequests extends Middleware
     }
 
     /** @return array{required: bool, kind: string|null, plan: string|null, color?: string|null, starts_at: string|null, expires_at: string|null}|null */
-    private function bikerSubscription(?\App\Models\User $user): ?array
+    private function bikerSubscription(?User $user): ?array
     {
         $rider = $user?->rider;
         if (! $rider) {
@@ -73,15 +78,15 @@ class HandleInertiaRequests extends Middleware
 
         try {
             $now = now();
-            $current = fn (string $type) => \App\Models\RiderSubscription::where('rider_id', $rider->id)
+            $current = fn (string $type) => RiderSubscription::where('rider_id', $rider->id)
                 ->where('subscription_type', $type)->effective($now)->orderByDesc('expires_at')->first();
             $sub = $current('paid') ?? $current('trial');
 
             return [
-                'required' => app(\App\Services\Subscriptions\SubscriptionService::class)->required(),
+                'required' => app(SubscriptionService::class)->required(),
                 'kind' => $sub?->subscription_type,
                 'plan' => $sub ? ($sub->subscription_type === 'trial' ? 'Free Trial' : $sub->plan_name_snapshot) : null,
-                'color' => $sub && $sub->subscription_type === 'paid' ? \App\Models\SubscriptionPlan::whereKey($sub->subscription_plan_id)->value('color') : null,
+                'color' => $sub && $sub->subscription_type === 'paid' ? SubscriptionPlan::whereKey($sub->subscription_plan_id)->value('color') : null,
                 'starts_at' => $sub?->starts_at?->toIso8601String(),
                 'expires_at' => $sub?->expires_at?->toIso8601String(),
             ];
@@ -93,13 +98,13 @@ class HandleInertiaRequests extends Middleware
     }
 
     /** @return array{unread: int, latest: mixed}|null  null when the notifications table is unavailable */
-    private function adminNotifications(\App\Models\AdminProfile $admin): ?array
+    private function adminNotifications(AdminProfile $admin): ?array
     {
         try {
             // Same feed as the Notifications page: only the types this staff role can act on.
             return [
-                'unread' => \App\Http\Controllers\Admin\NotificationController::feed($admin)->where('is_read', false)->count(),
-                'latest' => \App\Http\Controllers\Admin\NotificationController::feed($admin)->select('id', 'title', 'message', 'is_read', 'created_at')->orderByDesc('created_at')->limit(5)->get(),
+                'unread' => NotificationController::feed($admin)->where('is_read', false)->count(),
+                'latest' => NotificationController::feed($admin)->select('id', 'title', 'message', 'is_read', 'created_at')->orderByDesc('created_at')->limit(5)->get(),
             ];
         } catch (\Throwable) {
             return null;

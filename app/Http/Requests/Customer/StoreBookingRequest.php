@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Customer;
 
 use App\Enums\ServiceType;
+use App\Enums\VehicleType;
 use App\Support\PhilippinePhone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -50,7 +51,7 @@ class StoreBookingRequest extends FormRequest
             'item_description' => $delivery ? ['required', 'string', 'min:3', 'max:255'] : ['nullable'],
             'package_size' => $delivery ? ['required', Rule::in(array_keys(ServiceType::PACKAGE_SIZES))] : ['nullable'],
             // Deliveries: motorcycle or car. A Large package is always a car (enforced again in DispatchService).
-            'delivery_vehicle' => $delivery ? ['nullable', Rule::enum(\App\Enums\VehicleType::class)] : ['nullable'],
+            'delivery_vehicle' => $delivery ? ['nullable', Rule::enum(VehicleType::class)] : ['nullable'],
             'pickup_location' => ['required', 'string', 'min:5', 'max:255'],
             'destination' => ['required', 'string', 'min:5', 'max:255', 'different:pickup_location'],
             // The pickup point is REQUIRED: riders are matched by distance to it. The destination pin is REQUIRED too: the fare is calculated from it and shown before the customer confirms.

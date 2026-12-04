@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Trip;
 
+use App\Http\Controllers\Controller;
 use App\Services\Dispatch\TripShareService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

@@ -17,7 +17,9 @@ use App\Models\Rider;
 use App\Models\RiderAvailability;
 use App\Models\RiderBookingOffer;
 use App\Models\User;
+use App\Services\Subscriptions\SubscriptionService;
 use App\Support\PhilippinePhone;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -263,7 +265,7 @@ class DispatchService
      * and by NearbyRidersService for the customer's pre-booking map, so the two can never drift apart.
      * Joined as `riders`, `a` (rider_availability) and `l` (rider_locations); callers add their own area / offer filters.
      *
-     * @return \Illuminate\Database\Eloquent\Builder<Rider>
+     * @return Builder<Rider>
      */
     public function eligibleRiders(ServiceType $service, int $freshSeconds, ?VehicleType $vehicle = null)
     {
@@ -275,7 +277,7 @@ class DispatchService
             ->where('riders.account_status', 'active')
             ->where('riders.accreditation_status', 'accredited')
             // Only riders with a running subscription / free trial are offered rides (the trial's daily limit is enforced on accept).
-            ->when(app(\App\Services\Subscriptions\SubscriptionService::class)->required(), fn ($q) => $q->whereExists(fn ($s) => $s
+            ->when(app(SubscriptionService::class)->required(), fn ($q) => $q->whereExists(fn ($s) => $s
                 ->select(DB::raw(1))->from('rider_subscriptions as rs')->whereColumn('rs.rider_id', 'riders.id')
                 ->whereIn('rs.status', ['active', 'scheduled'])->where('rs.starts_at', '<=', now())->where('rs.expires_at', '>', now())))
             ->where('riders.vehicle_type', ($vehicle ?? $service->vehicleType())->value) // MigoCars -> 4 wheels; MigoMoto -> 2 wheels; MigoDala -> the vehicle the customer chose
@@ -494,7 +496,7 @@ class DispatchService
             }
             // Subscription / free-trial gate. The availability row is locked above, and the daily count is read with
             // a lock, so simultaneous accepts cannot push a trial rider past the daily limit.
-            $access = app(\App\Services\Subscriptions\SubscriptionService::class)->access($rider->fresh(), lock: true);
+            $access = app(SubscriptionService::class)->access($rider->fresh(), lock: true);
             if (! $access['allowed']) {
                 return $this->fail($access['code'], $access['message']);
             }
@@ -516,7 +518,7 @@ class DispatchService
             Raise::raise(E::AdminBookingAssigned, $b->id, $rider->id);
             $losers->each(fn ($l) => Raise::raise(E::RideAlreadyAccepted, $b->id, $l->rider_id, $l->id));
 
-            app(\App\Services\Subscriptions\SubscriptionService::class)->afterAccept($rider);
+            app(SubscriptionService::class)->afterAccept($rider);
 
             return ['ok' => true, 'code' => 'assigned', 'message' => 'Ride accepted.', 'booking' => $b->refresh()];
         });

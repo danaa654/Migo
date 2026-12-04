@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Str;
+
 /**
  * Report types and their categories for the Support Center. The key is stored in complaints.complaint_category.
  * Complaint categories differ by who files (a passenger reports a rider, a rider reports a passenger).
@@ -112,6 +114,6 @@ class SupportCategories
             }
         }
 
-        return \Illuminate\Support\Str::headline($key);
+        return Str::headline($key);
     }
 }

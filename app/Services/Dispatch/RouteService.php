@@ -62,7 +62,7 @@ class RouteService
      * @param  array{lat: float, lng: float}  $from
      * @param  array{lat: float, lng: float}  $to
      * @param  int  $ttlSeconds  How long the same from/to pair is reused (about 110 m of rider movement counts as the same pair).
-     * @return array{coords: array<int, array{0: float, 1: float}>, distance: int, duration: int, steps: array<int, array<string, mixed>>}|null  coords are [lat, lng]; distance in metres; duration in seconds; steps are the turn-by-turn instructions.
+     * @return array{coords: array<int, array{0: float, 1: float}>, distance: int, duration: int, steps: array<int, array<string, mixed>>}|null coords are [lat, lng]; distance in metres; duration in seconds; steps are the turn-by-turn instructions.
      */
     public function route(array $from, array $to, int $ttlSeconds = 300): ?array
     {

@@ -12,6 +12,7 @@ use App\Models\Rider;
 use App\Models\RiderAvailability;
 use App\Models\RiderBookingOffer;
 use App\Models\RiderLocation;
+use App\Services\Subscriptions\SubscriptionService;
 use Illuminate\Support\Facades\DB;
 
 /** A rider's online/offline state and GPS position. All values are validated on the server. */
@@ -75,7 +76,7 @@ class RiderPresenceService
     /** @return array{ok: bool, code: string, message: string} */
     public function goOnline(Rider $rider): array
     {
-        $access = app(\App\Services\Subscriptions\SubscriptionService::class)->access($rider);
+        $access = app(SubscriptionService::class)->access($rider);
         if (! $access['allowed']) {
             return $this->fail($access['code'], $access['message']);
         }

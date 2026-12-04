@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Biker;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Biker\UpdateBikerPasswordRequest;
 use App\Http\Requests\Biker\UpdateBikerPhotoRequest;
 use App\Http\Requests\Biker\UpdateBikerProfileRequest;

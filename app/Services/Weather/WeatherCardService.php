@@ -15,7 +15,9 @@ class WeatherCardService
 {
     /** MIGO's service area. Cebu City. */
     public const DEFAULT_LAT = 10.3157;
+
     public const DEFAULT_LNG = 123.8854;
+
     public const DEFAULT_LABEL = 'Cebu City, Cebu';
 
     /** @return array<string, mixed>|null */

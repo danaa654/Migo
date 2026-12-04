@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Trip;
 
+use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Services\Dispatch\TripChatService;
 use Illuminate\Http\JsonResponse;

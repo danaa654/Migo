@@ -1,13 +1,14 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Biker;
 
+use App\Http\Controllers\Controller;
 use App\Models\RiderSubscription;
 use App\Models\SubscriptionPayment;
 use App\Models\SubscriptionPlan;
 use App\Services\Subscriptions\PayMongoClient;
-use App\Services\Subscriptions\XenditClient;
 use App\Services\Subscriptions\SubscriptionService;
+use App\Services\Subscriptions\XenditClient;
 use App\Support\BikerShellData;
 use Illuminate\Http\Request;
 use Inertia\Inertia;

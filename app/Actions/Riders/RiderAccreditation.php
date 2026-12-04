@@ -9,6 +9,8 @@ use App\Models\Rider;
 use App\Models\RiderAccreditationHistory;
 use App\Models\RiderDocumentVerification;
 use App\Models\RiderOrientation;
+use App\Services\Subscriptions\SubscriptionService;
+use App\Support\PlateNumber;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -263,7 +265,7 @@ class RiderAccreditation
                 if ($expiry->isPast()) {
                     $problems[] = 'the registration has expired';
                 }
-                if (! \App\Support\PlateNumber::same($plate, $r->motorcycle_plate_number)) {
+                if (! PlateNumber::same($plate, $r->motorcycle_plate_number)) {
                     $problems[] = 'the plate number does not match the one on the rider\'s application';
                 }
                 if ($problems) {
@@ -338,7 +340,7 @@ class RiderAccreditation
 
             // The free trial starts now: this is the moment the rider becomes eligible to receive bookings.
             try {
-                app(\App\Services\Subscriptions\SubscriptionService::class)->startTrial($r);
+                app(SubscriptionService::class)->startTrial($r);
             } catch (\Throwable $e) {
                 report($e); // never block accreditation because of the trial
             }

@@ -60,7 +60,7 @@ class ReportFilingService
      * Creates the report, its first history line and the notifications in one transaction.
      *
      * @param  array<string, mixed>  $data  validated input
-     * @return array<string, string>|null  validation errors to send back, or null when the report was filed
+     * @return array<string, string>|null validation errors to send back, or null when the report was filed
      */
     public function file(string $reporter, object $profile, array $data): ?array
     {

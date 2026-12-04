@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Rider;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Biker\UpdateRiderLocationRequest;
 use App\Models\Booking;
 use App\Models\RiderAvailability;

@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Biker;
 
 use App\Enums\BookingStatus;
+use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\BookingRating;
 use App\Support\BikerShellData;

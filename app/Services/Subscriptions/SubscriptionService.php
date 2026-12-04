@@ -12,6 +12,7 @@ use App\Models\SubscriptionPlan;
 use Carbon\CarbonInterface;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -222,7 +223,7 @@ class SubscriptionService
      */
     public function reconcileXendit(Rider $rider, XenditClient $xendit): int
     {
-        if (! \Illuminate\Support\Facades\Cache::add('xendit-reconcile:'.$rider->id, 1, 8)) {
+        if (! Cache::add('xendit-reconcile:'.$rider->id, 1, 8)) {
             return 0;
         }
 

@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Weather;
 
+use App\Http\Controllers\Controller;
 use App\Services\Weather\MigoWeatherAlertService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

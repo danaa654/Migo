@@ -212,7 +212,7 @@ class ComplaintPenaltyService
                 'final_warning' => 'This is your final warning: another upheld report may lead to suspension. ',
                 default => '',
             }
-            ."Your active penalty points: {$total}. Points expire after ".self::EXPIRY_DAYS.' days.';
+        ."Your active penalty points: {$total}. Points expire after ".self::EXPIRY_DAYS.' days.';
 
         DB::table('notifications')->insert([
             'id' => (string) Str::uuid(),

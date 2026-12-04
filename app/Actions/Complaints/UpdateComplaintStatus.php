@@ -38,7 +38,7 @@ class UpdateComplaintStatus
 
     /**
      * @param  array{severity: string, action: string}|null  $finding  Pass it when the complaint is UPHELD: the penalty
-     *                                                                  is recorded in the same transaction as the resolution.
+     *                                                                 is recorded in the same transaction as the resolution.
      */
     public function resolve(Complaint $complaint, AdminProfile $admin, string $note, ?array $finding = null): Complaint
     {
@@ -122,4 +122,4 @@ class UpdateComplaintStatus
             return $locked;
         });
     }
-}
+}

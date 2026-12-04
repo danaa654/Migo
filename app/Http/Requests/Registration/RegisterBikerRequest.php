@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Registration;
 
 use App\Enums\VehicleType;
+use App\Support\PlateNumber;
 use App\Support\RiderEmailProof;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -61,7 +62,7 @@ class RegisterBikerRequest extends RegistrationRequest
     private function uniqueIgnoringSpacesAndDashes(string $column, string $message): \Closure
     {
         return function (string $attribute, mixed $value, \Closure $fail) use ($column, $message): void {
-            $key = \App\Support\PlateNumber::normalize((string) $value);
+            $key = PlateNumber::normalize((string) $value);
             if ($key === '') {
                 return;
             }

@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Rider;
 
-use App\Models\RoadReport;
+use App\Http\Controllers\Controller;
 use App\Models\Rider;
+use App\Models\RoadReport;
 use App\Services\Weather\MigoWeatherAlertService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

@@ -5,6 +5,7 @@ namespace App\Services\Reports;
 use App\Models\Complaint;
 use App\Support\SupportCategories;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -43,7 +44,7 @@ class SupportReport
             }
             // Time to close = filed -> resolved or rejected (both stamp resolved_at).
             if ($r->resolved_at) {
-                $h = max(0, \Illuminate\Support\Carbon::parse($r->created_at)->diffInMinutes(\Illuminate\Support\Carbon::parse($r->resolved_at), false)) / 60;
+                $h = max(0, Carbon::parse($r->created_at)->diffInMinutes(Carbon::parse($r->resolved_at), false)) / 60;
                 $hours[] = $h;
                 $byTypeHours[$type][] = $h;
             }
@@ -73,7 +74,7 @@ class SupportReport
                 $suspensions++;
                 if ($p->suspension_lifted_at) {
                     $lifted++;
-                } elseif (! $p->suspension_ends_at || \Illuminate\Support\Carbon::parse($p->suspension_ends_at)->gt($now)) {
+                } elseif (! $p->suspension_ends_at || Carbon::parse($p->suspension_ends_at)->gt($now)) {
                     $activeSuspensions++;
                 }
             }
@@ -96,7 +97,7 @@ class SupportReport
                 'by_type' => array_map($avg, $byTypeHours),
             ],
             'open_now' => (int) (clone $open)->count(),
-            'oldest_open_days' => $oldest ? (int) \Illuminate\Support\Carbon::parse($oldest)->diffInDays($now) : null,
+            'oldest_open_days' => $oldest ? (int) Carbon::parse($oldest)->diffInDays($now) : null,
             'penalties' => [
                 'total' => $pen->count(),
                 'points' => (int) $pen->sum('points'),

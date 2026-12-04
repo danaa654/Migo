@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Webhooks;
 
+use App\Http\Controllers\Controller;
 use App\Models\SubscriptionPayment;
 use App\Services\Subscriptions\SubscriptionService;
 use App\Services\Subscriptions\XenditClient;

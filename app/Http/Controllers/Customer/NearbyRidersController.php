@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Customer;
 
 use App\Enums\ServiceType;
 use App\Enums\VehicleType;
+use App\Http\Controllers\Controller;
 use App\Services\Dispatch\NearbyRidersService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

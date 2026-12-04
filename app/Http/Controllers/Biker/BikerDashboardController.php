@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Biker;
 
 use App\Actions\Riders\RiderAccreditation;
+use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\BookingRating;
 use App\Support\BikerShellData;
@@ -66,7 +67,7 @@ class BikerDashboardController extends Controller
     /**
      * Completed-trip totals, this week's daily earnings (Mon-Sun) and the latest trips for the signed-in rider.
      *
-     * @return array<string, mixed>|null  null when the booking tables are unavailable
+     * @return array<string, mixed>|null null when the booking tables are unavailable
      */
     private function stats(string $riderId): ?array
     {
