@@ -5,7 +5,38 @@ import tailwindcss from '@tailwindcss/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
+import { networkInterfaces } from 'node:os';
 import { defineConfig, lazyPlugins } from 'vite-plus';
+
+/**
+ * The address of this computer on the Wi-Fi / LAN (for example 192.168.1.14), found automatically every time
+ * `npm run dev` starts, so it never has to be edited by hand when the network or the IP changes.
+ * Virtual adapters (VirtualBox, WSL, Hyper-V, VPN...) are skipped.
+ * To force one, set VITE_HMR_HOST in .env or in the terminal, e.g.  VITE_HMR_HOST=192.168.1.20
+ * Falls back to "localhost" when no network is found (then only this PC can open the dev page).
+ */
+const virtualAdapter =
+    /vethernet|virtualbox|vmware|wsl|hyper-v|loopback|bluetooth|docker|vpn|tailscale|zerotier/i;
+const isPrivateIp = (ip: string) =>
+    /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
+
+function lanAddress(): string {
+    if (process.env.VITE_HMR_HOST) return process.env.VITE_HMR_HOST;
+
+    for (const [name, addresses] of Object.entries(networkInterfaces())) {
+        if (virtualAdapter.test(name)) continue;
+
+        for (const a of addresses ?? []) {
+            if (String(a.family).includes('4') && !a.internal && isPrivateIp(a.address)) {
+                return a.address;
+            }
+        }
+    }
+
+    return 'localhost';
+}
+
+const devHost = lanAddress();
 
 export default defineConfig({
     plugins: lazyPlugins(() => [
@@ -18,7 +49,7 @@ export default defineConfig({
                 }),
             ],
         }),
-        inertia(),
+        inertia({ ssr: false }), // no SSR: skips the slow dev "SSR warm-up" that was timing out
         react(),
         babel({
             presets: [reactCompilerPreset()],
@@ -34,7 +65,7 @@ export default defineConfig({
         port: 5173,
         strictPort: true,
         hmr: {
-            host: '192.168.1.14', // CHANGE THIS TO YOUR COMPUTER'S IPv4 ADDRESS
+            host: devHost, // detected automatically (see lanAddress above)
         },
         watch: {
             ignored: [

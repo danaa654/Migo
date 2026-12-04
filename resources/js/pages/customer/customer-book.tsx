@@ -34,9 +34,9 @@ import LocationPicker, {
 import ServiceFields from '@/components/service-fields';
 import type { ServiceData } from '@/components/service-fields';
 import ServicePicker from '@/components/service-picker';
-import UlanAlertBanner from '@/components/ulan-alert-banner';
+import MigoWeatherAlertBanner from '@/components/migoweather-alert-banner';
 import { useNearbyRiders } from '@/hooks/use-nearby-riders';
-import { useUlanAlert } from '@/hooks/use-ulan-alert';
+import { useMigoWeatherAlert } from '@/hooks/use-migoweather-alert';
 import { PACKAGE_SIZE_LABEL, serviceMeta } from '@/lib/services';
 import type { ServiceInfo, ServiceKey } from '@/lib/services';
 
@@ -821,8 +821,8 @@ export default function CustomerBook({
     const nearby = useNearbyRiders(service, pickup, deliveryVehicle);
     const fareState = useFareQuote(pickup, destination, service);
     const quote = fareState.quote;
-    // UlanAlert: weather, verified advisories and labelled flood reports for this trip (null until pickup is set).
-    const ulan = useUlanAlert(pickup, destination, quote?.minutes ?? null);
+    // MigoWeather Alert: weather, verified advisories and labelled flood reports for this trip (null until pickup is set).
+    const migoWeather = useMigoWeatherAlert(pickup, destination, quote?.minutes ?? null);
 
     // The places and every typed detail stay in the form while the customer moves between services.
     const chooseService = (key: ServiceKey) => {
@@ -861,7 +861,7 @@ export default function CustomerBook({
             }));
     };
 
-    // One tap moves the pickup to a safer point suggested by UlanAlert.
+    // One tap moves the pickup to a safer point suggested by MigoWeather Alert.
     const moveToSaferPickup = (p: {
         name: string;
         latitude: number;
@@ -1054,7 +1054,7 @@ export default function CustomerBook({
                             className={`${card} flex min-h-0 flex-1 flex-col gap-4`}
                             noValidate
                         >
-                            <div className="flex items-start justify-between gap-3">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                 <div className="min-w-0">
                                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                         <h1 className="text-xl font-bold text-m-ink sm:text-2xl">
@@ -1062,7 +1062,7 @@ export default function CustomerBook({
                                                 ? 'Send with MigoDala'
                                                 : `Book ${meta.name}`}
                                         </h1>
-                                        <span className="inline-block rounded-full bg-m-mint px-2.5 py-0.5 text-xs font-semibold text-m-accent">
+                                        <span className="inline-block rounded-full bg-m-mint px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-m-accent">
                                             Step 1 of 3
                                         </span>
                                     </div>
@@ -1072,11 +1072,11 @@ export default function CustomerBook({
                                             : 'Enter your pickup and destination to get started.'}
                                     </p>
                                 </div>
-                                <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                                <div className="flex flex-wrap gap-2 sm:shrink-0 sm:justify-end">
                                     <button
                                         type="button"
                                         onClick={backToServices}
-                                        className="inline-flex items-center gap-2 rounded-full border border-m-line2 px-3.5 py-2 text-sm font-semibold text-m-body transition hover:bg-m-mint"
+                                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-m-line2 px-3.5 py-2 text-sm font-semibold whitespace-nowrap text-m-body transition hover:bg-m-mint sm:flex-none"
                                     >
                                         <Repeat2
                                             className="size-4"
@@ -1088,7 +1088,7 @@ export default function CustomerBook({
                                         type="button"
                                         onClick={() => locateRef.current()}
                                         disabled={locating}
-                                        className="inline-flex items-center gap-2 rounded-full border border-m-accent px-3.5 py-2 text-sm font-semibold text-m-accent transition hover:bg-m-mint disabled:opacity-60"
+                                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-m-accent px-3.5 py-2 text-sm font-semibold whitespace-nowrap text-m-accent transition hover:bg-m-mint disabled:opacity-60 sm:flex-none"
                                     >
                                         <Crosshair
                                             className="size-4"
@@ -1129,7 +1129,7 @@ export default function CustomerBook({
                                 onLocating={setLocating}
                                 nearby={nearby}
                                 nearbyService={service}
-                                weather={ulan}
+                                weather={migoWeather}
                                 fill
                             />
 
@@ -1144,8 +1144,8 @@ export default function CustomerBook({
                                 />
                             )}
 
-                            <UlanAlertBanner
-                                data={ulan}
+                            <MigoWeatherAlertBanner
+                                data={migoWeather}
                                 onUseSaferPickup={moveToSaferPickup}
                             />
 
@@ -1225,7 +1225,7 @@ export default function CustomerBook({
                 }}
             >
                 <DialogContent
-                    className="max-h-[90vh] overflow-y-auto border-m-line bg-m-card text-m-body sm:max-w-lg"
+                    className="max-h-[90vh] grid-cols-[minmax(0,1fr)] overflow-x-hidden overflow-y-auto border-m-line bg-m-card text-m-body sm:max-w-lg [&>*]:min-w-0 [scrollbar-width:thin] [scrollbar-color:var(--m-line2)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-m-line2 [&::-webkit-scrollbar-track]:bg-transparent"
                     style={{ fontFamily: 'Inter, Arial, sans-serif' }}
                 >
                     <DialogHeader>
@@ -1247,7 +1247,7 @@ export default function CustomerBook({
                         pickup={pickup}
                         destination={destination}
                     />
-                    <UlanAlertBanner data={ulan} />
+                    <MigoWeatherAlertBanner data={migoWeather} />
                     {quote ? (
                         <dl className="space-y-1.5 rounded-xl bg-m-mint px-4 py-3 text-sm">
                             <div className="flex justify-between gap-3">
@@ -1347,7 +1347,7 @@ export default function CustomerBook({
             {guest && (
                 <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
                     <DialogContent
-                        className="max-h-[90vh] overflow-y-auto border-m-line bg-m-card text-m-body sm:max-w-md"
+                        className="max-h-[90vh] grid-cols-[minmax(0,1fr)] overflow-x-hidden overflow-y-auto border-m-line bg-m-card text-m-body sm:max-w-md [&>*]:min-w-0 [scrollbar-width:thin] [scrollbar-color:var(--m-line2)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-m-line2 [&::-webkit-scrollbar-track]:bg-transparent"
                         style={{ fontFamily: 'Inter, Arial, sans-serif' }}
                     >
                         <DialogHeader>

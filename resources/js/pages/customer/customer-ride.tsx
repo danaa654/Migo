@@ -1,16 +1,17 @@
 import { router } from '@inertiajs/react';
 import { CircleCheck, Loader2, Phone, Star, TriangleAlert } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import CustomerShell from '@/components/customer-shell';
 import LiveRideMap from '@/components/live-ride-map';
 import NavigationOverlay from '@/components/navigation-overlay';
 import ShareTripPanel from '@/components/share-trip-panel';
 import SosButton from '@/components/sos-button';
 import TripChatPanel from '@/components/trip-chat-panel';
-import UlanAlertBanner from '@/components/ulan-alert-banner';
+import MigoWeatherAlertBanner from '@/components/migoweather-alert-banner';
 import { useNavigation } from '@/hooks/use-navigation';
+import { usePolling } from '@/hooks/use-polling';
 import { useRoute } from '@/hooks/use-route';
-import { useUlanAlert } from '@/hooks/use-ulan-alert';
+import { useMigoWeatherAlert } from '@/hooks/use-migoweather-alert';
 
 type Pt = { lat: number; lng: number };
 type Live = {
@@ -109,17 +110,22 @@ export default function CustomerRide({
             if (r.ok) {
                 setLive(await r.json());
                 setError(null);
-            } else setError('We could not refresh your ride. Retrying...');
+
+                return true;
+            }
+
+            setError('We could not refresh your ride. Retrying...');
+
+            return false;
         } catch {
             setError('Connection lost. Retrying...');
+
+            return false;
         }
     }, [bookingId]);
 
-    useEffect(() => {
-        void load();
-        const t = setInterval(load, 3000);
-        return () => clearInterval(t);
-    }, [load]);
+    // One request at a time, backs off when the server is slow or failing, pauses while the screen is hidden.
+    usePolling(load, 3000);
 
     const cancel = () => {
         if (window.confirm('Cancel this booking?'))
@@ -156,8 +162,8 @@ export default function CustomerRide({
         'in_progress',
     ].includes(s);
     const failed = s === 'no_rider_found' || s === 'expired';
-    // UlanAlert: only while the trip is still ahead of the passenger (searching or rider on the way / in progress).
-    const ulan = useUlanAlert(
+    // MigoWeather Alert: only while the trip is still ahead of the passenger (searching or rider on the way / in progress).
+    const migoWeather = useMigoWeatherAlert(
         live?.pickup ?? null,
         live?.dest ?? null,
         null,
@@ -219,7 +225,7 @@ export default function CustomerRide({
                 <p className="text-sm text-m-muted">Loading...</p>
             )}
 
-            {live && (searching || assigned) && <UlanAlertBanner data={ulan} />}
+            {live && (searching || assigned) && <MigoWeatherAlertBanner data={migoWeather} />}
 
             {live && searching && (
                 <section className={`${card} text-center`} aria-live="polite">

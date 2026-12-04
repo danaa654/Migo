@@ -3,6 +3,7 @@ import {
     ChevronDown,
     CloudRain,
     Clock,
+    ExternalLink,
     HelpCircle,
     MapPin,
     OctagonAlert,
@@ -10,12 +11,12 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
-import type { UlanAssessment, UlanSaferPickup } from '@/hooks/use-ulan-alert';
+import type { MigoWeatherAssessment, MigoWeatherSaferPickup } from '@/hooks/use-migoweather-alert';
 
 type Props = {
-    data: UlanAssessment | null;
+    data: MigoWeatherAssessment | null;
     /** Booking page only: lets the passenger move the pickup to a safer point with one tap. */
-    onUseSaferPickup?: (p: UlanSaferPickup) => void;
+    onUseSaferPickup?: (p: MigoWeatherSaferPickup) => void;
     className?: string;
 };
 
@@ -48,7 +49,7 @@ const STYLE = {
 } as const;
 
 const RANK = { watch: 1, warning: 2, danger: 3 } as const;
-const HIDE_KEY = 'ulan-banner-hidden';
+const HIDE_KEY = 'migoweather-banner-hidden';
 
 /** Remembers (for this browser tab only) the highest level the user hid. A worse level shows the banner again. */
 function readHidden(): number {
@@ -67,7 +68,7 @@ function writeHidden(rank: number | null) {
     }
 }
 
-const SEEN_KEY = 'ulan-banner-seen';
+const SEEN_KEY = 'migoweather-banner-seen';
 
 function readSeen(): string {
     try {
@@ -86,7 +87,7 @@ function writeSeen(sig: string | null) {
 }
 
 /** Identifies "what the user is being warned about", so a NEW advisory or road report glows again. */
-function signatureOf(d: UlanAssessment): string {
+function signatureOf(d: MigoWeatherAssessment): string {
     return [
         d.level,
         d.advisories.map((a) => a.id).join(','),
@@ -113,10 +114,10 @@ function Tag({ verified, text }: { verified: boolean; text: string }) {
 }
 
 /**
- * MIGO UlanAlert banner for passengers. Shows nothing when there is no weather concern. Every advisory and road report
+ * MigoWeather Alert banner for passengers. Shows nothing when there is no weather concern. Every advisory and road report
  * carries its trust label (Verified / Community-confirmed / Unconfirmed) exactly as the server decided it.
  */
-export default function UlanAlertBanner({
+export default function MigoWeatherAlertBanner({
     data,
     onUseSaferPickup,
     className = '',
@@ -161,7 +162,7 @@ export default function UlanAlertBanner({
                 className={`inline-flex items-center gap-2 self-start rounded-full border px-3 py-1 text-xs font-semibold text-m-ink ${s.box} ${className}`}
             >
                 <s.Icon className={`size-3.5 ${s.icon}`} aria-hidden />
-                Ipakita ang UlanAlert
+                Ipakita ang MigoWeather Alert
             </button>
         );
     }
@@ -176,7 +177,7 @@ export default function UlanAlertBanner({
         <section
             role={alert ? 'alert' : 'status'}
             aria-live="polite"
-            className={`rounded-2xl border text-sm text-m-body ${s.box} ${glow ? 'ulan-glow' : ''} ${className}`}
+            className={`rounded-2xl border text-sm text-m-body ${s.box} ${glow ? 'migoweather-glow' : ''} ${className}`}
         >
             <div className="flex items-center gap-1 pr-2">
                 <button
@@ -197,7 +198,7 @@ export default function UlanAlertBanner({
                     />
                     <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold text-m-ink">
-                            UlanAlert · {s.title}
+                            MigoWeather Alert · {s.title}
                             {glow && (
                                 <span className="ml-2 rounded-full bg-m-red px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase">
                                     Bago
@@ -221,7 +222,7 @@ export default function UlanAlertBanner({
                         writeHidden(rank);
                         setHiddenRank(rank);
                     }}
-                    aria-label="Itago ang UlanAlert"
+                    aria-label="Itago ang MigoWeather Alert"
                     title="Itago"
                     className="rounded-full p-1.5 text-m-muted hover:bg-m-soft focus-visible:outline-2 focus-visible:outline-m-accent"
                 >
@@ -261,6 +262,23 @@ export default function UlanAlertBanner({
                                 {a.title}
                             </span>
                             <Tag verified text={`Verified · ${a.source}`} />
+                            {a.source_url && (
+                                <a
+                                    href={a.source_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-m-accent underline underline-offset-2 hover:opacity-80"
+                                >
+                                    Tingnan ang source
+                                    <ExternalLink
+                                        className="size-3"
+                                        aria-hidden
+                                    />
+                                    <span className="sr-only">
+                                        (magbubukas sa bagong tab)
+                                    </span>
+                                </a>
+                            )}
                         </div>
                         <p className="text-m-body2">{a.message}</p>
                     </li>

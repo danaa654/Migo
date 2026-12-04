@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * MIGO UlanAlert: weather-aware ride planning. Everything is decided here, on the server.
+ * MigoWeather Alert: weather-aware ride planning. Everything is decided here, on the server.
  *
  * TRUST RULE (the whole point of the feature): nothing is shown as fact unless it is labelled.
  *  - Advisories are typed in by staff from an official source and show the source ("PAGASA", "LGU"...).
@@ -26,7 +26,7 @@ use Throwable;
  *    Unconfirmed reports only warn; they never add minutes to the ETA, so one wrong report cannot slow everyone down.
  *  - Every report expires by itself, and a verified report can be closed by staff at any time.
  */
-class UlanAlertService
+class MigoWeatherAlertService
 {
     public const LEVEL_NONE = 'none';
 
@@ -53,7 +53,7 @@ class UlanAlertService
         $advisories = $this->advisoriesNear($pickupLat, $pickupLng, $destLat, $destLng);
         $reports = $this->reportsForTrip($pickupLat, $pickupLng, $destLat, $destLng);
 
-        $cfg = config('ulanalert.eta');
+        $cfg = config('migoweather.eta');
         $extra = 0;
         $level = self::LEVEL_NONE;
         $reasons = [];
@@ -146,12 +146,12 @@ class UlanAlertService
      */
     public function forecast(float $lat, float $lng): ?array
     {
-        $cfg = config('ulanalert.forecast');
+        $cfg = config('migoweather.forecast');
         if (! $cfg['enabled']) {
             return null;
         }
 
-        $key = sprintf('ulan:forecast:%.2f:%.2f', $lat, $lng);
+        $key = sprintf('migoweather:forecast:%.2f:%.2f', $lat, $lng);
 
         return Cache::remember($key, now()->addMinutes((int) $cfg['cache_minutes']), function () use ($cfg, $lat, $lng) {
             try {
@@ -189,7 +189,7 @@ class UlanAlertService
 
     private function rainCategory(float $mm): string
     {
-        $c = config('ulanalert.forecast');
+        $c = config('migoweather.forecast');
 
         return match (true) {
             $mm >= $c['intense_mm_per_hour'] => 'intense',
@@ -296,7 +296,7 @@ class UlanAlertService
      */
     public function submitReport(Rider $rider, string $kind, float $lat, float $lng, ?string $roadName, ?string $note): array
     {
-        $cfg = config('ulanalert.reports');
+        $cfg = config('migoweather.reports');
 
         $loc = RiderLocation::where('rider_id', $rider->id)->first();
         if ($loc && $loc->last_location_update && $loc->last_location_update->gt(now()->subMinutes(15))
@@ -348,7 +348,7 @@ class UlanAlertService
     /** Promote to community-verified or close the report once enough different riders agree. */
     private function evaluate(RoadReport $report): void
     {
-        $cfg = config('ulanalert.reports');
+        $cfg = config('migoweather.reports');
         $blocked = $report->confirmations()->where('still_blocked', true)->count() + ($report->rider_id ? 1 : 0);
         $passable = $report->confirmations()->where('still_blocked', false)->count();
 
@@ -366,7 +366,7 @@ class UlanAlertService
     public function staffVerify(RoadReport $report, ?string $adminId): void
     {
         $report->update(['status' => 'verified', 'verified_by' => 'staff', 'verified_admin_id' => $adminId, 'verified_at' => now(),
-            'expires_at' => now()->addMinutes((int) config('ulanalert.reports.verified_ttl_minutes'))]);
+            'expires_at' => now()->addMinutes((int) config('migoweather.reports.verified_ttl_minutes'))]);
     }
 
     public function staffClose(RoadReport $report, string $as): void
@@ -398,7 +398,7 @@ class UlanAlertService
         if (! $affected) {
             return [];
         }
-        $max = (int) config('ulanalert.safer_pickup_max_distance_m');
+        $max = (int) config('migoweather.safer_pickup_max_distance_m');
         $d = $max / 111000;
 
         return SafePickupPoint::query()->where('is_active', true)
@@ -421,7 +421,7 @@ class UlanAlertService
             return false;
         }
         $a = $this->assess($b->pickup_lat, $b->pickup_lng, $b->destination_lat, $b->destination_lng, $b->estimated_duration ? (int) $b->estimated_duration : null);
-        $cfg = config('ulanalert.eta');
+        $cfg = config('migoweather.eta');
 
         $serious = in_array($a['level'], [self::LEVEL_WARNING, self::LEVEL_DANGER], true);
         $minutes = $a['eta']['extra_minutes'];
@@ -448,13 +448,13 @@ class UlanAlertService
             }
             DB::table('notifications')->insert([
                 'id' => (string) Str::uuid(), 'user_id' => $t['user_id'], 'booking_id' => $b->id,
-                'title' => 'UlanAlert: '.($a['level'] === self::LEVEL_DANGER ? 'Delikadong daan' : 'Posibleng matagalan'),
+                'title' => 'MigoWeather Alert: '.($a['level'] === self::LEVEL_DANGER ? 'Delikadong daan' : 'Posibleng matagalan'),
                 'message' => $body, 'notification_type' => 'weather_alert', 'event' => 'weather_eta',
                 'data' => json_encode(['level' => $a['level'], 'extra_minutes' => $minutes, 'reasons' => $a['reasons']]),
                 'is_read' => false, 'created_at' => now(),
             ]);
             try {
-                $this->push->send((int) $t['user_id'], 'UlanAlert', $body, ['booking_id' => $b->id, 'event' => 'weather_eta']);
+                $this->push->send((int) $t['user_id'], 'MigoWeather Alert', $body, ['booking_id' => $b->id, 'event' => 'weather_eta']);
             } catch (Throwable) {
                 // a failed push never breaks anything
             }

@@ -2,6 +2,7 @@ import { createInertiaApp } from '@inertiajs/react';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import LoginSplash from '@/components/login-splash';
+import PageLoading from '@/components/page-loading';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
@@ -69,13 +70,13 @@ void createInertiaApp({
                     {app}
                     <Toaster />
                     <LoginSplash />
+                    <PageLoading />
                 </TooltipProvider>
             </BootGate>
         );
     },
-    progress: {
-        color: '#4B5563',
-    },
+    // The built-in bar is replaced by <PageLoading /> (top progress line + page skeleton).
+    progress: false,
 });
 
 // This will set light / dark mode on load...

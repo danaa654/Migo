@@ -25,6 +25,7 @@ import {
 } from '@/components/biker-plan';
 import { BikerThemeStyles } from '@/components/biker-theme';
 import { ring } from '@/components/migo-bar';
+import RiderRequestWatcher from '@/components/rider-request-watcher';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { WeatherChip } from '@/components/weather-card';
 
@@ -525,6 +526,10 @@ export default function BikerShell({
                             {children}
                         </div>
                     </main>
+                    {/* Ride requests page does its own GPS + polling; every other page needs this to stay reachable. */}
+                    {canBook && active !== 'dispatch' && (
+                        <RiderRequestWatcher />
+                    )}
                 </div>
             </div>
         </>

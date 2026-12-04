@@ -91,7 +91,7 @@ const nav: { label: string; href: string; icon: LucideIcon; area: string }[] = [
         area: 'support',
     },
     {
-        label: 'UlanAlert',
+        label: 'MigoWeather Alert',
         href: '/admin/weather',
         icon: CloudRain,
         area: 'weather',

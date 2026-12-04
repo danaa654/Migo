@@ -34,7 +34,7 @@ class AdminProfile extends Model
      *  - bookings:       live booking / dispatch monitor
      *  - support_dashboard: Support Staff landing page (report counts only, no rider or booking data)
      *  - support:        tickets, complaints, incident reports
-     *  - weather:        UlanAlert: weather advisories, rider road reports, safer pickup points (Administrator and Operations Admin)
+     *  - weather:        MigoWeather Alert: weather advisories, rider road reports, safer pickup points (Administrator and Operations Admin)
      *  - passengers:     passenger list and details (read-only; Support Staff have this one only)
      *  - passengers_manage: suspend / deactivate / reactivate a passenger (Administrator only)
      *  - staff:          creating and suspending Operations Admin / Support Staff accounts (Administrator only)

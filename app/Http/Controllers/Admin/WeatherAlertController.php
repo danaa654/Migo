@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\RoadReport;
 use App\Models\SafePickupPoint;
 use App\Models\WeatherAdvisory;
-use App\Services\Weather\UlanAlertService;
+use App\Services\Weather\MigoWeatherAlertService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,20 +16,20 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * UlanAlert for staff (route middleware "admin.area:weather": Administrator and Operations Admin).
+ * MigoWeather Alert for staff (route middleware "admin.area:weather": Administrator and Operations Admin).
  * Staff post advisories copied from an OFFICIAL source (this is what makes them "verified"), verify or dismiss rider
  * road reports, and keep the list of safer pickup points. Every action is written to the audit log.
  */
 class WeatherAlertController extends Controller
 {
-    public function index(UlanAlertService $ulan): Response
+    public function index(MigoWeatherAlertService $migoWeather): Response
     {
         return Inertia::render('admin/weather-alerts', [
-            'advisories' => WeatherAdvisory::query()->inForce()->orderByDesc('starts_at')->get()->map(fn ($a) => $ulan->presentAdvisory($a))->values(),
+            'advisories' => WeatherAdvisory::query()->inForce()->orderByDesc('starts_at')->get()->map(fn ($a) => $migoWeather->presentAdvisory($a))->values(),
             'reports' => RoadReport::query()->active()->with('rider:id,full_name')
                 ->withCount(['confirmations as blocked_count' => fn ($c) => $c->where('still_blocked', true)])
                 ->orderByRaw("case status when 'unconfirmed' then 0 else 1 end")->latest()->limit(100)->get()
-                ->map(fn ($r) => $ulan->presentReport($r) + ['reporter' => $r->rider?->full_name])->values(),
+                ->map(fn ($r) => $migoWeather->presentReport($r) + ['reporter' => $r->rider?->full_name])->values(),
             'pickups' => SafePickupPoint::query()->orderBy('name')->get(['id', 'name', 'note', 'latitude', 'longitude', 'is_active']),
             'sources' => WeatherAdvisory::SOURCES,
             'levels' => WeatherAdvisory::LEVELS,
@@ -73,21 +73,21 @@ class WeatherAlertController extends Controller
     }
 
     /** Staff confirmed the report themselves (for example by phone with the LGU or by seeing a photo). */
-    public function verifyReport(Request $request, int $report, UlanAlertService $ulan): RedirectResponse
+    public function verifyReport(Request $request, int $report, MigoWeatherAlertService $migoWeather): RedirectResponse
     {
         $r = RoadReport::findOrFail($report);
-        $ulan->staffVerify($r, $request->user()->adminProfile?->id);
+        $migoWeather->staffVerify($r, $request->user()->adminProfile?->id);
         $this->audit($request, 'weather.report_verified', ($r->road_name ?: 'Road report #'.$r->id), 'road_report', null);
 
         return back()->with('status', 'Report verified.');
     }
 
     /** dismissed = the report was wrong; cleared = it was real but the road is passable again. */
-    public function closeReport(Request $request, int $report, UlanAlertService $ulan): RedirectResponse
+    public function closeReport(Request $request, int $report, MigoWeatherAlertService $migoWeather): RedirectResponse
     {
         $d = $request->validate(['as' => ['required', Rule::in(['dismissed', 'cleared'])]]);
         $r = RoadReport::findOrFail($report);
-        $ulan->staffClose($r, $d['as']);
+        $migoWeather->staffClose($r, $d['as']);
         $this->audit($request, 'weather.report_'.$d['as'], ($r->road_name ?: 'Road report #'.$r->id), 'road_report', null);
 
         return back()->with('status', 'Report closed.');

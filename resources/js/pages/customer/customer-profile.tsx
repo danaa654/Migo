@@ -112,18 +112,24 @@ function MethodRow({
     action?: ReactNode;
 }) {
     return (
-        <div className="flex flex-wrap items-center gap-3 py-4">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-3 py-4">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-m-mint text-m-accent">
                 {icon}
             </span>
-            <div className="min-w-0 flex-1">
+            {/* basis: the text always keeps at least ~9rem, so the badge and button drop to the next line instead of squeezing it */}
+            <div className="min-w-0 flex-1 basis-36">
                 <p className="text-sm font-medium text-m-ink">{title}</p>
                 {detail && (
                     <p className="truncate text-sm text-m-muted">{detail}</p>
                 )}
             </div>
-            <Chip on={on}>{badge}</Chip>
-            {action}
+            <span className="shrink-0 whitespace-nowrap">
+                <Chip on={on}>{badge}</Chip>
+            </span>
+            {/* phones: the button sits on its own line under the text; from sm up it stays on the right */}
+            {action && (
+                <div className="w-full pl-12 sm:w-auto sm:pl-0">{action}</div>
+            )}
         </div>
     );
 }

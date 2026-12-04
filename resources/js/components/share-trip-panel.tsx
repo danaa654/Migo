@@ -1,5 +1,6 @@
 import { Check, Copy, Eye, Loader2, MessageSquare, Share2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { usePolling } from '@/hooks/use-polling';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { postJson } from '@/lib/post-json';
 
@@ -51,10 +52,15 @@ export default function ShareTripPanel({ bookingId }: { bookingId: string }) {
                 credentials: 'same-origin',
                 headers: { Accept: 'application/json' },
             });
-            if (r.ok)
-                setShare(((await r.json()) as { share: Share | null }).share);
+            if (!r.ok) return false;
+
+            setShare(((await r.json()) as { share: Share | null }).share);
+
+            return true;
         } catch {
             /* keep what is on screen; the next refresh tries again */
+
+            return false;
         }
     }, [base]);
 
@@ -64,12 +70,7 @@ export default function ShareTripPanel({ bookingId }: { bookingId: string }) {
     }, [refresh]);
 
     // While sharing, refresh now and then so "Opened N times" stays current.
-    useEffect(() => {
-        if (!sharing) return;
-        const t = setInterval(refresh, 15000);
-
-        return () => clearInterval(t);
-    }, [sharing, refresh]);
+    usePolling(refresh, 15_000, { enabled: sharing, immediate: false });
 
     const start = async () => {
         setBusy(true);

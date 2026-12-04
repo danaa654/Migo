@@ -2,18 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\Weather\UlanAlertService;
+use App\Services\Weather\MigoWeatherAlertService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Public, read-only UlanAlert check for the booking page and the ride page (route "ulanalert.assess", throttled).
+ * Public, read-only MigoWeather Alert check for the booking page and the ride page (route "migoweather.assess", throttled).
  * Sends back the weather picture for a trip: forecast, verified advisories, labelled road reports, safer pickup
  * points and the ETA impact. Nothing is saved and no rider identity is ever included.
  */
-class UlanAlertController extends Controller
+class MigoWeatherAlertController extends Controller
 {
-    public function assess(Request $request, UlanAlertService $ulan): JsonResponse
+    public function assess(Request $request, MigoWeatherAlertService $migoWeather): JsonResponse
     {
         $d = $request->validate([
             'lat' => ['required', 'numeric', 'between:-90,90'],
@@ -23,7 +23,7 @@ class UlanAlertController extends Controller
             'minutes' => ['nullable', 'integer', 'min:1', 'max:600'],
         ]);
 
-        return response()->json($ulan->assess(
+        return response()->json($migoWeather->assess(
             (float) $d['lat'], (float) $d['lng'],
             isset($d['dest_lat']) ? (float) $d['dest_lat'] : null,
             isset($d['dest_lng']) ? (float) $d['dest_lng'] : null,

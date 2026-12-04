@@ -20,12 +20,13 @@ import ConfirmDialog from '@/components/confirm-dialog';
 import LiveRideMap from '@/components/live-ride-map';
 import NavigationOverlay from '@/components/navigation-overlay';
 import SosButton from '@/components/sos-button';
-import UlanAlertBanner from '@/components/ulan-alert-banner';
+import MigoWeatherAlertBanner from '@/components/migoweather-alert-banner';
 import TripChatPanel from '@/components/trip-chat-panel';
 import { useLivePosition } from '@/hooks/use-live-position';
 import { useNavigation } from '@/hooks/use-navigation';
+import { usePolling } from '@/hooks/use-polling';
 import { useRoute } from '@/hooks/use-route';
-import { useUlanAlert } from '@/hooks/use-ulan-alert';
+import { useMigoWeatherAlert } from '@/hooks/use-migoweather-alert';
 import { useWakeLock } from '@/hooks/use-wake-lock';
 
 type Offer = {
@@ -251,8 +252,8 @@ export default function BikerDispatch({ account, notifications }: Props) {
     const seen = useRef<Set<number>>(new Set());
     const totals = useRef<Record<number, number>>({});
     const watch = useRef<number | null>(null);
-    // UlanAlert: the rider's own position rounded to ~1 km (so it does not refetch while moving), else the Cebu City centre.
-    const ulan = useUlanAlert(
+    // MigoWeather Alert: the rider's own position rounded to ~1 km (so it does not refetch while moving), else the Cebu City centre.
+    const migoWeather = useMigoWeatherAlert(
         {
             lat: Math.round((state?.location?.lat ?? 10.3157) * 100) / 100,
             lng: Math.round((state?.location?.lng ?? 123.8854) * 100) / 100,
@@ -283,7 +284,8 @@ export default function BikerDispatch({ account, notifications }: Props) {
             if (r.status === 403 || r.status === 401)
                 window.location.href = '/biker/dashboard';
             else if (r.status === 0 || r.status >= 500) setOffline(true);
-            return;
+
+            return false;
         }
         setOffline(false);
         const s = r.data as State;
@@ -312,15 +314,15 @@ export default function BikerDispatch({ account, notifications }: Props) {
         }
     }, []);
 
+    // Ride offers are time-critical, so this poll keeps running while the tab is in the background (the rider may be
+    // using a navigation app). It still waits for each answer before asking again and backs off when the server struggles.
+    usePolling(refresh, 3000, { pauseWhenHidden: false, maxBackoffMs: 10_000 });
+
     useEffect(() => {
-        void refresh();
-        const poll = setInterval(refresh, 3000);
         const clock = setInterval(() => tick((n) => n + 1), 1000);
-        return () => {
-            clearInterval(poll);
-            clearInterval(clock);
-        };
-    }, [refresh]);
+
+        return () => clearInterval(clock);
+    }, []);
 
     const sendLocation = useCallback(
         async (p: GeolocationPosition, force = false) => {
@@ -530,7 +532,7 @@ export default function BikerDispatch({ account, notifications }: Props) {
                         until you are back online.
                     </p>
                 )}
-                <UlanAlertBanner data={ulan} />
+                <MigoWeatherAlertBanner data={migoWeather} />
                 {msg && (
                     <p
                         role="status"

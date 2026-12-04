@@ -39,6 +39,7 @@ class RiderPresenceService
         }
 
         $prev = RiderLocation::where('rider_id', $rider->id)->first();
+        $wasStale = ! $prev || $prev->last_location_update->timestamp < now()->timestamp - $this->freshSeconds();
         if ($prev && $prev->last_location_update->timestamp > now()->timestamp - 60) {
             $seconds = max(1, now()->timestamp - $prev->last_location_update->timestamp);
             $kmh = DispatchService::distanceMeters($prev->latitude, $prev->longitude, $lat, $lng) / $seconds * 3.6;
@@ -63,6 +64,11 @@ class RiderPresenceService
             }
         }
 
+        // GPS is back after a gap (page was closed, phone slept): offer any search that is already running right away.
+        if ($wasStale && RiderAvailability::where('rider_id', $rider->id)->where('is_online', true)->exists()) {
+            $this->offerNow();
+        }
+
         return ['ok' => true, 'code' => 'ok', 'message' => 'Location updated.'];
     }
 
@@ -74,7 +80,7 @@ class RiderPresenceService
             return $this->fail($access['code'], $access['message']);
         }
 
-        return DB::transaction(function () use ($rider) {
+        $result = DB::transaction(function () use ($rider) {
             $loc = RiderLocation::where('rider_id', $rider->id)->first();
             if (! $loc || $loc->last_location_update->timestamp < now()->timestamp - $this->freshSeconds()) {
                 return $this->fail('no_location', 'We cannot see your GPS location yet. Turn on location access and try again.');
@@ -91,6 +97,23 @@ class RiderPresenceService
 
             return ['ok' => true, 'code' => 'online', 'message' => 'You are online.'];
         });
+
+        // Passengers who booked a moment earlier are still searching: offer them to this rider now (after the commit).
+        if ($result['ok']) {
+            $this->offerNow();
+        }
+
+        return $result;
+    }
+
+    /** A failed offer must never break going online or the GPS update. */
+    private function offerNow(): void
+    {
+        try {
+            app(DispatchService::class)->offerOpenSearches();
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     /** @return array{ok: bool, code: string, message: string} */

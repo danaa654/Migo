@@ -4,7 +4,7 @@ import { ArrowUpDown, CloudRain, MapPin, Route, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { straightLineKm } from '@/components/booking-map';
 import type { NearbyRiders } from '@/hooks/use-nearby-riders';
-import type { UlanAssessment } from '@/hooks/use-ulan-alert';
+import type { MigoWeatherAssessment } from '@/hooks/use-migoweather-alert';
 import type { ServiceKey } from '@/lib/services';
 
 export type Point = { lat: number; lng: number };
@@ -32,8 +32,8 @@ type Props = {
     /** Anonymous nearby riders for the chosen service (markers only, no identity). */
     nearby?: NearbyRiders | null;
     nearbyService?: ServiceKey | null;
-    /** UlanAlert: draws flood reports and safer pickup points on the map and shows the rain chip. */
-    weather?: UlanAssessment | null;
+    /** MigoWeather Alert: draws flood reports and safer pickup points on the map and shows the rain chip. */
+    weather?: MigoWeatherAssessment | null;
 };
 
 const RAIN_LABEL: Record<string, string> = {
@@ -497,7 +497,7 @@ export default function LocationPicker({
         };
     }, [ready, radarOn]);
 
-    // UlanAlert on the map: flood / impassable reports as circles (solid = verified, dashed = unconfirmed) and safer pickup points.
+    // MigoWeather Alert on the map: flood / impassable reports as circles (solid = verified, dashed = unconfirmed) and safer pickup points.
     // Not clickable, so they never block picking a place; each one is explained in the banner with its Verified / Unconfirmed label.
     useEffect(() => {
         const m = map.current;

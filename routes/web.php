@@ -39,7 +39,7 @@ use App\Http\Controllers\RiderSosController;
 use App\Http\Controllers\Teams\TeamInvitationController;
 use App\Http\Controllers\TripChatController;
 use App\Http\Controllers\TripTrackingController;
-use App\Http\Controllers\UlanAlertController;
+use App\Http\Controllers\MigoWeatherAlertController;
 use App\Http\Middleware\EnsureActiveAdmin;
 use App\Http\Middleware\EnsureTeamMembership;
 use App\Http\Middleware\NoIndexTracking;
@@ -107,9 +107,9 @@ Route::get('book/quote', [CustomerBookingController::class, 'quote'])->middlewar
 // Anonymous nearby-rider markers for the booking map (public, read-only, throttled, no rider identity).
 Route::get('book/nearby-riders', NearbyRidersController::class)->middleware('throttle:route-30')->name('book.nearby');
 
-// UlanAlert (weather-aware ride planning): public, read-only weather picture for a trip (forecast, verified advisories, labelled
+// MigoWeather Alert (weather-aware ride planning): public, read-only weather picture for a trip (forecast, verified advisories, labelled
 // road reports, safer pickup points, ETA impact). Nothing is saved and no rider identity is included.
-Route::get('ulanalert/assess', [UlanAlertController::class, 'assess'])->middleware('throttle:route-60')->name('ulanalert.assess');
+Route::get('migoweather/assess', [MigoWeatherAlertController::class, 'assess'])->middleware('throttle:route-60')->name('migoweather.assess');
 
 // Live trip tracking link for family and friends (public, read-only, no account). The long random token in the URL is the
 // only credential: it shows ONE trip, only while that trip is active, and stops working when the trip ends or the passenger
@@ -232,8 +232,8 @@ Route::middleware(['auth', 'role:biker'])->prefix('biker')->group(function () {
         Route::get('bookings/{booking}/chat', [TripChatController::class, 'index'])->name('bookings.chat');
         Route::post('bookings/{booking}/chat', [TripChatController::class, 'store'])->name('bookings.chat.store');
 
-        // UlanAlert (rider side): mark a road as flooded / impassable and answer other riders' reports. New reports are always
-        // "unconfirmed" until staff or enough different riders confirm them (App\Services\Weather\UlanAlertService).
+        // MigoWeather Alert (rider side): mark a road as flooded / impassable and answer other riders' reports. New reports are always
+        // "unconfirmed" until staff or enough different riders confirm them (App\Services\Weather\MigoWeatherAlertService).
         Route::get('road-reports', [RiderRoadReportController::class, 'index'])->middleware('throttle:route-60')->name('road-reports.index');
         Route::post('road-reports', [RiderRoadReportController::class, 'store'])->name('road-reports.store');
         Route::post('road-reports/{report}/answer', [RiderRoadReportController::class, 'answer'])->whereNumber('report')->name('road-reports.answer');
@@ -318,7 +318,7 @@ Route::middleware(['auth', EnsureActiveAdmin::class])->prefix('admin')->group(fu
         Route::post('{booking}/retry', [DispatchMonitorController::class, 'retry'])->middleware('throttle:route-20')->name('retry');
     });
 
-    // UlanAlert for staff: post verified advisories, verify / close rider road reports, manage safer pickup points.
+    // MigoWeather Alert for staff: post verified advisories, verify / close rider road reports, manage safer pickup points.
     Route::prefix('weather')->middleware('admin.area:weather')->name('admin.weather.')->group(function () {
         Route::get('/', [WeatherAlertController::class, 'index'])->name('index');
         Route::middleware('throttle:route-30')->group(function () {

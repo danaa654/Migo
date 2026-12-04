@@ -232,8 +232,8 @@
         animation: none;
     }
 }
-/* UlanAlert: an unread warning card glows red until the user opens it. */
-@keyframes ulan-glow {
+/* MigoWeather Alert: an unread warning card glows red until the user opens it. */
+@keyframes migoweather-glow {
     0%,
     100% {
         box-shadow:
@@ -246,16 +246,16 @@
             0 0 0 2px rgba(220, 38, 38, 1);
     }
 }
-.ulan-glow {
+.migoweather-glow {
     border-color: #dc2626;
     background-color: rgba(220, 38, 38, 0.1);
     box-shadow:
         0 0 14px 3px rgba(220, 38, 38, 0.6),
         0 0 0 2px rgba(220, 38, 38, 0.9);
-    animation: ulan-glow 1.4s ease-in-out infinite;
+    animation: migoweather-glow 1.4s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-    .ulan-glow {
+    .migoweather-glow {
         animation: none;
     }
 }

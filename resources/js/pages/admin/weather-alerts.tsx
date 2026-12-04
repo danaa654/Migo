@@ -197,9 +197,9 @@ export default function WeatherAlerts({
         );
 
     return (
-        <AdminLayout title="UlanAlert">
+        <AdminLayout title="MigoWeather Alert">
             <div className="mb-4">
-                <h2 className="text-2xl font-bold">UlanAlert</h2>
+                <h2 className="text-2xl font-bold">MigoWeather Alert</h2>
                 <p className="text-sm text-m-muted">
                     Post official weather advisories, verify or close road
                     reports from riders, and keep the list of safer pickup
@@ -412,7 +412,7 @@ export default function WeatherAlerts({
                         </Field>
                         <Field
                             id="adv_url"
-                            label="Source link (optional)"
+                            label="Source link (recommended)"
                             error={advisory.errors.source_url}
                         >
                             <input

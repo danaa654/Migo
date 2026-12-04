@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { BellRing, ShieldAlert, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { usePolling } from '@/hooks/use-polling';
 import { setSosFeed, useSosFeed, type SosFeed } from '@/lib/sos-feed';
 
 const PREF = 'migo.sos.sound';
@@ -69,28 +70,30 @@ export default function SosAlarm() {
 
     useEffect(() => setSoundOn(readPref()), []);
 
-    // Poll the live list.
-    useEffect(() => {
-        let stopped = false;
-        const tick = async () => {
+    // Poll the live list. Never paused: an SOS must reach staff even when this tab is in the background.
+    // One request at a time, and it backs off (at most 15 s) if the server is slow or failing.
+    usePolling(
+        async () => {
             try {
                 const r = await fetch('/admin/sos/feed', {
                     credentials: 'same-origin',
                     headers: { Accept: 'application/json' },
                 });
-                if (r.ok && !stopped) setSosFeed((await r.json()) as SosFeed);
+
+                if (!r.ok) return false;
+
+                setSosFeed((await r.json()) as SosFeed);
+
+                return true;
             } catch {
                 /* the next poll will retry */
-            }
-        };
-        void tick();
-        const t = setInterval(tick, 5000);
 
-        return () => {
-            stopped = true;
-            clearInterval(t);
-        };
-    }, []);
+                return false;
+            }
+        },
+        5000,
+        { pauseWhenHidden: false, maxBackoffMs: 15_000 },
+    );
 
     // The first click or key press anywhere unlocks sound (browser rule).
     useEffect(() => {

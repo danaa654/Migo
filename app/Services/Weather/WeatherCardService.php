@@ -21,7 +21,7 @@ class WeatherCardService
     /** @return array<string, mixed>|null */
     public function card(float $lat = self::DEFAULT_LAT, float $lng = self::DEFAULT_LNG, string $label = self::DEFAULT_LABEL): ?array
     {
-        $cfg = config('ulanalert.forecast');
+        $cfg = config('migoweather.forecast');
         if (! ($cfg['enabled'] ?? true)) {
             return null;
         }

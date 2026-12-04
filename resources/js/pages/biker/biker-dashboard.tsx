@@ -32,8 +32,8 @@ import type {
     BikerProfile,
 } from '@/components/biker-application-card';
 import BikerShell from '@/components/biker-shell';
-import UlanAlertBanner from '@/components/ulan-alert-banner';
-import { useUlanAlert } from '@/hooks/use-ulan-alert';
+import MigoWeatherAlertBanner from '@/components/migoweather-alert-banner';
+import { useMigoWeatherAlert } from '@/hooks/use-migoweather-alert';
 import WeatherCard, {
     RainOverlay,
     WeatherChip,
@@ -748,8 +748,8 @@ export default function BikerDashboard({
     documents = [],
 }: Props) {
     const subscription = useBikerSubscription();
-    // UlanAlert: verified advisories for MIGO's service area (Cebu City centre), refreshed every 2 minutes.
-    const ulan = useUlanAlert({ lat: 10.3157, lng: 123.8854 }, null, null);
+    // MigoWeather Alert: verified advisories for MIGO's service area (Cebu City centre), refreshed every 2 minutes.
+    const migoWeather = useMigoWeatherAlert({ lat: 10.3157, lng: 123.8854 }, null, null);
     const suspended = accountStatus === 'suspended';
     const b = suspended ? suspendedBanner : banner[applicationStatus ?? 'none'];
     const BannerIcon = b.icon;
@@ -849,8 +849,8 @@ export default function BikerDashboard({
                     </div>
                 </section>
 
-                {/* UlanAlert: verified weather advisories and flood warnings (shows nothing when there is no concern) */}
-                <UlanAlertBanner data={ulan} className="order-1" />
+                {/* MigoWeather Alert: verified weather advisories and flood warnings (shows nothing when there is no concern) */}
+                <MigoWeatherAlertBanner data={migoWeather} className="order-1" />
 
                 {/* Subscription: which plan the rider has and when it ends (accredited riders only) */}
                 {canBook && subscription?.required && (

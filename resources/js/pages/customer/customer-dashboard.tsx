@@ -19,8 +19,8 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import CustomerShell from '@/components/customer-shell';
-import UlanAlertBanner from '@/components/ulan-alert-banner';
-import { useUlanAlert } from '@/hooks/use-ulan-alert';
+import MigoWeatherAlertBanner from '@/components/migoweather-alert-banner';
+import { useMigoWeatherAlert } from '@/hooks/use-migoweather-alert';
 import WeatherCard, {
     RainOverlay,
     WeatherChip,
@@ -667,8 +667,8 @@ export default function CustomerDashboard({
     profile,
     bookings,
 }: Props) {
-    // UlanAlert: verified advisories for MIGO's service area (Cebu City centre), refreshed every 2 minutes.
-    const ulan = useUlanAlert({ lat: 10.3157, lng: 123.8854 }, null, null);
+    // MigoWeather Alert: verified advisories for MIGO's service area (Cebu City centre), refreshed every 2 minutes.
+    const migoWeather = useMigoWeatherAlert({ lat: 10.3157, lng: 123.8854 }, null, null);
     const shared = usePage().props as unknown as {
         customerAvatar?: string | null;
     };
@@ -700,7 +700,7 @@ export default function CustomerDashboard({
                 </p>
             )}
 
-            <UlanAlertBanner data={ulan} />
+            <MigoWeatherAlertBanner data={migoWeather} />
 
             {bookings && (
                 <StatTiles bookings={bookings} memberSince={memberSince} />

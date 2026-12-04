@@ -334,6 +334,26 @@ class DispatchService
         return $inserted;
     }
 
+    /**
+     * Sends the current round of offers for every booking that is still searching. Called the moment a rider goes online or
+     * their GPS comes back, so a rider who appears AFTER a passenger booked is offered the ride at once instead of waiting
+     * for the next scheduler tick (which does not run at all when `schedule:work` is not started). Safe to repeat: the
+     * unique (booking_id, rider_id) key means nobody is offered the same booking twice.
+     */
+    public function offerOpenSearches(): int
+    {
+        $offers = 0;
+        foreach (Booking::where('booking_status', 'searching_for_rider')->pluck('id') as $id) {
+            $offers += DB::transaction(function () use ($id) {
+                $b = Booking::whereKey($id)->lockForUpdate()->first();
+
+                return $b && $b->booking_status === 'searching_for_rider' ? $this->dispatchRound($b) : 0;
+            });
+        }
+
+        return $offers;
+    }
+
     /** Called every few seconds by the scheduler (php artisan dispatch:tick). */
     public function tick(): array
     {

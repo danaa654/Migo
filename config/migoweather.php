@@ -1,11 +1,11 @@
 <?php
 
-/** MIGO UlanAlert settings. Every value can be overridden in .env. */
+/** MigoWeather Alert settings. Every value can be overridden in .env. */
 return [
     // Automated rain data (Open-Meteo, free, no API key). Shown as "Automated forecast", never as an official advisory.
     'forecast' => [
-        'enabled' => env('ULANALERT_FORECAST', true),
-        'url' => env('ULANALERT_FORECAST_URL', 'https://api.open-meteo.com/v1/forecast'),
+        'enabled' => env('MIGOWEATHER_FORECAST', true),
+        'url' => env('MIGOWEATHER_FORECAST_URL', 'https://api.open-meteo.com/v1/forecast'),
         'cache_minutes' => 10,
         'timeout_seconds' => 4,
         'heavy_mm_per_hour' => 7.5,     // PAGASA "heavy" starts at 7.5 mm/h

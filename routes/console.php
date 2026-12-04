@@ -53,8 +53,8 @@ Schedule::call(fn () => TripMessage::query()
     ->name('trip-chat:prune')
     ->description('Delete old trip chat messages');
 
-// UlanAlert: expire old road reports and tell passengers / assigned riders when weather or a verified flood may slow their trip.
-Schedule::command('ulanalert:tick')
+// MigoWeather Alert: expire old road reports and tell passengers / assigned riders when weather or a verified flood may slow their trip.
+Schedule::command('migoweather:tick')
     ->everyFiveMinutes()
     ->withoutOverlapping()
-    ->description('UlanAlert: report expiry and ETA weather notices');
+    ->description('MigoWeather Alert: report expiry and ETA weather notices');

@@ -28,7 +28,7 @@ export default function BookingDetails({
                         </span>{' '}
                         Pickup
                     </dt>
-                    <dd className="mt-1 font-semibold text-m-ink">
+                    <dd className="mt-1 font-semibold break-words text-m-ink">
                         {pickupText}
                     </dd>
                 </div>
@@ -39,7 +39,7 @@ export default function BookingDetails({
                         </span>{' '}
                         {destinationLabel}
                     </dt>
-                    <dd className="mt-1 font-semibold text-m-ink">
+                    <dd className="mt-1 font-semibold break-words text-m-ink">
                         {destinationText}
                     </dd>
                 </div>

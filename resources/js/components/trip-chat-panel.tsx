@@ -1,5 +1,6 @@
 import { Loader2, Lock, MessageCircle, Send, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { usePolling } from '@/hooks/use-polling';
 import { postJson } from '@/lib/post-json';
 
 type Message = {
@@ -60,7 +61,7 @@ export default function TripChatPanel({
                     headers: { Accept: 'application/json' },
                 },
             );
-            if (!r.ok) return;
+            if (!r.ok) return false;
             const data = (await r.json()) as Thread;
             setThread(data);
             if (data.messages.length) {
@@ -74,17 +75,17 @@ export default function TripChatPanel({
                     ];
                 });
             }
+
+            return true;
         } catch {
             /* the next poll will retry */
+
+            return false;
         }
     }, [baseUrl, expanded]);
 
-    useEffect(() => {
-        void load();
-        const t = setInterval(load, 3000);
-
-        return () => clearInterval(t);
-    }, [load]);
+    // Open chat: every 3 s. Collapsed (only the unread badge needs updating): every 10 s. Paused while the screen is hidden.
+    usePolling(load, expanded ? 3000 : 10_000);
 
     useEffect(() => {
         if (expanded) box.current?.scrollTo({ top: box.current.scrollHeight });
