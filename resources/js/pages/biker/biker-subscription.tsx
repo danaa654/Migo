@@ -8,15 +8,15 @@ import {
     X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import type { Notifications } from '@/components/biker-notifications';
+import type { Notifications } from '@/components/biker/biker-notifications';
 import {
     elapsedPct,
     fmtDate,
     leftLabel,
     planIcon,
     planTheme,
-} from '@/components/biker-plan';
-import BikerShell from '@/components/biker-shell';
+} from '@/components/biker/biker-plan';
+import BikerShell from '@/components/biker/biker-shell';
 import { colorFor, planStyle } from '@/lib/plan-color';
 
 type Plan = {

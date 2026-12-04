@@ -1,5 +1,5 @@
-import { MigoBrand, TopBar, navPill } from '@/components/migo-bar';
-import { ThemeToggle } from '@/components/theme-toggle';
+import { MigoBrand, TopBar, navPill } from '@/components/shared/migo-bar';
+import { ThemeToggle } from '@/components/shared/theme-toggle';
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
     Bike,

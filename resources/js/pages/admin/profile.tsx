@@ -13,7 +13,7 @@ import {
     type FormEvent,
     type ReactNode,
 } from 'react';
-import { PasswordField } from '@/components/migo-form-fields';
+import { PasswordField } from '@/components/auth/migo-form-fields';
 import AdminLayout from '@/layouts/admin-layout';
 
 type Props = {

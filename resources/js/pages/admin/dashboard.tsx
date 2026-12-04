@@ -20,7 +20,7 @@ import { useState, type ReactNode } from 'react';
 import WeatherCard, {
     RainOverlay,
     WeatherChip,
-} from '@/components/weather-card';
+} from '@/components/booking/weather-card';
 import AdminLayout, { formatDate } from '@/layouts/admin-layout';
 import { adminRoleTheme } from '@/lib/admin-role-theme';
 

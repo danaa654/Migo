@@ -1,7 +1,7 @@
-import CustomerShell from '@/components/customer-shell';
+import CustomerShell from '@/components/customer/customer-shell';
 import SupportCenter, {
     type SupportCenterProps,
-} from '@/components/support-center';
+} from '@/components/shared/support-center';
 
 type Props = Omit<SupportCenterProps, 'variant' | 'postUrl'>;
 

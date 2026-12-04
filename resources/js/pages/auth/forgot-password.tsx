@@ -5,7 +5,7 @@ import MigoAuthShell, {
     field,
     Notice,
     submitBtn,
-} from '@/components/migo-auth-shell';
+} from '@/components/auth/migo-auth-shell';
 
 export default function ForgotPassword({ status }: { status?: string }) {
     const form = useForm({ email: '' });

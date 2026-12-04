@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Point } from '@/components/location-picker';
+import type { Point } from '@/components/booking/location-picker';
 
 export type RouteStep = {
     instruction: string; // e.g. "Turn left onto Colon Street"

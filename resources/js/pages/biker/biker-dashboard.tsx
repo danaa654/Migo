@@ -21,23 +21,23 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
-import type { Notifications } from '@/components/biker-notifications';
+import type { Notifications } from '@/components/biker/biker-notifications';
 import {
     DashboardSubscriptionCard,
     useBikerSubscription,
-} from '@/components/biker-plan';
-import BikerApplicationCard from '@/components/biker-application-card';
+} from '@/components/biker/biker-plan';
+import BikerApplicationCard from '@/components/biker/biker-application-card';
 import type {
     BikerDocument,
     BikerProfile,
-} from '@/components/biker-application-card';
-import BikerShell from '@/components/biker-shell';
-import MigoWeatherAlertBanner from '@/components/migoweather-alert-banner';
+} from '@/components/biker/biker-application-card';
+import BikerShell from '@/components/biker/biker-shell';
+import MigoWeatherAlertBanner from '@/components/booking/migoweather-alert-banner';
 import { useMigoWeatherAlert } from '@/hooks/use-migoweather-alert';
 import WeatherCard, {
     RainOverlay,
     WeatherChip,
-} from '@/components/weather-card';
+} from '@/components/booking/weather-card';
 
 type Status = 'pending' | 'approved' | 'rejected' | null;
 

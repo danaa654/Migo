@@ -1,8 +1,8 @@
 import { createInertiaApp } from '@inertiajs/react';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
-import LoginSplash from '@/components/login-splash';
-import PageLoading from '@/components/page-loading';
+import LoginSplash from '@/components/layout/login-splash';
+import PageLoading from '@/components/layout/page-loading';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';

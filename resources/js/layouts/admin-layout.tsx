@@ -1,7 +1,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import SosAlarm from '@/components/admin/sos-alarm';
-import { ThemeToggle } from '@/components/theme-toggle';
-import { WeatherChip } from '@/components/weather-card';
+import { ThemeToggle } from '@/components/shared/theme-toggle';
+import { WeatherChip } from '@/components/booking/weather-card';
 import { adminRoleTheme } from '@/lib/admin-role-theme';
 import {
     Bell,

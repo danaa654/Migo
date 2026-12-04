@@ -1,13 +1,13 @@
 import { Link, usePage } from '@inertiajs/react';
 import { Bike, UserRound, type LucideIcon } from 'lucide-react';
 import { useEffect, useState, type KeyboardEvent } from 'react';
-import MigoAuthShell, { Notice } from '@/components/migo-auth-shell';
+import MigoAuthShell, { Notice } from '@/components/auth/migo-auth-shell';
 import MigoCustomerLogin, {
     GoogleButton,
     LoginLegal,
     OrDivider,
-} from '@/components/migo-customer-login';
-import MigoLoginForm from '@/components/migo-login-form';
+} from '@/components/auth/migo-customer-login';
+import MigoLoginForm from '@/components/auth/migo-login-form';
 
 type Tab = 'customer' | 'rider';
 

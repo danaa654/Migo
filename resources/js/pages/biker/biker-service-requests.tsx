@@ -8,8 +8,8 @@ import {
     Star,
     User,
 } from 'lucide-react';
-import BikerShell from '@/components/biker-shell';
-import type { Notifications } from '@/components/biker-notifications';
+import BikerShell from '@/components/biker/biker-shell';
+import type { Notifications } from '@/components/biker/biker-notifications';
 
 type Trip = {
     id: string;

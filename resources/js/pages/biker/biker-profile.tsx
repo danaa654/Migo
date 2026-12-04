@@ -1,10 +1,10 @@
 import { router, useForm } from '@inertiajs/react';
 import { CheckCircle2, KeyRound, Lock, Trash2, UserRound } from 'lucide-react';
 import type { ReactNode } from 'react';
-import type { Notifications } from '@/components/biker-notifications';
-import BikerShell from '@/components/biker-shell';
-import LivePhotoField from '@/components/live-photo-field';
-import { PasswordField, TextField } from '@/components/migo-form-fields';
+import type { Notifications } from '@/components/biker/biker-notifications';
+import BikerShell from '@/components/biker/biker-shell';
+import LivePhotoField from '@/components/auth/live-photo-field';
+import { PasswordField, TextField } from '@/components/auth/migo-form-fields';
 
 type Props = {
     account: { name: string; email: string };

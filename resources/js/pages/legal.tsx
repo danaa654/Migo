@@ -1,4 +1,4 @@
-import { MigoBrand, TopBar } from '@/components/migo-bar';
+import { MigoBrand, TopBar } from '@/components/shared/migo-bar';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 

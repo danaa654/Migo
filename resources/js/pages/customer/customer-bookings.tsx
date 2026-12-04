@@ -1,9 +1,9 @@
 import { Link, router } from '@inertiajs/react';
 import { ArrowRight, Car, Flag, MapPin } from 'lucide-react';
 import { useState } from 'react';
-import BookingDetails from '@/components/booking-details';
-import ConfirmDialog from '@/components/confirm-dialog';
-import CustomerShell from '@/components/customer-shell';
+import BookingDetails from '@/components/booking/booking-details';
+import ConfirmDialog from '@/components/shared/confirm-dialog';
+import CustomerShell from '@/components/customer/customer-shell';
 import {
     Dialog,
     DialogContent,
@@ -11,7 +11,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import type { Point } from '@/components/location-picker';
+import type { Point } from '@/components/booking/location-picker';
 import { PACKAGE_SIZE_LABEL, serviceKeyOf, serviceMeta } from '@/lib/services';
 import {
     ACTIVE,

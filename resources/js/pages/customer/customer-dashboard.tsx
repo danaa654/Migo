@@ -18,13 +18,13 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import CustomerShell from '@/components/customer-shell';
-import MigoWeatherAlertBanner from '@/components/migoweather-alert-banner';
+import CustomerShell from '@/components/customer/customer-shell';
+import MigoWeatherAlertBanner from '@/components/booking/migoweather-alert-banner';
 import { useMigoWeatherAlert } from '@/hooks/use-migoweather-alert';
 import WeatherCard, {
     RainOverlay,
     WeatherChip,
-} from '@/components/weather-card';
+} from '@/components/booking/weather-card';
 import { peso, statusOf, TRACKABLE, when } from '@/lib/booking-status';
 import { serviceMeta } from '@/lib/services';
 

@@ -19,10 +19,10 @@ import {
     UserRound,
 } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
-import { Notice } from '@/components/migo-auth-shell';
-import { FileField } from '@/components/migo-form-fields';
-import LivePhotoField from '@/components/live-photo-field';
-import RiderEmailVerify from '@/components/rider-email-verify';
+import { Notice } from '@/components/auth/migo-auth-shell';
+import { FileField } from '@/components/auth/migo-form-fields';
+import LivePhotoField from '@/components/auth/live-photo-field';
+import RiderEmailVerify from '@/components/biker/rider-email-verify';
 import {
     IconField,
     PHONE_ERROR,
@@ -36,7 +36,7 @@ import {
     TermsCheck,
     gradientBtn,
     outlineBtn,
-} from '@/components/migo-register-ui';
+} from '@/components/auth/migo-register-ui';
 
 type VehicleType = 'two_wheel' | 'four_wheel';
 

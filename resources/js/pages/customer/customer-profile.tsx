@@ -11,11 +11,11 @@ import {
     type LucideIcon,
 } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
-import CustomerShell from '@/components/customer-shell';
-import EmergencyContactCard from '@/components/emergency-contact-card';
-import { Notice } from '@/components/migo-auth-shell';
-import { PasswordField, TextField } from '@/components/migo-form-fields';
-import PhoneOtpFlow from '@/components/phone-otp-flow';
+import CustomerShell from '@/components/customer/customer-shell';
+import EmergencyContactCard from '@/components/user/emergency-contact-card';
+import { Notice } from '@/components/auth/migo-auth-shell';
+import { PasswordField, TextField } from '@/components/auth/migo-form-fields';
+import PhoneOtpFlow from '@/components/auth/phone-otp-flow';
 
 type Props = {
     status?: string | null;

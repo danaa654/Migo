@@ -1,8 +1,8 @@
-import type { Notifications } from '@/components/biker-notifications';
-import BikerShell from '@/components/biker-shell';
+import type { Notifications } from '@/components/biker/biker-notifications';
+import BikerShell from '@/components/biker/biker-shell';
 import SupportCenter, {
     type SupportCenterProps,
-} from '@/components/support-center';
+} from '@/components/shared/support-center';
 
 type Props = Omit<SupportCenterProps, 'variant' | 'postUrl'> & {
     account: { name: string; email: string };

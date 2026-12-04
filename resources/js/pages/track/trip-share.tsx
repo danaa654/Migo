@@ -11,8 +11,8 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import LiveRideMap from '@/components/live-ride-map';
-import { MigoBrand, TopBar } from '@/components/migo-bar';
+import LiveRideMap from '@/components/booking/live-ride-map';
+import { MigoBrand, TopBar } from '@/components/shared/migo-bar';
 
 type Pt = { lat: number; lng: number };
 

@@ -16,9 +16,9 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import MigoCustomerLogin from '@/components/migo-customer-login';
-import BookingDetails from '@/components/booking-details';
-import CustomerShell from '@/components/customer-shell';
+import MigoCustomerLogin from '@/components/auth/migo-customer-login';
+import BookingDetails from '@/components/booking/booking-details';
+import CustomerShell from '@/components/customer/customer-shell';
 import {
     Dialog,
     DialogContent,
@@ -30,11 +30,11 @@ import {
 import LocationPicker, {
     type Mode,
     type Point,
-} from '@/components/location-picker';
-import ServiceFields from '@/components/service-fields';
-import type { ServiceData } from '@/components/service-fields';
-import ServicePicker from '@/components/service-picker';
-import MigoWeatherAlertBanner from '@/components/migoweather-alert-banner';
+} from '@/components/booking/location-picker';
+import ServiceFields from '@/components/booking/service-fields';
+import type { ServiceData } from '@/components/booking/service-fields';
+import ServicePicker from '@/components/booking/service-picker';
+import MigoWeatherAlertBanner from '@/components/booking/migoweather-alert-banner';
 import { useNearbyRiders } from '@/hooks/use-nearby-riders';
 import { useMigoWeatherAlert } from '@/hooks/use-migoweather-alert';
 import { PACKAGE_SIZE_LABEL, serviceMeta } from '@/lib/services';

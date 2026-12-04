@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Point } from '@/components/location-picker';
+import type { Point } from '@/components/booking/location-picker';
 import type { RouteData, RouteStep } from '@/hooks/use-route';
 
 const metersBetween = (a: Point, b: Point) => {
