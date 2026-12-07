@@ -1,5 +1,6 @@
 import { Loader2, Lock, MessageCircle, Send, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { usePolling } from '@/hooks/use-polling';
 import { postJson } from '@/lib/post-json';
 
@@ -118,8 +119,11 @@ export default function TripChatPanel({
     const open = thread?.open ?? true;
     const unread = expanded ? 0 : (thread?.unread ?? 0);
 
+    // Render on <body>: a parent with filter / mask / transform (like the rider's ticket card) would trap and clip a fixed element.
+    if (typeof document === 'undefined') return null;
+
     if (!expanded)
-        return (
+        return createPortal(
             <button
                 type="button"
                 onClick={() => setExpanded(true)}
@@ -128,7 +132,7 @@ export default function TripChatPanel({
                         ? `Open chat, ${unread} unread message${unread > 1 ? 's' : ''}`
                         : 'Open chat'
                 }
-                className="fixed right-4 bottom-4 z-50 flex size-14 items-center justify-center rounded-full bg-m-forest text-white shadow-lg transition hover:bg-m-forest-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m-accent"
+                className="fixed right-4 bottom-4 z-[1100] flex size-14 items-center justify-center rounded-full bg-m-forest text-white shadow-lg transition hover:bg-m-forest-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m-accent"
             >
                 <MessageCircle className="size-6" aria-hidden />
                 {unread > 0 && (
@@ -136,13 +140,14 @@ export default function TripChatPanel({
                         {unread > 9 ? '9+' : unread}
                     </span>
                 )}
-            </button>
+            </button>,
+            document.body,
         );
 
-    return (
+    return createPortal(
         <section
             aria-label="Trip chat"
-            className="fixed inset-x-0 bottom-0 z-50 flex h-[75dvh] flex-col rounded-t-2xl border border-m-line bg-m-card shadow-2xl sm:inset-x-auto sm:right-4 sm:bottom-4 sm:h-[30rem] sm:w-[22rem] sm:rounded-2xl"
+            className="fixed inset-x-0 bottom-0 z-[1100] flex h-[75dvh] flex-col rounded-t-2xl border border-m-line bg-m-card shadow-2xl sm:inset-x-auto sm:right-4 sm:bottom-4 sm:h-[30rem] sm:w-[22rem] sm:rounded-2xl"
         >
             <header className="flex items-center gap-2 rounded-t-2xl bg-m-forest px-4 py-3 text-white">
                 <MessageCircle className="size-4 shrink-0" aria-hidden />
@@ -205,7 +210,7 @@ export default function TripChatPanel({
 
             {open ? (
                 <div className="space-y-2 border-t border-m-line p-3">
-                    <div className="flex gap-2 overflow-x-auto pb-1">
+                    <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                         {(thread?.quick_replies ?? []).map((q) => (
                             <button
                                 key={q.key}
@@ -257,6 +262,7 @@ export default function TripChatPanel({
                     This chat is locked because the trip is no longer active.
                 </p>
             )}
-        </section>
+        </section>,
+        document.body,
     );
 }

@@ -2,20 +2,28 @@ import { MigoBrand, TopBar, navPill } from '@/components/shared/migo-bar';
 import { ThemeToggle } from '@/components/shared/theme-toggle';
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
+    ArrowRight,
+    Bell,
     Bike,
     ChevronRight,
+    CalendarCheck,
     ClipboardList,
     Clock,
+    CloudRain,
     FileText,
+    Info,
     Headset,
     KeyRound,
-    LifeBuoy,
     Mail,
+    MapPin,
     MapPinned,
     Menu,
+    MessageCircle,
+    Share2,
+    Send,
     ShieldCheck,
+    Siren,
     Star,
-    UserCog,
     UserPlus,
     UserRound,
     Users,
@@ -23,10 +31,37 @@ import {
     Zap,
     type LucideIcon,
 } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 // Placeholder contact address. Replace it with the project's real support email before going live.
 const SUPPORT_EMAIL = 'support@migo.example';
+
+// Each nav section is at least one screen tall (screen minus the sticky bar, matching scroll-mt-16) with its content centred,
+// so clicking a tab shows that section filling the screen. Padding scales with the screen height.
+const FIT_SCREEN: CSSProperties = {
+    minHeight: 'calc(100svh - 4rem)',
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    paddingTop: 'clamp(1.25rem, 4.5vh, 3.25rem)',
+    paddingBottom: 'clamp(1.25rem, 4.5vh, 3.25rem)',
+};
+
+// Section backgrounds (optimised WebP in /public/img, 3-35 KB each). Swap a file here to change a section's background.
+const SECTION_BG = {
+    about: '/img/bg-sunrise-road.webp',
+    guide: '/img/bg-city-mint.webp',
+    rider: '/img/bg-mint-blobs.webp',
+    support: '/img/bg-city-road.webp',
+};
+
+// Night versions of the same backgrounds, shown in dark mode (same dimensions as the originals, 12-49 KB each).
+const SECTION_BG_DARK = {
+    about: '/img/bg-sunrise-road-night.webp',
+    guide: '/img/bg-city-mint-night.webp',
+    rider: '/img/bg-mint-blobs-night.webp',
+    support: '/img/bg-city-road-night.webp',
+};
 
 // Logo files in /public: favi.png (square icon) and welcome-logo.jpg (MIGO wordmark with the tagline).
 const ICON = '/favi.png';
@@ -54,132 +89,169 @@ const audiences: { icon: LucideIcon; title: string; points: string[] }[] = [
         icon: UserRound,
         title: 'For Customers',
         points: [
-            'Mag-book ng motorcycle or car ride in a few taps.',
-            'Magpadala ng parcel o padala, at i-track ang rider hanggang makarating.',
-            'I-rate ang ride at humingi ng tulong kapag kailangan.',
+            'Mag-book ng motorcycle o car ride, o magpadala ng parcel, sa ilang taps lang.',
+            'Makita ang estimated fare bago mag-book, at i-track ang rider hanggang makarating.',
+            'I-share ang live trip sa pamilya, mag-chat sa rider, at i-rate ang biyahe pagdating.',
         ],
     },
     {
         icon: Bike,
         title: 'For Riders & Drivers',
         points: [
-            'Mag-apply online at tapusin ang accreditation.',
-            'Mag-online para makatanggap ng nearby ride at padala requests.',
-            'I-accept o i-decline ang offers; ang server ang bahala sa matching.',
+            'Mag-apply online at tapusin ang accreditation: documents, orientation, at vehicle inspection.',
+            'Mag-online para makatanggap ng nearby ride at padala requests, tapos i-accept o i-decline ang offers.',
+            'May free trial ang mga bagong rider, at subscription plans para tuloy ang pagtanggap ng bookings.',
         ],
     },
     {
         icon: ShieldCheck,
-        title: 'For Administrators',
+        title: 'For Administrators & Staff',
         points: [
-            'I-manage ang rider, driver, at passenger records.',
-            'Bantayan ang live bookings at dispatch settings.',
-            'I-review ang complaints at mag-generate ng reports.',
+            'I-manage ang rider accreditation at passenger records.',
+            'Bantayan ang live bookings at dispatch, at tumugon sa SOS alerts, complaints, at incident reports.',
+            'Mag-post ng weather advisories, mag-verify ng road reports, at mag-generate ng reports.',
         ],
     },
 ];
 
-const services: Item[] = [
+// Service cards use the illustrations in /public/img (moto.png, cars.png, dala.png).
+const serviceCards: {
+    key: 'MIGOMOTO' | 'MIGOCARS' | 'MIGODALA';
+    prefix: string;
+    suffix: string;
+    text: string;
+    img: string;
+    alt: string;
+}[] = [
     {
-        icon: Clock,
-        title: 'Ride & Padala Booking',
-        text: 'Awtomatikong ino-offer ang request mo sa nearby accredited riders at drivers.',
+        key: 'MIGOMOTO',
+        prefix: 'Migo',
+        suffix: 'Moto',
+        text: 'Motorcycle ride para sa mabilis na biyahe.',
+        img: '/img/moto.png',
+        alt: 'MigoMoto rider on a motorcycle',
     },
     {
-        icon: ClipboardList,
-        title: 'Rider & Driver Accreditation',
-        text: 'Documents, orientation, at vehicle inspection (motorcycle o car) bago makatanggap ng rides o padala.',
+        key: 'MIGOCARS',
+        prefix: 'Migo',
+        suffix: 'Cars',
+        text: 'Private car para sa mas komportableng biyahe.',
+        img: '/img/cars.png',
+        alt: 'MigoCars driver in a white car',
     },
+    {
+        key: 'MIGODALA',
+        prefix: 'Migo',
+        suffix: 'Dala',
+        text: 'Padala ng packages, parcels, at documents.',
+        img: '/img/dala.png',
+        alt: 'MigoDala parcel on the road',
+    },
+];
+
+const rideFeatures: { icon: LucideIcon; title: string; text: string; orange?: boolean }[] = [
     {
         icon: MapPinned,
-        title: 'Live Dispatch Monitoring',
-        text: 'Nakikita ng administrators ang searches, offers, at trips habang nangyayari.',
+        title: 'Live Tracking',
+        text: 'Makita ang rider sa map habang papunta sa iyo at habang nasa biyahe.',
     },
     {
-        icon: FileText,
-        title: 'Complaints and Reports',
-        text: 'I-review ang customer concerns at mag-generate ng administrative reports. Ginagawa in phases.',
+        icon: Share2,
+        title: 'Trip Sharing',
+        text: 'Magpadala ng tracking link sa pamilya o kaibigan.',
+    },
+    {
+        icon: ShieldCheck,
+        title: 'SOS at Safety',
+        text: 'May SOS button habang may rider na sa trip mo.',
+    },
+    {
+        icon: Bell,
+        title: 'MigoWeather Alert',
+        text: 'Alamin ang panahon bago bumiyahe.',
+        orange: true,
+    },
+    {
+        icon: MessageCircle,
+        title: 'In-app Chat',
+        text: 'Makipag-chat sa rider habang aktibo ang trip.',
     },
 ];
 
 const steps: Item[] = [
     {
         icon: UserPlus,
-        title: 'Mag-login gamit ang Google o phone number',
-        text: 'Walang registration form. Mag-sign in gamit ang Google o phone number (may 6-digit code via SMS) at awtomatikong magagawa ang account mo sa unang login.',
+        title: "Mag-login, walang registration form",
+        text: "Mag-sign in gamit ang Google, phone number, o email. May one-time code para sa phone at email. Awtomatikong magagawa ang account mo sa unang login.",
     },
     {
         icon: MapPinned,
-        title: 'Set pickup and destination',
-        text: 'Piliin ang dalawang points sa map at makikita mo muna ang estimated fare, ride man o padala.',
+        title: "Piliin ang pickup at destination",
+        text: "Itakda ang dalawang points sa map at makikita mo agad ang estimated fare, ride man o padala, kasama ang weather check para sa biyahe mo.",
     },
     {
         icon: Bike,
-        title: 'Get matched with a rider or driver',
-        text: 'Ang pinakamalapit na available accredited rider o driver ang tatanggap. Pwede kang mag-cancel hanggang doon.',
+        title: "Ma-match sa rider o driver",
+        text: "Ang pinakamalapit na available na accredited rider o driver ang makakatanggap ng request mo. Pwede kang mag-cancel habang hindi pa nagsisimula ang trip.",
     },
     {
         icon: Star,
-        title: 'Ride and rate',
-        text: 'I-track ang rider o driver live, tapos i-rate ang trip pagdating mo.',
+        title: "Sumakay at mag-rate",
+        text: "I-track ang rider live, mag-chat kung kailangan, i-share ang trip sa pamilya, at i-rate ang biyahe pagdating mo.",
     },
 ];
 
 const bikerInfo: Item[] = [
     {
         icon: FileText,
-        title: 'Apply online',
-        text: 'Gumawa ng rider account at i-submit ang details at documents para ma-review.',
+        title: "Apply online",
+        text: "Gumawa ng rider account at i-submit ang details at documents para ma-review.",
     },
     {
         icon: ClipboardList,
-        title: 'Basic requirements',
+        title: "Basic requirements",
         text: "Driver's license, OR/CR ng motorcycle o car, official receipt, at NBI clearance. Magtanong sa Migo office para sa current list.",
     },
     {
-        icon: UserCog,
-        title: 'Accreditation steps',
-        text: 'Document check in person, orientation, tapos vehicle inspection (motorcycle o car).',
+        icon: ShieldCheck,
+        title: "Accreditation steps",
+        text: "Document check in person, orientation, vehicle inspection, at final na pag-grant ng accreditation ng administrator.",
     },
     {
-        icon: Headset,
-        title: 'Rider support',
-        text: 'May tanong sa application o accreditation? Makipag-ugnayan sa Migo support.',
+        icon: Clock,
+        title: "Free trial at subscription",
+        text: "May free trial ang mga bagong accredited rider. Pagkatapos, mag-subscribe sa plan para tuloy ang pagtanggap ng bookings.",
     },
 ];
 
 const supportTopics: Item[] = [
     {
-        icon: MapPinned,
-        title: 'Booking help',
-        text: 'Step-by-step help sa pag-book ng ride o padala.',
+        icon: CalendarCheck,
+        title: "Booking help",
+        text: "Hindi sigurado kung paano mag-book ng ride o padala? Gagabayan ka namin step by step.",
     },
     {
         icon: KeyRound,
-        title: 'Login issues',
-        text: 'Troubleshooting steps kung hindi ka makapag-sign in.',
+        title: "Login issues",
+        text: "Hindi makapag-sign in? Tutulungan ka naming ayusin ito.",
     },
     {
-        icon: LifeBuoy,
-        title: 'Rider concerns',
-        text: 'Mga tanong tungkol sa applications, accreditation, o ride at padala requests.',
+        icon: ShieldCheck,
+        title: "Rider concerns",
+        text: "Mga tanong tungkol sa application, accreditation, subscription, o ride at padala requests.",
     },
     {
         icon: Headset,
-        title: 'Report a rider or driver',
-        text: 'Sabihin sa amin ang concern sa isang trip, padala, o rider/driver.',
+        title: "Report a concern",
+        text: "May concern sa isang trip, padala, o rider/driver? I-report ito sa app o sabihin sa amin.",
     },
 ];
 
-const card =
-    'h-full rounded-2xl border border-m-line bg-m-card p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-m-accent/40 hover:shadow-md';
-const iconBox =
-    'mb-4 flex size-11 items-center justify-center rounded-xl bg-m-mint text-m-accent';
 const focus =
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-m-accent';
-const btnPrimary = `inline-flex items-center justify-center gap-2 rounded-full bg-m-forest px-6 py-3 text-sm font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-m-forest-hover hover:shadow-md ${focus}`;
-const btnOutline = `inline-flex items-center justify-center gap-2 rounded-full border-2 border-m-ink bg-m-card/70 px-6 py-3 text-sm font-semibold text-m-ink transition duration-200 hover:-translate-y-0.5 hover:bg-m-card hover:shadow-md ${focus}`;
-const btnAccent = `inline-flex items-center justify-center gap-2 rounded-full bg-[#F28C28] px-6 py-3 text-sm font-bold text-[#1A2B24] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-[#F59A3F] hover:shadow-md ${focus}`;
+const btnPrimary = `inline-flex items-center justify-center gap-2 rounded-full bg-m-forest px-6 py-3 text-sm font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-m-forest-hover hover:shadow-md active:scale-95 ${focus}`;
+const btnOutline = `inline-flex items-center justify-center gap-2 rounded-full border-2 border-m-ink bg-m-card/70 px-6 py-3 text-sm font-semibold text-m-ink transition duration-200 hover:-translate-y-0.5 hover:bg-m-card hover:shadow-md active:scale-95 ${focus}`;
+const btnAccent = `inline-flex items-center justify-center gap-2 rounded-full bg-[#F28C28] px-6 py-3 text-sm font-bold text-[#1A2B24] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-[#F59A3F] hover:shadow-md active:scale-95 ${focus}`;
 
 function goTo(id: string) {
     document.getElementById(id)?.scrollIntoView({
@@ -257,7 +329,8 @@ function WaveDivider({
             <svg
                 viewBox="0 0 1440 80"
                 preserveAspectRatio="none"
-                className={`block h-12 w-full sm:h-20 ${flip ? '[transform:scaleX(-1)]' : ''}`}
+                className={`block w-full ${flip ? '[transform:scaleX(-1)]' : ''}`}
+                style={{ height: 'clamp(1.25rem, 2.6vw, 2.25rem)' }}
             >
                 <path
                     d="M0 40 C 240 90 480 0 720 40 C 960 80 1200 0 1440 40 V80 H0 Z"
@@ -819,7 +892,7 @@ function RideMap({ still = false }: { still?: boolean }) {
                     />
                 </g>
             </svg>
-            <figcaption className="mx-auto mt-1 w-fit rounded-full bg-m-card/80 px-3 py-1 text-center text-xs text-m-body2">
+            <figcaption className="mx-auto mt-1 w-fit rounded-full bg-m-card/80 px-3 py-1 text-center text-[13px] text-m-body2">
                 Illustration lang. Hindi live tracking.
             </figcaption>
         </figure>
@@ -839,32 +912,874 @@ function Heading({ title, text }: { title: string; text?: string }) {
     );
 }
 
-function ItemCard({
-    icon: Icon,
-    title,
-    text,
-    delay = 0,
-}: Item & { delay?: number }) {
+const perks: { icon: LucideIcon; label: string }[] = [
+    { icon: Zap, label: 'Mabilis Mag-book' },
+    { icon: ShieldCheck, label: 'Ligtas ang Biyahe' },
+    { icon: Users, label: 'Para sa Komunidad' },
+];
+
+const pointIcons: LucideIcon[][] = [
+    [MapPinned, Share2, MessageCircle],
+    [FileText, Zap, Clock],
+    [ClipboardList, Siren, CloudRain],
+];
+
+function AudienceTabs() {
+    const [active, setActive] = useState(0);
     return (
-        <Reveal delay={delay}>
-            <article className={card}>
-                <div className={iconBox}>
-                    <Icon className="size-5" aria-hidden />
+        <div className="mt-4 grid gap-4 sm:grid-cols-[11.5rem_1fr]">
+            <div role="tablist" aria-label="Para kanino ang Migo" className="flex flex-wrap gap-1.5 sm:flex-col">
+                {audiences.map(({ icon: Icon, title }, i) => (
+                    <button
+                        key={title}
+                        type="button"
+                        role="tab"
+                        id={`aud-tab-${i}`}
+                        aria-selected={i === active}
+                        aria-controls={`aud-panel-${i}`}
+                        onClick={() => setActive(i)}
+                        className={`flex items-center gap-2.5 rounded-full px-3.5 py-2 text-left text-[13px] font-semibold shadow-sm transition-all duration-200 hover:-translate-y-0.5 active:scale-95 ${i === active ? 'bg-m-forest text-white' : 'bg-[#FBF3DF] text-m-ink hover:bg-[#F6E8C4] dark:bg-m-card dark:hover:bg-m-mint'} ${focus}`}
+                    >
+                        <Icon className="size-4 shrink-0" aria-hidden />
+                        {title}
+                    </button>
+                ))}
+            </div>
+            {/* all three panels share one grid cell: the box is always as tall as the tallest panel, so switching tabs never resizes About */}
+            <div className="grid">
+                {audiences.map(({ title, points }, i) => (
+                    <div
+                        key={title}
+                        id={`aud-panel-${i}`}
+                        role="tabpanel"
+                        aria-labelledby={`aud-tab-${i}`}
+                        aria-hidden={i !== active}
+                        inert={i !== active}
+                        className={`col-start-1 row-start-1 border-l-4 border-[#F28C28] pl-5 transition-all duration-300 motion-reduce:transition-none ${i === active ? 'translate-y-0 opacity-100' : 'pointer-events-none invisible translate-y-2 opacity-0'}`}
+                    >
+                        <h3 className="mb-2 text-base font-extrabold text-m-ink">{title}</h3>
+                        <ul className="space-y-2">
+                            {points.map((p, j) => {
+                                const PointIcon = pointIcons[i]?.[j] ?? Star;
+                                return (
+                                    <li key={p} className="group flex items-start gap-2.5 text-[13px] leading-snug text-m-body2">
+                                        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-m-mint text-m-accent transition duration-200 group-hover:scale-110 group-hover:bg-m-forest group-hover:text-white">
+                                            <PointIcon className="size-3.5" aria-hidden />
+                                        </span>
+                                        <span className="pt-1.5">{p}</span>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+/** Decoration on the right of About: a map pin, a dotted route and the rider. Hidden on small screens. */
+type AboutChip = {
+    icon: LucideIcon;
+    title: string;
+    text: string;
+    orange?: boolean;
+    pos: CSSProperties;
+};
+
+const aboutChips: AboutChip[] = [
+    { icon: MapPinned, title: 'Live Tracking', text: 'Arriving in ~5 min', orange: true, pos: { top: '6%', left: '0%' } },
+    { icon: ShieldCheck, title: 'SOS Button', text: 'Support team handa', pos: { top: '30%', right: '-2%' } },
+    { icon: Zap, title: 'Malinaw na Fare', text: 'Bago ka mag-book', pos: { bottom: '14%', left: '-2%' } },
+    { icon: Star, title: 'I-rate ang Biyahe', text: 'Pagdating mo', orange: true, pos: { bottom: '3%', right: '6%' } },
+];
+
+function AboutArt() {
+    return (
+        <div aria-hidden className="relative hidden lg:block" style={{ height: '23rem' }}>
+            {/* soft gradient disc + dashed orbit behind the rider */}
+            <div
+                className="absolute rounded-full"
+                style={{
+                    top: '50%',
+                    left: '50%',
+                    width: '17rem',
+                    height: '17rem',
+                    transform: 'translate(-50%, -50%)',
+                    background:
+                        'linear-gradient(145deg, rgba(242,140,40,0.28) 0%, rgba(95,211,160,0.20) 55%, rgba(27,82,64,0.14) 100%)',
+                }}
+            />
+            <div
+                className="absolute rounded-full"
+                style={{
+                    top: '50%',
+                    left: '50%',
+                    width: '21rem',
+                    height: '21rem',
+                    transform: 'translate(-50%, -50%)',
+                    border: '2px dashed rgba(27,82,64,0.28)',
+                }}
+            />
+            <MapPin
+                className="absolute text-[#F28C28]"
+                style={{ top: '4%', right: '18%', width: '2rem', height: '2rem', fill: '#F28C28', color: '#F28C28' }}
+            />
+            <img
+                src="/images/rider-splash.webp"
+                alt=""
+                className="absolute drop-shadow-xl"
+                style={{ bottom: '3%', left: '50%', width: '12.5rem', transform: 'translateX(-50%)' }}
+            />
+            {aboutChips.map(({ icon: Icon, title, text, orange, pos }) => (
+                <div
+                    key={title}
+                    className="absolute flex items-center gap-2.5 border border-m-line bg-m-card px-3 py-2"
+                    style={{ ...pos, borderRadius: '0.9rem', boxShadow: '0 12px 30px -12px rgba(15,47,37,0.35)' }}
+                >
+                    <span
+                        className="flex size-8 shrink-0 items-center justify-center rounded-full"
+                        style={
+                            orange
+                                ? { backgroundColor: 'rgba(242,140,40,0.16)', color: '#F28C28' }
+                                : { backgroundColor: 'var(--m-mint)', color: 'var(--m-accent)' }
+                        }
+                    >
+                        <Icon className="size-4" />
+                    </span>
+                    <div className="leading-tight">
+                        <p className="text-[13px] font-bold text-m-ink">{title}</p>
+                        <p className="mt-0.5 text-[0.68rem] text-m-muted">{text}</p>
+                    </div>
                 </div>
-                <h3 className="mb-2 text-base font-semibold text-m-ink">
-                    {title}
-                </h3>
-                <p className="text-sm leading-relaxed text-m-muted">{text}</p>
-            </article>
+            ))}
+        </div>
+    );
+}
+
+/** Small illustrations for the Passenger Guide steps. Built from /favi.png, /images/rider-splash.webp and inline SVG. */
+function StepIllustration({ index }: { index: number }) {
+    const sparks = (
+        <svg aria-hidden viewBox="0 0 40 40" style={{ position: 'absolute', width: '2.2rem', height: '2.2rem' }} fill="none" stroke="#F28C28" strokeWidth="3.5" strokeLinecap="round">
+            <path d="M6 30l8-3M10 14l7 5M24 6l-2 9" />
+        </svg>
+    );
+    return (
+        <div style={{ position: 'relative', width: '9.6rem', height: '6.5rem' }}>
+          <div style={{ position: 'absolute', left: '50%', top: '50%', width: '12.5rem', height: '8.5rem', transform: 'translate(-50%, -50%) scale(0.76)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            {/* soft blob behind the illustration */}
+            <div
+                aria-hidden
+                style={{
+                    position: 'absolute',
+                    inset: '0.4rem 0.6rem',
+                    borderRadius: '58% 42% 55% 45% / 52% 56% 44% 48%',
+                    background: 'color-mix(in srgb, var(--m-card) 70%, transparent)',
+                    border: '1px solid var(--m-line)',
+                }}
+            />
+            <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                {index === 0 && (
+                    <>
+                        <div
+                            style={{
+                                width: '4.2rem',
+                                height: '6.6rem',
+                                borderRadius: '1rem',
+                                background: '#1B5240',
+                                padding: '0.28rem',
+                                transform: 'rotate(-12deg)',
+                                boxShadow: '0 10px 22px -10px rgba(15,47,37,0.6)',
+                            }}
+                        >
+                            <div style={{ width: '100%', height: '100%', borderRadius: '0.75rem', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                <img src="/favi.png" alt="" width={252} height={256} style={{ width: '2.5rem', height: 'auto' }} />
+                            </div>
+                        </div>
+                        <span style={{ position: 'absolute', left: '-2.6rem', top: '0.4rem' }}>{sparks}</span>
+                    </>
+                )}
+                {index === 1 && (
+                    <svg aria-hidden viewBox="0 0 160 112" style={{ width: '9.5rem', height: '6.8rem' }}>
+                        <polygon points="8,64 56,50 56,100 8,110" fill="#BFE3D0" stroke="#fff" strokeWidth="2" />
+                        <polygon points="56,50 104,64 104,110 56,100" fill="#F4ECD0" stroke="#fff" strokeWidth="2" />
+                        <polygon points="104,64 152,50 152,100 104,110" fill="#CFE6F3" stroke="#fff" strokeWidth="2" />
+                        <path d="M14 96 C 40 78, 66 92, 84 80 S 128 84, 146 72" fill="none" stroke="#F28C28" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 7" />
+                        <path d="M80 6c-14 0-25 11-25 25 0 19 25 42 25 42s25-23 25-42C105 17 94 6 80 6z" fill="#1B7A52" />
+                        <circle cx="80" cy="31" r="10" fill="#fff" />
+                    </svg>
+                )}
+                {index === 2 && (
+                    <>
+                        <img src="/images/rider-splash.webp" alt="" width={384} height={512} style={{ height: '7.6rem', width: 'auto', filter: 'drop-shadow(0 8px 10px rgba(15,47,37,0.25))' }} />
+                        <svg aria-hidden viewBox="0 0 40 30" style={{ position: 'absolute', left: '-2.4rem', bottom: '1.4rem', width: '2.4rem', height: '1.8rem' }} fill="none" stroke="#F28C28" strokeWidth="3" strokeLinecap="round">
+                            <path d="M2 6h26M6 15h30M10 24h22" />
+                        </svg>
+                    </>
+                )}
+                {index === 3 && (
+                    <svg aria-hidden viewBox="0 0 160 112" style={{ width: '9.5rem', height: '6.8rem' }}>
+                        <rect x="24" y="82" width="5" height="14" fill="#7A5230" />
+                        <circle cx="26" cy="72" r="16" fill="#2E8B57" />
+                        <rect x="134" y="84" width="5" height="12" fill="#7A5230" />
+                        <circle cx="136" cy="76" r="13" fill="#3A9B66" />
+                        <rect x="56" y="60" width="56" height="38" fill="#F6E7C8" />
+                        <polygon points="50,62 84,32 118,62" fill="#D98B4A" />
+                        <rect x="78" y="74" width="14" height="24" fill="#1B5240" />
+                        <rect x="62" y="68" width="12" height="12" fill="#BFE3D0" />
+                        <rect x="96" y="68" width="10" height="12" fill="#BFE3D0" />
+                        <path d="M120 8c-11 0-20 9-20 20 0 15 20 34 20 34s20-19 20-34c0-11-9-20-20-20z" fill="#1B7A52" />
+                        <circle cx="120" cy="28" r="8" fill="#fff" />
+                    </svg>
+                )}
+            </div>
+          </div>
+        </div>
+    );
+}
+
+function PassengerGuideSection({ bookHref }: { bookHref?: string }) {
+    return (
+        <section
+            id="passenger-guide"
+            className="relative scroll-mt-16 overflow-hidden bg-m-mint"
+            style={{
+                ...FIT_SCREEN,
+                // mint at the top and bottom edges (so the waves above/below blend in), lighter in the middle
+                backgroundColor: 'var(--m-mint)',
+            }}
+        >
+            <SectionBackdrop src={SECTION_BG.guide} srcDark={SECTION_BG_DARK.guide} edge="var(--m-mint)" tint="var(--m-mint)" wash={0.5} position="center 30%" />
+            {/* decorative: city silhouette, pin and dashed route */}
+            <svg aria-hidden viewBox="0 0 300 120" className="pointer-events-none absolute hidden lg:block" style={{ left: 0, bottom: 0, width: '19rem', height: '7.6rem', opacity: 0.1, fill: 'var(--m-forest)' }}>
+                <rect x="10" y="60" width="30" height="60" /><rect x="46" y="36" width="34" height="84" /><rect x="86" y="70" width="26" height="50" />
+                <rect x="118" y="22" width="36" height="98" /><rect x="160" y="54" width="30" height="66" /><rect x="196" y="74" width="28" height="46" /><rect x="230" y="44" width="34" height="76" />
+            </svg>
+            <svg aria-hidden viewBox="0 0 240 110" fill="none" className="pointer-events-none absolute hidden lg:block" style={{ right: '1.5rem', top: '1.5rem', width: '15rem', height: '6.9rem' }}>
+                <path d="M4 20C60 4 120 26 170 54S226 74 232 70" stroke="#1B5240" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="5 6" strokeLinecap="round" />
+                <path d="M214 4c-10 0-18 8-18 18 0 14 18 30 18 30s18-16 18-30c0-10-8-18-18-18z" fill="#F28C28" fillOpacity="0.85" />
+                <circle cx="214" cy="22" r="6" fill="#fff" />
+            </svg>
+
+            <div className="relative mx-auto w-full max-w-7xl px-5 lg:px-8">
+                <Reveal className="mx-auto mb-7 max-w-3xl text-center">
+                    <span aria-hidden className="mx-auto mb-2 block h-1 w-12 rounded-full bg-[#F28C28]" />
+                    <h2 className="text-3xl font-extrabold tracking-tight text-m-forest dark:text-m-ink sm:text-4xl">
+                        Passenger <span className="text-[#F28C28]">Guide</span>
+                    </h2>
+                    <svg aria-hidden viewBox="0 0 200 12" className="mx-auto mt-1 block" style={{ width: '10rem', height: '0.6rem' }} fill="none" stroke="#F28C28" strokeWidth="3" strokeLinecap="round">
+                        <path d="M4 8C50 2 120 2 196 7" />
+                    </svg>
+                    <p className="mt-2 text-base leading-relaxed text-m-muted dark:text-white/90 dark:[text-shadow:0_1px_8px_rgba(0,0,0,0.65)]">
+                        Apat lang ang steps para makapag-book ng ride o padala. Kami na ang bahala sa pag-match sa rider.
+                    </p>
+                </Reveal>
+
+                <div className="relative">
+                    {/* dashed arrows between the step illustrations (desktop only) */}
+                    {[1, 2, 3].map((k) => (
+                        <svg
+                            key={k}
+                            aria-hidden
+                            viewBox="0 0 80 40"
+                            fill="none"
+                            className="pointer-events-none absolute hidden lg:block"
+                            style={{ left: `${k * 25}%`, top: '1.7rem', width: '3.8rem', height: '1.9rem', transform: 'translateX(-50%)' }}
+                        >
+                            <path d="M4 30C22 4 52 4 72 24" stroke="#1B5240" strokeOpacity="0.5" strokeWidth="2" strokeDasharray="4 5" strokeLinecap="round" />
+                            <path d="M66 18l8 7-10 3" stroke="#1B5240" strokeOpacity="0.6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                    ))}
+                    <ol className="relative grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6" style={{ paddingTop: '1.1rem' }}>
+                        {steps.map(({ title, text }, i) => (
+                            <Reveal as="li" key={title} delay={i * 100} className="group flex flex-col items-center text-center">
+                                <div style={{ position: 'relative' }} className="transition duration-300 group-hover:-translate-y-1">
+                                    <span
+                                        style={{
+                                            position: 'absolute',
+                                            top: '-1.1rem',
+                                            left: '50%',
+                                            transform: 'translateX(-50%)',
+                                            zIndex: 10,
+                                            width: '2.2rem',
+                                            height: '2.2rem',
+                                            borderRadius: '9999px',
+                                            background: '#1B5240',
+                                            color: '#fff',
+                                            fontWeight: 800,
+                                            fontSize: '1rem',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            boxShadow: '0 6px 14px -6px rgba(15,47,37,0.6)',
+                                            border: '3px solid var(--m-mint)',
+                                        }}
+                                    >
+                                        {i + 1}
+                                    </span>
+                                    <StepIllustration index={i} />
+                                </div>
+                                <h3 className="mt-2 text-base font-extrabold text-m-forest dark:text-m-accent dark:[text-shadow:0_1px_8px_rgba(0,0,0,0.65)]">{title}</h3>
+                                <p className="mt-1 text-[13.5px] leading-relaxed text-m-muted dark:text-white/90 dark:[text-shadow:0_1px_8px_rgba(0,0,0,0.65)]" style={{ maxWidth: '17rem' }}>{text}</p>
+                            </Reveal>
+                        ))}
+                    </ol>
+                </div>
+
+                {bookHref && (
+                    <div className="mt-6 flex justify-center">
+                        <Link href={bookHref} className={btnAccent} style={{ padding: '0.65rem 1.7rem', boxShadow: '0 10px 24px -10px rgba(242,140,40,0.8)' }}>
+                            <Bike className="size-4" aria-hidden /> Book a Ride <ChevronRight className="size-4" aria-hidden />
+                        </Link>
+                    </div>
+                )}
+            </div>
+        </section>
+    );
+}
+
+function RiderInfoSection({
+    showRegister,
+    loginHref,
+    loginLabel,
+}: {
+    showRegister: boolean;
+    loginHref: string;
+    loginLabel: string;
+}) {
+    return (
+        <section
+            id="biker-information"
+            className="relative scroll-mt-16 overflow-hidden"
+            style={{
+                ...FIT_SCREEN,
+                // page colour at the top and bottom edges so the waves blend in; soft glows in between
+                backgroundColor: 'var(--m-page)',
+            }}
+        >
+            <SectionBackdrop src={SECTION_BG.rider} srcDark={SECTION_BG_DARK.rider} edge="var(--m-page)" tint="var(--m-page)" wash={0.28} />
+            {/* decorative pin + dashed route (top right) */}
+            <svg aria-hidden viewBox="0 0 240 110" fill="none" className="pointer-events-none absolute hidden lg:block" style={{ right: '1.5rem', top: '1.5rem', width: '15rem', height: '6.9rem' }}>
+                <path d="M4 22C60 6 120 28 170 56S226 76 232 72" stroke="#1B5240" strokeOpacity="0.3" strokeWidth="2" strokeDasharray="5 6" strokeLinecap="round" />
+                <path d="M214 4c-10 0-18 8-18 18 0 14 18 30 18 30s18-16 18-30c0-10-8-18-18-18z" fill="#F28C28" fillOpacity="0.9" />
+                <circle cx="214" cy="22" r="6" fill="#fff" />
+            </svg>
+
+            <div className="relative mx-auto w-full max-w-7xl px-5 lg:px-8">
+                <Reveal className="mx-auto mb-5 max-w-2xl text-center">
+                    <div className="flex items-center justify-center gap-3">
+                        <span
+                            aria-hidden
+                            className="flex shrink-0 items-center justify-center"
+                            style={{ width: '2.4rem', height: '2.4rem', borderRadius: '9999px', background: '#1B5240', color: '#fff', boxShadow: '0 8px 18px -8px rgba(15,47,37,0.6)' }}
+                        >
+                            <Bike className="size-5" />
+                        </span>
+                        <h2 className="text-3xl font-extrabold tracking-tight text-m-forest dark:text-m-ink sm:text-4xl">
+                            Rider <span className="text-[#F28C28]">Information</span>
+                        </h2>
+                    </div>
+                    <p className="mt-2 text-base leading-relaxed text-m-muted dark:text-white/90 dark:[text-shadow:0_1px_8px_rgba(0,0,0,0.65)]">
+                        Gusto mong mag-drive with Migo? Narito ang kailangan mong malaman para{' '}
+                        <span
+                            style={{
+                                backgroundImage: 'linear-gradient(#F28C28,#F28C28)',
+                                backgroundSize: '100% 3px',
+                                backgroundPosition: '0 100%',
+                                backgroundRepeat: 'no-repeat',
+                                paddingBottom: '3px',
+                            }}
+                        >
+                            makapagsimula
+                        </span>
+                        .
+                    </p>
+                </Reveal>
+
+                <div className="grid items-center gap-6 lg:grid-cols-5">
+                    {/* mascot on a soft hill (desktop only) */}
+                    <div aria-hidden className="relative hidden lg:col-span-2 lg:block" style={{ height: '19rem' }}>
+                        <div
+                            className="absolute"
+                            style={{
+                                left: '50%',
+                                bottom: '0',
+                                width: '16rem',
+                                height: '16rem',
+                                transform: 'translateX(-50%)',
+                                borderRadius: '9999px',
+                                background: 'linear-gradient(160deg, rgba(95,211,160,0.28) 0%, rgba(242,140,40,0.18) 100%)',
+                            }}
+                        />
+                        <svg viewBox="0 0 300 120" className="absolute" style={{ left: '0', bottom: '0', width: '100%', height: '4.5rem', opacity: 0.1, fill: 'var(--m-forest)' }}>
+                            <rect x="10" y="60" width="30" height="60" /><rect x="46" y="36" width="34" height="84" /><rect x="86" y="70" width="26" height="50" />
+                            <rect x="118" y="22" width="36" height="98" /><rect x="160" y="54" width="30" height="66" /><rect x="196" y="74" width="28" height="46" /><rect x="230" y="44" width="34" height="84" />
+                        </svg>
+                        <MapPin className="absolute" style={{ left: '8%', top: '6%', width: '2.4rem', height: '2.4rem', fill: 'rgba(27,82,64,0.14)', color: 'transparent' }} />
+                        <img
+                            src="/images/rider-splash.webp"
+                            alt=""
+                            className="absolute"
+                            style={{ left: '50%', bottom: '0.3rem', height: '17.5rem', width: 'auto', transform: 'translateX(-50%)', filter: 'drop-shadow(0 16px 18px rgba(15,47,37,0.25))' }}
+                        />
+                    </div>
+
+                    {/* timeline cards */}
+                    <ol className="relative lg:col-span-3" style={{ listStyle: 'none', margin: 0, paddingLeft: '1.8rem', display: 'grid', gap: '0.55rem' }}>
+                        <span
+                            aria-hidden
+                            style={{ position: 'absolute', left: '0.3rem', top: '1.5rem', bottom: '1.5rem', borderLeft: '2px dotted rgba(27,82,64,0.45)' }}
+                        />
+                        {bikerInfo.map(({ icon: Icon, title, text }, i) => (
+                            <Reveal as="li" key={title} delay={i * 100} className="group relative">
+                                <span
+                                    aria-hidden
+                                    style={{
+                                        position: 'absolute',
+                                        left: '-1.75rem',
+                                        top: '50%',
+                                        width: '0.7rem',
+                                        height: '0.7rem',
+                                        transform: 'translateY(-50%)',
+                                        borderRadius: '9999px',
+                                        background: '#1B5240',
+                                        boxShadow: '0 0 0 4px var(--m-page)',
+                                    }}
+                                />
+                                <div
+                                    className="flex items-center gap-3 border border-m-line bg-m-card transition duration-300 group-hover:-translate-y-0.5"
+                                    style={{ borderRadius: '1rem', padding: '0.6rem 1rem', boxShadow: '0 8px 22px -14px rgba(15,47,37,0.35)' }}
+                                >
+                                    <span
+                                        className="flex shrink-0 items-center justify-center text-m-forest transition duration-300 group-hover:scale-105 dark:text-m-accent"
+                                        style={{ width: '2.6rem', height: '2.6rem', borderRadius: '9999px', background: 'var(--m-mint)' }}
+                                    >
+                                        <Icon className="size-5" aria-hidden />
+                                    </span>
+                                    <div className="min-w-0">
+                                        <h3 className="text-[15px] font-extrabold text-m-forest dark:text-m-accent sm:text-base">{title}</h3>
+                                        <p className="mt-0.5 text-[13px] leading-snug text-m-muted">{text}</p>
+                                    </div>
+                                </div>
+                            </Reveal>
+                        ))}
+                    </ol>
+                </div>
+
+                <Reveal className="mx-auto mt-4 max-w-4xl">
+                    <p
+                        role="note"
+                        className="flex items-center gap-3 border border-m-line bg-m-card text-[13px] text-m-muted"
+                        style={{ borderRadius: '9999px', padding: '0.5rem 1.1rem', boxShadow: '0 8px 22px -14px rgba(15,47,37,0.35)' }}
+                    >
+                        <span
+                            aria-hidden
+                            className="flex shrink-0 items-center justify-center"
+                            style={{ width: '1.8rem', height: '1.8rem', borderRadius: '9999px', background: '#F28C28', color: '#fff' }}
+                        >
+                            <Info className="size-4" />
+                        </span>
+                        <span>
+                            Ang mga bagong rider account ay kailangang ma-approve ng administrator at makumpleto ang accreditation process
+                            (document verification, orientation, vehicle inspection) bago makatanggap ng ride o padala requests.
+                        </span>
+                    </p>
+                </Reveal>
+
+                <div className="mt-4 flex flex-wrap justify-center gap-3">
+                    {showRegister && (
+                        <Link href="/register/biker" className={btnAccent} style={{ padding: '0.55rem 1.3rem' }}>
+                            <Bike className="size-4" aria-hidden /> Become a Rider / Driver
+                        </Link>
+                    )}
+                    <Link href={loginHref} className={showRegister ? btnOutline : btnPrimary} style={{ padding: '0.55rem 1.3rem' }}>
+                        {loginLabel}
+                    </Link>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+/** Support staff picture. Drop the artwork at public/img/support-staff.png (transparent PNG works best); a headset illustration shows until it exists. */
+const SUPPORT_STAFF_IMG = '/img/support-staff.png';
+
+function SupportStaff() {
+    const [failed, setFailed] = useState(false);
+    return (
+        <div aria-hidden className="relative hidden lg:col-span-2 lg:block" style={{ height: '16rem' }}>
+            {failed ? (
+                <div
+                    className="absolute flex items-center justify-center"
+                    style={{
+                        left: '2rem',
+                        bottom: '0',
+                        width: '12rem',
+                        height: '12rem',
+                        borderRadius: '9999px',
+                        background: 'linear-gradient(160deg, rgba(95,211,160,0.30) 0%, rgba(242,140,40,0.20) 100%)',
+                    }}
+                >
+                    <Headset style={{ width: '5.5rem', height: '5.5rem', color: '#1B5240' }} strokeWidth={1.4} />
+                </div>
+            ) : (
+                <img
+                    src={SUPPORT_STAFF_IMG}
+                    alt=""
+                    onError={() => setFailed(true)}
+                    style={{ position: 'absolute', left: 0, bottom: 0, height: '100%', width: 'auto', maxWidth: '100%', objectFit: 'contain', objectPosition: 'left bottom' }}
+                />
+            )}
+            {/* speech bubble */}
+            <div
+                className="absolute border border-m-line bg-m-card text-center font-extrabold text-m-forest dark:text-m-accent"
+                style={{ top: '0.2rem', left: '2rem', padding: '0.5rem 1rem', borderRadius: '1.1rem', boxShadow: '0 8px 20px -12px rgba(15,47,37,0.4)', fontSize: '0.9rem', lineHeight: 1.25 }}
+            >
+                We're here
+                <br />
+                to help!
+                <span
+                    style={{ position: 'absolute', bottom: '-0.4rem', left: '1.8rem', width: '0.75rem', height: '0.75rem', background: 'var(--m-card)', borderRight: '1px solid var(--m-line)', borderBottom: '1px solid var(--m-line)', transform: 'rotate(45deg)' }}
+                />
+            </div>
+        </div>
+    );
+}
+
+function SupportSection() {
+    return (
+        <section
+            id="support"
+            className="relative scroll-mt-16 overflow-hidden bg-m-card"
+            style={{
+                ...FIT_SCREEN,
+                // card colour at the top/bottom edges so the waves blend in; soft glows between
+                backgroundColor: 'var(--m-card)',
+            }}
+        >
+            <SectionBackdrop src={SECTION_BG.support} srcDark={SECTION_BG_DARK.support} edge="var(--m-card)" tint="var(--m-card)" wash={0.84} position="center 58%" />
+            <svg aria-hidden viewBox="0 0 240 110" fill="none" className="pointer-events-none absolute hidden lg:block" style={{ right: '1.5rem', top: '1.5rem', width: '15rem', height: '6.9rem' }}>
+                <path d="M4 22C60 6 120 28 170 56S226 76 232 72" stroke="#1B5240" strokeOpacity="0.3" strokeWidth="2" strokeDasharray="5 6" strokeLinecap="round" />
+                <path d="M214 4c-10 0-18 8-18 18 0 14 18 30 18 30s18-16 18-30c0-10-8-18-18-18z" fill="#F28C28" fillOpacity="0.9" />
+                <circle cx="214" cy="22" r="6" fill="#fff" />
+            </svg>
+            <svg aria-hidden viewBox="0 0 300 120" className="pointer-events-none absolute hidden lg:block" style={{ right: 0, bottom: 0, width: '19rem', height: '7.6rem', opacity: 0.08, fill: 'var(--m-forest)' }}>
+                <rect x="10" y="60" width="30" height="60" /><rect x="46" y="36" width="34" height="84" /><rect x="86" y="70" width="26" height="50" />
+                <rect x="118" y="22" width="36" height="98" /><rect x="160" y="54" width="30" height="66" /><rect x="196" y="74" width="28" height="46" /><rect x="230" y="44" width="34" height="76" />
+            </svg>
+
+            <div className="relative mx-auto w-full max-w-7xl px-5 lg:px-8">
+                <Reveal className="mx-auto mb-5 max-w-3xl text-center">
+                    <div className="flex items-center justify-center gap-3">
+                        <span
+                            aria-hidden
+                            className="flex shrink-0 items-center justify-center"
+                            style={{ width: '2.4rem', height: '2.4rem', borderRadius: '9999px', background: '#1B5240', color: '#fff', boxShadow: '0 8px 18px -8px rgba(15,47,37,0.6)' }}
+                        >
+                            <MessageCircle className="size-5" />
+                        </span>
+                        <h2 className="text-3xl font-extrabold tracking-tight text-m-forest dark:text-m-ink sm:text-4xl">
+                            Customer <span className="text-[#F28C28]">Support</span>
+                        </h2>
+                    </div>
+                    <p className="mt-2 text-base leading-relaxed text-m-muted dark:text-white/90 dark:[text-shadow:0_1px_8px_rgba(0,0,0,0.65)]">
+                        Kailangan ng tulong? Pwedeng makipag-ugnayan ang passengers, riders, at drivers sa Migo team sa pamamagitan ng email. Nandito kami para tumulong.
+                    </p>
+                </Reveal>
+
+                <div className="grid items-end gap-5 lg:grid-cols-5">
+                    <SupportStaff />
+                    <ul className="grid gap-3 sm:grid-cols-2 lg:col-span-3" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                        {supportTopics.map(({ icon: Icon, title, text }, i) => {
+                            const orange = i % 2 === 1;
+                            return (
+                                <Reveal as="li" key={title} delay={(i % 2) * 100}>
+                                    <a
+                                        href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(title)}`}
+                                        aria-label={`Mag-email tungkol sa ${title}`}
+                                        className={`group flex h-full items-center gap-3 border border-m-line bg-m-card transition duration-300 hover:-translate-y-1 ${focus}`}
+                                        style={{
+                                            borderRadius: '1rem',
+                                            padding: '0.65rem 0.8rem',
+                                            borderLeft: `4px solid ${orange ? '#F28C28' : '#1B5240'}`,
+                                            boxShadow: '0 8px 22px -14px rgba(15,47,37,0.35)',
+                                        }}
+                                    >
+                                        <span
+                                            className="flex shrink-0 items-center justify-center transition duration-300 group-hover:scale-105"
+                                            style={{
+                                                width: '2.6rem',
+                                                height: '2.6rem',
+                                                borderRadius: '9999px',
+                                                background: orange ? 'rgba(242,140,40,0.16)' : 'var(--m-mint)',
+                                                color: orange ? '#F28C28' : 'var(--m-accent)',
+                                            }}
+                                        >
+                                            <Icon className="size-5" aria-hidden />
+                                        </span>
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block text-[15px] font-extrabold text-m-forest dark:text-m-accent">{title}</span>
+                                            <span className="mt-0.5 block text-[13px] leading-snug text-m-muted">{text}</span>
+                                        </span>
+                                        <span
+                                            aria-hidden
+                                            className="flex shrink-0 items-center justify-center border border-m-line text-m-forest transition duration-300 group-hover:translate-x-1 group-hover:bg-m-forest group-hover:text-white dark:text-m-accent"
+                                            style={{ width: '1.9rem', height: '1.9rem', borderRadius: '9999px' }}
+                                        >
+                                            <ArrowRight className="size-3.5" />
+                                        </span>
+                                    </a>
+                                </Reveal>
+                            );
+                        })}
+                    </ul>
+                </div>
+
+                <div className="mt-5 flex items-center justify-center gap-4">
+                    <a
+                        href={`mailto:${SUPPORT_EMAIL}`}
+                        className={`inline-flex items-center gap-2.5 border border-m-line bg-m-card text-base font-extrabold text-m-forest transition duration-300 hover:-translate-y-0.5 hover:text-m-accent active:scale-95 sm:text-lg dark:text-m-ink ${focus}`}
+                        style={{ borderRadius: '9999px', padding: '0.5rem 1.4rem', boxShadow: '0 10px 24px -14px rgba(15,47,37,0.4)' }}
+                    >
+                        <Mail className="size-5 text-m-forest dark:text-m-accent" aria-hidden /> {SUPPORT_EMAIL}
+                    </a>
+                    <Send aria-hidden className="hidden sm:block" style={{ width: '1.4rem', height: '1.4rem', color: '#1B7A52' }} />
+                </div>
+            </div>
+        </section>
+    );
+}
+
+/**
+ * Dark-mode fireflies: small glowing dots that drift and pulse. Hidden in light mode, behind the section content
+ * (pointer-events-none), and switched off for people who prefer reduced motion. Positions are fixed (no Math.random)
+ * so server and client render the same markup.
+ */
+const FIREFLIES = Array.from({ length: 26 }, (_, i) => {
+    const r = (n: number) => {
+        const x = Math.sin((i + 1) * 12.9898 + n * 78.233) * 43758.5453;
+        return x - Math.floor(x);
+    };
+    return {
+        left: `${Math.round(r(1) * 96 + 2)}%`,
+        top: `${Math.round(r(2) * 90 + 4)}%`,
+        size: Math.round((2.5 + r(3) * 3) * 10) / 10,
+        dx: `${Math.round(r(4) * 90 - 45)}px`,
+        dy: `${Math.round(r(5) * 70 - 35)}px`,
+        drift: `${(9 + r(6) * 10).toFixed(1)}s`,
+        glow: `${(2.6 + r(7) * 3).toFixed(1)}s`,
+        delay: `-${(r(8) * 12).toFixed(1)}s`,
+    };
+});
+
+function Fireflies() {
+    return (
+        <div aria-hidden className="pointer-events-none absolute inset-0 hidden overflow-hidden dark:block">
+            {FIREFLIES.map((f, i) => (
+                <span
+                    key={i}
+                    className="migo-firefly"
+                    style={
+                        {
+                            left: f.left,
+                            top: f.top,
+                            width: f.size,
+                            height: f.size,
+                            '--dx': f.dx,
+                            '--dy': f.dy,
+                            animationDuration: `${f.drift}, ${f.glow}`,
+                            animationDelay: `${f.delay}, ${f.delay}`,
+                        } as CSSProperties
+                    }
+                />
+            ))}
+        </div>
+    );
+}
+
+/**
+ * Background picture for a section. A wash in the section's own colour (follows light/dark mode) keeps text readable,
+ * and the top/bottom edges fade into `edge` so the wave dividers above/below blend in with no seam.
+ */
+function SectionBackdrop({
+    src,
+    srcDark,
+    edge,
+    tint,
+    wash = 0.7,
+    position = 'center',
+    fadeTop = true,
+}: {
+    src: string;
+    srcDark?: string;
+    edge: string;
+    tint: string;
+    wash?: number;
+    position?: string;
+    fadeTop?: boolean;
+}) {
+    return (
+        <>
+            <div
+                aria-hidden
+                className={`pointer-events-none absolute inset-0 ${srcDark ? 'dark:hidden' : ''}`}
+                style={{ backgroundImage: `url(${src})`, backgroundSize: 'cover', backgroundPosition: position, backgroundRepeat: 'no-repeat' }}
+            />
+            {srcDark && (
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 hidden dark:block"
+                    style={{ backgroundImage: `url(${srcDark})`, backgroundSize: 'cover', backgroundPosition: position, backgroundRepeat: 'no-repeat' }}
+                />
+            )}
+            <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0"
+                style={{
+                    background: `linear-gradient(180deg, ${fadeTop ? edge : 'transparent'} 0%, transparent 22%, transparent 78%, ${edge} 100%), color-mix(in srgb, ${tint} ${Math.round(wash * 100)}%, transparent)`,
+                }}
+            />
+            <Fireflies />
+        </>
+    );
+}
+
+function SectionTitle({ title, text }: { title: string; text: string }) {
+    return (
+        <Reveal className="mx-auto mb-4 max-w-3xl text-center">
+            <span aria-hidden className="mx-auto mb-2 block h-1 w-12 rounded-full bg-[#F28C28]" />
+            <h2 className="text-2xl font-extrabold tracking-tight text-m-forest dark:text-m-ink sm:text-3xl">
+                {title}
+            </h2>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-m-muted">{text}</p>
         </Reveal>
     );
 }
 
-const perks: { icon: LucideIcon; label: string }[] = [
-    { icon: Zap, label: 'Fast Booking' },
-    { icon: ShieldCheck, label: 'Trusted Service' },
-    { icon: Users, label: 'Better Mobility' },
-];
+function ServiceCard({
+    card,
+    href,
+    delay,
+}: {
+    card: (typeof serviceCards)[number];
+    href?: string;
+    delay: number;
+}) {
+    const body = (
+        <>
+            <img
+                src={card.img}
+                alt={card.alt}
+                width={1000}
+                height={833}
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 size-full object-cover object-right-bottom transition-transform duration-700 ease-out group-hover:scale-105"
+            />
+            <div
+                aria-hidden
+                className="absolute inset-0 bg-gradient-to-br from-m-card/95 via-m-card/60 to-transparent to-70%"
+            />
+            <div className="relative flex h-full flex-col justify-between p-4 sm:p-5">
+                <div>
+                    <h3 className="text-xl font-extrabold tracking-tight text-m-forest dark:text-m-accent sm:text-2xl">
+                        {card.prefix}
+                        <span className="text-[#F28C28]">{card.suffix}</span>
+                    </h3>
+                    <p className="mt-1.5 max-w-[12rem] text-[13px] leading-relaxed text-m-body2">{card.text}</p>
+                </div>
+                {href && (
+                    <span className="flex size-9 items-center justify-center rounded-full bg-m-forest text-white shadow-md transition duration-300 group-hover:translate-x-1 group-hover:bg-[#F28C28] group-hover:text-[#1A2B24]">
+                        <ArrowRight className="size-4" aria-hidden />
+                    </span>
+                )}
+            </div>
+        </>
+    );
+
+    const cardClass =
+        'group relative block aspect-[16/10] overflow-hidden rounded-[1.5rem] border border-m-line bg-m-card shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl md:aspect-[4/3] lg:aspect-[16/10] xl:aspect-[2/1]';
+
+    return (
+        <Reveal delay={delay}>
+            {href ? (
+                <Link
+                    href={`${href}?service=${card.key}`}
+                    aria-label={`Mag-book ng ${card.prefix}${card.suffix}`}
+                    className={`${cardClass} focus-visible:ring-2 focus-visible:ring-m-forest focus-visible:ring-offset-2 focus-visible:outline-none`}
+                >
+                    {body}
+                </Link>
+            ) : (
+                <div className={cardClass}>{body}</div>
+            )}
+        </Reveal>
+    );
+}
+
+function ServicesSection({ bookHref }: { bookHref?: string }) {
+    return (
+        <section id="services" className="relative scroll-mt-16 overflow-hidden" style={FIT_SCREEN}>
+            <Fireflies />
+            <MapPin aria-hidden className="pointer-events-none absolute top-24 -left-3 hidden size-20 fill-m-forest/10 text-transparent lg:block" />
+            <MapPin aria-hidden className="pointer-events-none absolute top-16 -right-2 hidden size-16 fill-[#F28C28]/15 text-transparent lg:block" />
+            <div className="relative mx-auto w-full max-w-7xl px-5 lg:px-8">
+                <SectionTitle
+                    title="Services"
+                    text="Mula sa ride at padala hanggang sa safety features, ito ang kasama mo sa bawat biyahe sa Migo."
+                />
+                <div className="grid gap-4 md:grid-cols-3">
+                    {serviceCards.map((card, i) => (
+                        <ServiceCard key={card.key} card={card} href={bookHref} delay={i * 100} />
+                    ))}
+                </div>
+
+                <div className="mt-7">
+                    <SectionTitle
+                        title="Kasama mo sa biyahe"
+                        text="Live Tracking at iba pang features para sa mas ligtas at mas maayos na biyahe."
+                    />
+                    <div
+                        className="relative rounded-[1.5rem] border border-m-line bg-m-mint/50 px-5 py-4 sm:px-6 xl:flex"
+                        style={{ gap: '1.25rem' }}
+                    >
+                        <img
+                            src="/images/rider-splash.webp"
+                            alt=""
+                            aria-hidden
+                            width={384}
+                            height={512}
+                            loading="lazy"
+                            decoding="async"
+                            className="pointer-events-none hidden w-32 shrink-0 drop-shadow-lg xl:block"
+                            style={{ alignSelf: 'center' }}
+                        />
+                        <div className="relative min-w-0 flex-1">
+                            <span
+                                aria-hidden
+                                className="absolute top-5 right-[10%] left-[10%] hidden border-t-2 border-dashed border-m-forest/30 lg:block"
+                            />
+                            <ol className="relative grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
+                                {rideFeatures.map(({ icon: Icon, title, text, orange }, i) => (
+                                    <Reveal as="li" key={title} delay={i * 80} className="group flex flex-col items-center text-center">
+                                        <span className="relative z-10 flex size-11 items-center justify-center rounded-full border border-m-line bg-m-card shadow-sm transition duration-300 group-hover:-translate-y-1 group-hover:scale-110">
+                                            <Icon
+                                                className={`size-5 ${orange ? 'text-[#F28C28]' : 'text-m-forest dark:text-m-accent'}`}
+                                                aria-hidden
+                                            />
+                                        </span>
+                                        <h4 className="mt-2.5 text-[15px] font-bold text-m-ink">{title}</h4>
+                                        <p className="mt-0.5 max-w-[13rem] text-[13px] leading-relaxed text-m-muted">{text}</p>
+                                    </Reveal>
+                                ))}
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
+}
 
 export default function Welcome() {
     // Signed-in users get a shortcut to the dashboard for their role (decided on the server). Everyone else sees "Login".
@@ -882,6 +1797,18 @@ export default function Welcome() {
     const [open, setOpen] = useState(false);
     const [active, setActive] = useState('home');
     const [scrolled, setScrolled] = useState(false);
+
+    // Thin scrollbar for this page only (the old setting is put back when you leave the page).
+    useEffect(() => {
+        const root = document.documentElement;
+        const before = { width: root.style.scrollbarWidth, color: root.style.scrollbarColor };
+        root.style.scrollbarWidth = 'thin';
+        root.style.scrollbarColor = 'var(--m-forest) transparent';
+        return () => {
+            root.style.scrollbarWidth = before.width;
+            root.style.scrollbarColor = before.color;
+        };
+    }, []);
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 8);
@@ -928,6 +1855,27 @@ export default function Welcome() {
                     html::-webkit-scrollbar { display: none; }
                     @media (prefers-reduced-motion: no-preference) {
                         html { scroll-behavior: smooth; }
+                    }
+                    .migo-firefly {
+                        position: absolute;
+                        border-radius: 9999px;
+                        background: #f4ffb0;
+                        box-shadow: 0 0 6px 2px rgba(214, 255, 110, 0.75), 0 0 16px 6px rgba(160, 255, 90, 0.35);
+                        opacity: 0;
+                        animation: migo-ff-drift 12s ease-in-out infinite, migo-ff-glow 4s ease-in-out infinite;
+                    }
+                    @keyframes migo-ff-drift {
+                        0%, 100% { transform: translate(0, 0); }
+                        25% { transform: translate(var(--dx), calc(var(--dy) * -0.6)); }
+                        50% { transform: translate(calc(var(--dx) * -0.5), var(--dy)); }
+                        75% { transform: translate(calc(var(--dx) * 0.7), calc(var(--dy) * 0.4)); }
+                    }
+                    @keyframes migo-ff-glow {
+                        0%, 100% { opacity: 0.05; }
+                        50% { opacity: 1; }
+                    }
+                    @media (prefers-reduced-motion: reduce) {
+                        .migo-firefly { animation: none; opacity: 0.5; }
                     }
                 `}</style>
             </Head>
@@ -1111,6 +2059,7 @@ export default function Welcome() {
                             className="pointer-events-none absolute right-4 bottom-0 hidden w-[28%] max-w-md lg:block"
                         />
 
+                        <Fireflies />
                         <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-5 pt-8 pb-16 lg:min-h-[calc(100svh-73px)] lg:grid-cols-2 lg:gap-12 lg:px-8 lg:pt-8 lg:pb-10">
                             <div>
                                 <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-m-mint px-4 py-2 text-sm font-semibold text-m-ink">
@@ -1134,11 +2083,8 @@ export default function Welcome() {
                                         />
                                     </span>
                                 </h1>
-                                <p className="max-w-lg text-lg leading-relaxed text-m-body2">
-                                    Connecting passengers, senders, riders, and
-                                    drivers through a convenient, reliable, and
-                                    organized ride and padala service. Mas
-                                    madali, mas maaasahan, at mas organisado.
+                                <p className="max-w-lg text-xl leading-relaxed text-m-body2 dark:text-white/90 dark:[text-shadow:0_1px_8px_rgba(0,0,0,0.65)]">
+                                    Ride at padala na kasama mo araw-araw. Mas madali, mas ligtas, at panatag ang bawat biyahe kasama ang mga accredited na rider at driver ng Migo.
                                 </p>
                                 <div className="mt-5 flex flex-wrap gap-3">
                                     {showBook && (
@@ -1187,14 +2133,14 @@ export default function Welcome() {
                                         </button>
                                     )}
                                 </div>
-                                <ul className="mt-6 inline-flex max-w-full flex-wrap items-center gap-y-3 rounded-3xl bg-m-card/90 px-4 py-4 shadow-sm sm:flex-nowrap sm:rounded-full sm:px-4">
+                                <ul className="mt-6 inline-grid max-w-full grid-cols-1 gap-y-3 rounded-3xl bg-m-card/90 px-4 py-4 shadow-sm sm:grid-cols-[repeat(3,auto)] sm:rounded-[2rem] sm:px-3">
                                     {perks.map(({ icon: Icon, label }, i) => (
                                         <li
                                             key={label}
-                                            className={`flex items-center gap-3 px-3 text-sm font-medium whitespace-nowrap text-m-ink sm:px-5 ${i > 0 ? 'sm:border-l sm:border-m-line' : ''}`}
+                                            className={`flex min-w-0 items-center gap-2.5 px-3 text-sm leading-tight font-medium text-m-ink sm:px-4 ${i > 0 ? 'sm:border-l sm:border-m-line' : ''}`}
                                         >
                                             <Icon
-                                                className="size-6 text-m-accent"
+                                                className="size-6 shrink-0 text-m-accent"
                                                 aria-hidden
                                             />{' '}
                                             {label}
@@ -1208,191 +2154,51 @@ export default function Welcome() {
 
                     <section
                         id="about"
-                        className="scroll-mt-16 bg-m-card py-16"
+                        className="relative scroll-mt-16 overflow-hidden bg-m-page2"
+                        /* plain gradient (follows light/dark theme); it ends on --m-page2 so the wave below blends in with no gap */
+                        style={{
+                            ...FIT_SCREEN,
+                            backgroundColor: 'var(--m-page2)',
+                        }}
                     >
-                        <div className="mx-auto max-w-7xl px-5 lg:px-8">
-                            <Heading
-                                title="About Migo"
-                                text="Migo is a ride and padala service that connects passengers and senders with accredited riders and drivers, by motorcycle or by car. Ang Migo ang nag-aayos ng rider accreditation, passenger records, real-time dispatch, at customer concerns para sa mga passenger, rider, at administrator."
-                            />
-                            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                                {audiences.map(
-                                    ({ icon: Icon, title, points }, i) => (
-                                        <Reveal key={title} delay={i * 120}>
-                                            <article className={card}>
-                                                <div className={iconBox}>
-                                                    <Icon
-                                                        className="size-5"
-                                                        aria-hidden
-                                                    />
-                                                </div>
-                                                <h3 className="mb-3 text-base font-semibold text-m-ink">
-                                                    {title}
-                                                </h3>
-                                                <ul className="space-y-2 text-sm leading-relaxed text-m-muted">
-                                                    {points.map((p) => (
-                                                        <li
-                                                            key={p}
-                                                            className="flex gap-2"
-                                                        >
-                                                            <span
-                                                                className="mt-2 size-1.5 shrink-0 rounded-full bg-[#F28C28]"
-                                                                aria-hidden
-                                                            />
-                                                            {p}
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                            </article>
-                                        </Reveal>
-                                    ),
-                                )}
+                        <SectionBackdrop src={SECTION_BG.about} srcDark={SECTION_BG_DARK.about} edge="var(--m-page2)" tint="var(--m-page2)" wash={0.74} position="center 62%" fadeTop={false} />
+                        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-6 px-5 lg:grid-cols-2 lg:px-8">
+                            <div>
+                                <span aria-hidden className="mb-3 block h-1 w-12 rounded-full bg-[#F28C28]" />
+                                <h2 className="relative inline-block text-3xl font-extrabold tracking-tight text-m-ink sm:text-4xl">
+                                    About <span className="text-[#F28C28]">Migo</span>
+                                    <svg
+                                        aria-hidden
+                                        viewBox="0 0 32 32"
+                                        className="absolute -top-3 -right-9 size-9 text-[#F28C28]"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="3"
+                                        strokeLinecap="round"
+                                    >
+                                        <path d="M5 21l6-3M13 9l2-7M22 13l7-5" />
+                                    </svg>
+                                </h2>
+                                <p className="mt-3 max-w-lg text-base leading-relaxed text-m-body2 dark:text-white/90 dark:[text-shadow:0_1px_8px_rgba(0,0,0,0.65)]">
+                                    Ang Migo ay ride at padala service na nag-uugnay sa mga pasahero at nagpapadala sa mga accredited na rider at driver, by motorcycle o by car. Inuuna namin ang kaligtasan: malinaw na fare bago mag-book, live tracking, SOS button, at support team na handang tumulong.
+                                </p>
+                                <AudienceTabs />
                             </div>
+                            <AboutArt />
                         </div>
                     </section>
-                    <WaveDivider from="var(--m-card)" to="var(--m-page)" flip />
+                    <WaveDivider from="var(--m-page2)" to="var(--m-page)" flip />
 
-                    <section id="services" className="scroll-mt-16 py-16">
-                        <div className="mx-auto max-w-7xl px-5 lg:px-8">
-                            <Heading
-                                title="Services"
-                                text="Ano ang ginagawa ng Migo system para sa riders, drivers, passengers, at administrators. Ang ilang modules ay ginagawa pa in phases."
-                            />
-                            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                                {services.map((s, i) => (
-                                    <ItemCard
-                                        key={s.title}
-                                        {...s}
-                                        delay={i * 100}
-                                    />
-                                ))}
-                            </div>
-                        </div>
-                    </section>
+                    <ServicesSection bookHref={showBook ? bookHref : undefined} />
                     <WaveDivider from="var(--m-page)" to="var(--m-mint)" />
 
-                    <section
-                        id="passenger-guide"
-                        className="scroll-mt-16 bg-m-mint py-16"
-                    >
-                        <div className="mx-auto max-w-7xl px-5 lg:px-8">
-                            <Heading
-                                title="Passenger Guide"
-                                text="Apat lang ang steps para mag-book ng ride o padala sa Migo."
-                            />
-                            <ol className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                                {steps.map(({ icon: Icon, title, text }, i) => (
-                                    <Reveal as="li" key={title} delay={i * 100}>
-                                        <div className={card}>
-                                            <span className="mb-4 flex size-9 items-center justify-center rounded-full bg-m-forest text-sm font-bold text-white">
-                                                {i + 1}
-                                            </span>
-                                            <Icon
-                                                className="mb-3 size-5 text-[#F28C28]"
-                                                aria-hidden
-                                            />
-                                            <h3 className="mb-2 text-base font-semibold text-m-ink">
-                                                {title}
-                                            </h3>
-                                            <p className="text-sm leading-relaxed text-m-muted">
-                                                {text}
-                                            </p>
-                                        </div>
-                                    </Reveal>
-                                ))}
-                            </ol>
-                            {showBook && (
-                                <div className="mt-10 flex flex-wrap justify-center gap-3">
-                                    <Link href={bookHref} className={btnAccent}>
-                                        <Bike className="size-4" aria-hidden />{' '}
-                                        Book a Ride
-                                    </Link>
-                                </div>
-                            )}
-                        </div>
-                    </section>
+                    <PassengerGuideSection bookHref={showBook ? bookHref : undefined} />
                     <WaveDivider from="var(--m-mint)" to="var(--m-page)" flip />
 
-                    <section
-                        id="biker-information"
-                        className="scroll-mt-16 py-16"
-                    >
-                        <div className="mx-auto max-w-7xl px-5 lg:px-8">
-                            <Heading
-                                title="Rider Information"
-                                text="General information para sa riders at drivers na gustong mag-drive with Migo."
-                            />
-                            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                                {bikerInfo.map((b, i) => (
-                                    <ItemCard
-                                        key={b.title}
-                                        {...b}
-                                        delay={i * 100}
-                                    />
-                                ))}
-                            </div>
-                            <p
-                                role="note"
-                                className="mx-auto mt-8 max-w-3xl rounded-xl border border-m-line bg-m-card p-4 text-sm text-m-muted"
-                            >
-                                Ang mga bagong rider account ay kailangang
-                                ma-approve ng administrator at makumpleto ang
-                                accreditation process (document verification,
-                                orientation, vehicle inspection) bago
-                                makatanggap ng ride o padala requests.
-                            </p>
-                            <div className="mt-8 flex flex-wrap justify-center gap-3">
-                                {showRegister && (
-                                    <Link
-                                        href="/register/biker"
-                                        className={btnAccent}
-                                    >
-                                        <Bike className="size-4" aria-hidden />{' '}
-                                        Become a Rider / Driver
-                                    </Link>
-                                )}
-                                <Link
-                                    href={loginHref}
-                                    className={
-                                        showRegister ? btnOutline : btnPrimary
-                                    }
-                                >
-                                    {loginLabel}
-                                </Link>
-                            </div>
-                        </div>
-                    </section>
+                    <RiderInfoSection showRegister={showRegister} loginHref={loginHref} loginLabel={loginLabel} />
                     <WaveDivider from="var(--m-page)" to="var(--m-card)" />
 
-                    <section
-                        id="support"
-                        className="scroll-mt-16 bg-m-card py-16"
-                    >
-                        <div className="mx-auto max-w-7xl px-5 lg:px-8">
-                            <Heading
-                                title="Customer Support"
-                                text="Pwedeng makipag-ugnayan ang passengers, riders, at drivers sa Migo team sa pamamagitan ng email."
-                            />
-                            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                                {supportTopics.map((s, i) => (
-                                    <ItemCard
-                                        key={s.title}
-                                        {...s}
-                                        delay={i * 100}
-                                    />
-                                ))}
-                            </div>
-                            <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-                                <a
-                                    href={`mailto:${SUPPORT_EMAIL}`}
-                                    className={btnPrimary}
-                                >
-                                    <Mail className="size-4" aria-hidden />{' '}
-                                    {SUPPORT_EMAIL}
-                                </a>
-                            </div>
-                        </div>
-                    </section>
+                    <SupportSection />
                     <WaveDivider from="var(--m-card)" to="var(--m-deep)" flip />
                 </main>
 

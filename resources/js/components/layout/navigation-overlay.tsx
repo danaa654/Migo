@@ -48,7 +48,8 @@ const clock = (afterSec: number) =>
         minute: '2-digit',
     });
 
-const card = 'pointer-events-auto bg-white shadow-lg';
+const card =
+    'pointer-events-auto border border-m-line bg-m-card text-m-ink shadow-lg';
 
 /**
  * Navigation UI over the live map, in the style of a modern car-navigation app:
@@ -148,10 +149,10 @@ export default function NavigationOverlay({
                             aria-label={`Speed ${Math.round(speedKmh)} kilometres per hour`}
                         >
                             <span>
-                                <span className="block text-base font-bold text-[var(--b-ink)]">
+                                <span className="block text-base font-bold text-m-ink">
                                     {Math.round(speedKmh)}
                                 </span>
-                                <span className="block text-[9px] text-[var(--b-muted)]">
+                                <span className="block text-[9px] text-m-muted">
                                     km/h
                                 </span>
                             </span>
@@ -159,7 +160,7 @@ export default function NavigationOverlay({
                     )}
                     {nav.current ? (
                         <p
-                            className={`${card} min-w-0 truncate rounded-full px-4 py-2 text-sm font-medium text-[var(--b-ink)]`}
+                            className={`${card} min-w-0 truncate rounded-full px-4 py-2 text-sm font-medium text-m-ink`}
                         >
                             {passenger ? `Rider is on ${nav.current}` : nav.current}
                         </p>
@@ -176,7 +177,7 @@ export default function NavigationOverlay({
                                 : 'Turn on voice guidance'
                         }
                         aria-pressed={voice}
-                        className={`${card} ml-auto grid size-10 shrink-0 place-items-center rounded-full text-[var(--b-ink)]`}
+                        className={`${card} ml-auto grid size-10 shrink-0 place-items-center rounded-full text-m-ink`}
                     >
                         {voice ? (
                             <Volume2 className="size-5" aria-hidden />
@@ -197,15 +198,15 @@ export default function NavigationOverlay({
                         aria-expanded={!mini}
                         className="mx-auto mb-1 block h-4 w-12"
                     >
-                        <span className="mx-auto mt-1.5 block h-1 w-8 rounded-full bg-black/15" />
+                        <span className="mx-auto mt-1.5 block h-1 w-8 rounded-full bg-m-line2" />
                     </button>
                     <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-start gap-5 text-[var(--b-ink)]">
+                        <div className="flex items-start gap-5 text-m-ink">
                             <div>
                                 <p className="text-lg leading-tight font-bold">
                                     {clock(nav.remainingSec)}
                                 </p>
-                                <p className="text-[11px] text-[var(--b-muted)]">
+                                <p className="text-[11px] text-m-muted">
                                     arrival
                                 </p>
                             </div>
@@ -213,7 +214,7 @@ export default function NavigationOverlay({
                                 <p className="text-lg leading-tight font-bold">
                                     {hours > 0 ? `${hours}  ${mins % 60}` : mins}
                                 </p>
-                                <p className="text-[11px] text-[var(--b-muted)]">
+                                <p className="text-[11px] text-m-muted">
                                     {hours > 0 ? 'hrs min' : 'min'}
                                 </p>
                             </div>
@@ -221,7 +222,7 @@ export default function NavigationOverlay({
                                 <p className="text-lg leading-tight font-bold">
                                     {(nav.remainingM / 1000).toFixed(1)}
                                 </p>
-                                <p className="text-[11px] text-[var(--b-muted)]">
+                                <p className="text-[11px] text-m-muted">
                                     km
                                 </p>
                             </div>
@@ -231,7 +232,7 @@ export default function NavigationOverlay({
                             type="button"
                             onClick={onStop}
                             aria-label="End navigation"
-                            className="grid size-10 shrink-0 place-items-center rounded-full bg-black/8 text-[var(--b-ink)] hover:bg-black/15"
+                            className="grid size-10 shrink-0 place-items-center rounded-full bg-m-soft text-m-ink hover:bg-m-line"
                         >
                             <X className="size-5" aria-hidden />
                         </button>
@@ -246,14 +247,14 @@ export default function NavigationOverlay({
                             aria-valuemax={100}
                             aria-valuenow={pct}
                         >
-                            <span className="absolute top-1/2 left-0 size-2 -translate-y-1/2 rounded-full border border-black/30 bg-white" />
-                            <span className="absolute top-1/2 right-1 left-1 h-0.5 -translate-y-1/2 rounded-full bg-black/10" />
+                            <span className="absolute top-1/2 left-0 size-2 -translate-y-1/2 rounded-full border border-m-line2 bg-m-card" />
+                            <span className="absolute top-1/2 right-1 left-1 h-0.5 -translate-y-1/2 rounded-full bg-m-line" />
                             <span
                                 className="absolute top-1/2 right-1 h-1 -translate-y-1/2 rounded-full"
                                 style={{ left: `${pct}%`, background: BLUE }}
                             />
                             <span
-                                className="absolute top-1/2 right-0 size-2.5 -translate-y-1/2 rounded-full border-2 bg-white"
+                                className="absolute top-1/2 right-0 size-2.5 -translate-y-1/2 rounded-full border-2 bg-m-card"
                                 style={{ borderColor: BLUE }}
                             />
                             <svg
